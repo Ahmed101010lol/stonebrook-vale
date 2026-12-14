@@ -965,6 +965,7 @@
         '<div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
         '<div class="pinfo"><b>' + esc(p.name) + (p.isUser ? ' <span class="you">أنت</span>' : '') + '</b>' +
         '<small>' + p.age + ' سنة · فورمة ' + Math.round(p.form) + (p.injury ? ' · مصاب ' + p.injury + 'أ' : '') + (p.ban ? ' · موقوف' : '') + '</small></div>' +
+        (inXI ? '<span class="pill starter">أساسي</span>' : '<span class="pill bench">بديل</span>') +
         '<div class="povr">' + p.overall + '</div></div>';
     });
     html += '</div></div>' + UI.nav('squad');
@@ -994,6 +995,9 @@
       '<div><small>أهداف</small><b>' + p.seasonGoals + '</b></div>' +
       '<div><small>صناعة</small><b>' + p.seasonAssists + '</b></div>' +
       '<div><small>رجل الماتش</small><b>' + p.motm + '</b></div></div></div>' +
+      (p.clubId === st.clubId && !p.isUser && !p.youth ? (E.lineupPlayers(st, st.clubId).map(function (x) { return x.id; }).indexOf(p.id) >= 0
+        ? '<div class="muted small" style="margin:6px 0">اللاعب أساسي في التشكيل</div>'
+        : '<button class="btn" data-act="swapin" data-id="' + p.id + '">دخّله التشكيل الأساسي</button>') : '') +
       '<button class="btn" data-act="train" data-id="' + p.id + '">درّب اللاعب</button>' +
       (p.clubId === st.clubId && !p.isUser ? '<button class="btn ghost" data-act="sell" data-id="' + p.id + '">بيع اللاعب</button>' : '') +
       '</div>' + UI.nav('squad');
@@ -1019,7 +1023,7 @@
         var cc = E.club(p.clubId);
         return '<div class="prow"><div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
           '<div class="pinfo"><b>' + esc(p.name) + (p.isUser ? ' <span class="you">أنت</span>' : '') + '</b><small>' + esc(cc ? cc.short : '') + '</small></div>' +
-          '<div class="povr">' + p.overall + '</div></div>';
+        '<div class="povr">' + p.overall + '</div></div>';
       }).join('') + '</div></div>';
     if (st.ntLog && st.ntLog.length) {
       html += '<div class="card"><h3 class="h3">آخر الماتشات الدولية</h3>' + st.ntLog.slice(0, 6).map(function (m) {
@@ -1179,6 +1183,11 @@
       '<div class="card"><h3 class="h3">تقييماتك</h3>' + ratings.map(function (p) {
         return '<div class="rate-row"><span>' + esc(p.name) + '</span><b class="' + (p.rating >= 7.5 ? 'good' : p.rating < 6 ? 'bad' : '') + '">' + p.rating.toFixed(1) + '</b></div>';
       }).join('') + '</div>' +
+      (st.lastPay ? '<div class="card paycard"><h3 class="h3">فلوس الماتش</h3>' +
+        '<div class="payrow"><span>مكافأة ' + esc(st.lastPay.result) + (st.lastPay.goals ? ' + ' + st.lastPay.goals + ' هدف' : '') + '</span><b class="good">+' + E.fmtMoney(st.lastPay.bonus) + '</b></div>' +
+        '<div class="payrow"><span>راتبك الأسبوعي</span><b>' + E.fmtMoney(st.lastPay.wage) + '</b></div>' +
+        '<div class="payrow total"><span>رصيدك</span><b>' + E.fmtMoney(st.lastPay.money) + '</b></div>' +
+        '<div class="muted small">الراتب بينزل كل أسبوع لوحده، والمكافأة على حسب النتيجة والأهداف ورجل الماتش.</div></div>' : '') +
       '<button class="btn big" data-act="finish-match">كمّل</button>' +
       '</div>' + UI.nav('hub');
   };
@@ -1332,6 +1341,31 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-act="speed"]'), function (b) { b.classList.toggle('on', b === el); });
   };
   UI.actions.skip = function () { if (UI.view) UI.view.skip(); };
+
+  UI.actions.swapin = function (el) {
+    var st = UI.st, id = el.dataset.id;
+    var p = E.findPlayer(st, id);
+    if (!p) return;
+    var xi = E.lineupPlayers(st, st.clubId);
+    var ids = xi.map(function (x) { return x.id; });
+    var grp = D.POS_GROUP[p.pos];
+    var worst = -1, wScore = 1e9;
+    xi.forEach(function (x, i) {
+      if (x.id === id || x.isUser) return;
+      if (D.POS_GROUP[x.pos] !== grp) return;
+      if (x.overall < wScore) { wScore = x.overall; worst = i; }
+    });
+    if (worst < 0) {
+      xi.forEach(function (x, i) { if (x.id !== id && x.overall < wScore) { wScore = x.overall; worst = i; } });
+    }
+    if (worst < 0) return UI.toast('مش لاقي حد أخرجه');
+    var outP = xi[worst];
+    ids[worst] = id;
+    st.lineup = ids; st.lineupClub = st.clubId;
+    E.save(st);
+    UI.toast(esc(p.name) + ' دخل مكان ' + esc(outP.name));
+    UI.go('squad');
+  };
 
   UI.actions['finish-match'] = function () {
     var st = UI.st, m = UI.pending;
