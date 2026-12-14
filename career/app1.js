@@ -1616,6 +1616,22 @@
     return got;
   };
 
+
+  /* ---------- transfer windows ---------- */
+  S.WINDOWS = [{ from: 1, to: 4, name: 'سوق الصيف' }, { from: 18, to: 21, name: 'سوق الشتا' }];
+  S.windowInfo = function (st) {
+    var w = st.week || 1;
+    for (var i = 0; i < S.WINDOWS.length; i++) {
+      var x = S.WINDOWS[i];
+      if (w >= x.from && w <= x.to) return { open: true, name: x.name, left: x.to - w + 1 };
+    }
+    var next = null;
+    for (var j = 0; j < S.WINDOWS.length; j++) { if (S.WINDOWS[j].from > w) { next = S.WINDOWS[j]; break; } }
+    if (!next) next = S.WINDOWS[0];
+    return { open: false, name: next.name, in: Math.max(1, next.from - w) };
+  };
+  S.windowOpen = function (st) { return S.windowInfo(st).open; };
+
   root.Season = S;
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
 })(typeof window !== 'undefined' ? window : globalThis);
