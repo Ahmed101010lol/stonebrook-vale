@@ -1246,6 +1246,7 @@
       }
     }
 
+    S.rivalWeek(st, r);
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
     if (st.user) {
       var uu = st.user;
@@ -1631,6 +1632,42 @@
     return { open: false, name: next.name, in: Math.max(1, next.from - w) };
   };
   S.windowOpen = function (st) { return S.windowInfo(st).open; };
+
+
+  /* ---------- rival ---------- */
+  S.rivalOf = function (st) {
+    var u = st.user;
+    if (!u) return null;
+    if (st.rival) return st.rival;
+    var r = E.rng((st.seed + 991) >>> 0);
+    var mates = E.ensureSquad(st, st.clubId).filter(function (p) { return p.id !== u.id && !p.youth; });
+    var pool = mates.length ? mates : E.ensureSquad(st, st.clubId);
+    var pick = pool[Math.floor(r() * pool.length)] || null;
+    st.rival = {
+      id: pick ? pick.id : 'r1', name: pick ? pick.name : 'منافسك',
+      clubId: st.clubId, goals: 0, overall: pick ? pick.overall : u.overall,
+      lines: []
+    };
+    return st.rival;
+  };
+  S.rivalWeek = function (st, r) {
+    var u = st.user;
+    if (!u) return;
+    var rv = S.rivalOf(st);
+    if (!rv) return;
+    var add = r() < 0.35 ? 1 : (r() < 0.12 ? 2 : 0);
+    rv.goals += add;
+    if (add > 0 && rv.goals >= u.seasonGoals && r() < 0.5) {
+      var l = 'المنافس ' + rv.name + ' بقى متقدم عليك في الأهداف (' + rv.goals + ' مقابل ' + u.seasonGoals + '). قال: «مش شايف حد بياخد مكاني».';
+      rv.lines.unshift(l);
+      E.pushFeed(st, { type: 'news', author: 'كورة اليوم', handle: '@koraToday', text: l, likes: 500 + Math.floor(r() * 900), comments: E.comment(r, 'general', 3) });
+    } else if (add >= 2) {
+      var l2 = rv.name + ' سجل ' + add + ' النهاردة وبيقول إنه مستحق يلعب أساسي مكانك.';
+      rv.lines.unshift(l2);
+      E.pushFeed(st, { type: 'post', author: rv.name, handle: '@rival', text: l2, likes: 300 + Math.floor(r() * 700), comments: E.comment(r, 'general', 3) });
+    }
+    if (rv.lines.length > 8) rv.lines.length = 8;
+  };
 
   root.Season = S;
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
