@@ -1012,7 +1012,7 @@
     var u = st.user;
     var got = Object.keys(st.ach).length;
     var html = UI.topbar('الإنجازات', true) + '<div class="screen">' +
-      '<div class="card"><div class="row between"><b class="big-name">الإنجازات</b><span class="pill">' + got + ' / ' + S.ACH.length + '</span></div>' +
+      '<div class="card"><div class="row between"><b class="big-name">الإنجازات</b><span class="pill">فتحت ' + got + ' من ' + S.ACH.length + '</span></div>' +
       '<div class="muted small" style="margin-top:6px">كل إنجاز بيديك مكافأة مالية على طول.</div></div>' +
       '<div class="card"><div class="list">' +
       S.ACH.map(function (a) {
