@@ -887,6 +887,9 @@
         '</div>' +
         '<div class="hero-foot">' + (u.injury > 0 ? '<span class="tag-red">مصاب ' + u.injury + ' أسبوع</span>' : u.ban > 0 ? '<span class="tag-red">موقوف</span>' : '<span class="tag-green">جاهز</span>') +
         '<span class="muted small">قيمة سوقية ' + E.fmtMoney(u.value) + '</span></div>' +
+        (st.formLog && st.formLog.length ? '<div class="formrow">' + st.formLog.map(function (x) {
+          return '<span class="fch ' + (x === 'W' ? 'fch-w' : x === 'D' ? 'fch-d' : 'fch-l') + '">' + (x === 'W' ? 'ف' : x === 'D' ? 'ت' : 'خ') + '</span>';
+        }).join('') + '<span class="muted small" style="margin-right:6px">آخر ' + st.formLog.length + ' ماتش</span></div>' : '') +
         '</div>';
     } else {
       html += '<div class="hero card"><div class="hero-top"><div><div class="hero-name">' + esc(club.name) + '</div>' +
@@ -1001,6 +1004,26 @@
       '<button class="btn" data-act="train" data-id="' + p.id + '">درّب اللاعب</button>' +
       (p.clubId === st.clubId && !p.isUser ? '<button class="btn ghost" data-act="sell" data-id="' + p.id + '">بيع اللاعب</button>' : '') +
       '</div>' + UI.nav('squad');
+  };
+
+  UI.screens.ach = function () {
+    var st = UI.st;
+    st.ach = st.ach || {};
+    var u = st.user;
+    var got = Object.keys(st.ach).length;
+    var html = UI.topbar('الإنجازات', true) + '<div class="screen">' +
+      '<div class="card"><div class="row between"><b class="big-name">الإنجازات</b><span class="pill">' + got + ' / ' + S.ACH.length + '</span></div>' +
+      '<div class="muted small" style="margin-top:6px">كل إنجاز بيديك مكافأة مالية على طول.</div></div>' +
+      '<div class="card"><div class="list">' +
+      S.ACH.map(function (a) {
+        var done = !!st.ach[a.id];
+        return '<div class="achrow' + (done ? ' done' : '') + '"><div class="achinfo"><b>' + esc(a.name) + '</b><small>' + esc(a.desc) + '</small></div>' +
+          '<div class="achmoney">' + (done ? '✓' : '') + ' ' + E.fmtMoney(a.money) + '</div></div>';
+      }).join('') +
+      '</div></div>' +
+      (u ? '<div class="card"><div class="row between"><span>رصيدك</span><b>' + E.fmtMoney(u.money || 0) + '</b></div></div>' : '') +
+      '</div>' + UI.nav('hub');
+    return html;
   };
 
   UI.screens.nt = function () {
@@ -1199,6 +1222,7 @@
   UI.actions = {};
 
   UI.actions.go = function (el) { UI.go(el.dataset.screen); };
+  UI.actions.ach = function () { UI.go('ach'); };
   UI.actions.back = function () { UI.go('hub'); };
   UI.actions.new = function () { UI._draft = { mode: 'player', pos: 'ST', clubId: 'ceramica', name: '' }; UI.go('newgame'); };
   UI.actions.resume = function () {
@@ -1408,6 +1432,8 @@
 
   /* ---------------- boot ---------------- */
   UI.boot = function () {
+    var bootEl = document.getElementById('boot');
+    if (bootEl) { setTimeout(function () { bootEl.classList.add('hide'); setTimeout(function () { if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 420); }, 500); }
     document.addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!el) return;
@@ -1665,6 +1691,7 @@
         '<div><small>تعادل</small><b>' + st.seasonStats.draws + '</b></div>' +
         '<div><small>خسارة</small><b>' + st.seasonStats.losses + '</b></div></div></div>';
     }
+    html += '<button class="btn" data-act="ach">🏆 الإنجازات والمكافآت</button>';
     html += '<div class="card"><h3 class="h3">سجل الانتقالات</h3>' +
       (st.transfers.length ? st.transfers.slice(0, 10).map(function (t) {
         return '<div class="res-row"><span>' + esc(t.player) + '</span><b>' + E.fmtMoney(t.fee) + '</b><span>' + esc(E.club(t.to).short) + '</span></div>';
