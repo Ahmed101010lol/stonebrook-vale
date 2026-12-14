@@ -274,6 +274,9 @@
       var p = team.filter(function (x) { return x.name === e.player; })[0];
       if (p) { p.flash = 2; if (e.type === 'red') p.down = 1; }
       if (p) this.action.target = p;
+    } else if (e.type === 'sub') {
+      this.action = { type: 'sub', t: 0, dur: 2.6, side: side, numbers: [e.player, e.outName] };
+      this.poss = side;
     } else if (e.type === 'injury') {
       this.action = { type: 'injury', t: 0, dur: 2, side: side };
     } else if (e.type === 'offside') {
@@ -674,6 +677,24 @@
       ctx.fillStyle = '#fff';
       ctx.font = '600 16px system-ui, sans-serif';
       ctx.fillText(this.action.scorer ? this.action.scorer.name : '', W / 2, H / 2 + 30);
+      ctx.textAlign = 'start';
+    }
+    if (this.action && this.action.type === 'sub') {
+      var bx = W * 0.5, by = H - 74;
+      ctx.fillStyle = 'rgba(8,18,13,0.86)';
+      ctx.fillRect(bx - 62, by - 26, 124, 52);
+      ctx.strokeStyle = '#ffd75e'; ctx.lineWidth = 2;
+      ctx.strokeRect(bx - 62, by - 26, 124, 52);
+      ctx.fillStyle = '#ff4d4d';
+      ctx.fillRect(bx - 16, by - 14, 32, 22);
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('تبديل', bx, by + 2);
+      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.fillStyle = '#cfe9db';
+      var nm = this.action.numbers || [];
+      ctx.fillText(String(nm[0] || '').slice(0, 14), bx, by + 18);
       ctx.textAlign = 'start';
     }
     if (this.action && this.action.type === 'card') {
@@ -1334,7 +1355,10 @@
     S.afterMatch(st, comp, m.home, m.away, sim);
     var status = S.endWeek(st);
     UI.pending = null;
+    var bust = null;
+    if (st.mode === 'manager' && status !== 'season_end') bust = S.bustUp(st);
     E.save(st);
+    if (bust) return UI.go('bustup', { bust: bust });
     if (status === 'season_end') {
       st.lastSeason = E.endSeason(st);
       if (root.NT && st.mode === 'player') { var due = root.NT.due(st); if (due) st.lastSeason.tournament = root.NT.runTournament(st, due); }
@@ -1427,6 +1451,10 @@
           '<button class="btn ghost small" data-act="decline-offer" data-id="' + o.id + '">ارفض</button></div></div>';
       });
       html += '</div>';
+      html += '<div class="card"><h3 class="h3">مستقبلك</h3>' +
+        (u.transferListed ? '<div class="muted small">أنت على قائمة الانتقالات.</div>' : '<div class="muted small">لو مش مرتاح، اطلب الرحيل. النادي ممكن يوافق أو يرفض.</div>') +
+        '<div class="row gap"><button class="btn small" data-act="request-transfer">اطلب الرحيل</button>' +
+        '<button class="btn ghost small" data-act="agent-move">خلّي الوكيل يتحرك</button></div></div>';
       html += '<div class="card"><h3 class="h3">الكشافة</h3>';
       if (!st.scouts.length) html += '<div class="muted">لسه محدش بيتفرج عليك.</div>';
       st.scouts.slice(0, 8).forEach(function (s) {
@@ -1484,7 +1512,9 @@
     var st = UI.st;
     var keys = Object.keys(S.stadiumLabel);
     var html = UI.topbar('الاستاد', true) + '<div class="screen">' +
-      '<div class="card row between"><b>الميزانية</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div>';
+      '<div class="card"><div class="row between"><b>ميزانية الانتقالات</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div>' +
+      (st.finances.lastWeek ? '<div class="muted small">آخر أسبوع: دخل ' + E.fmtMoney(st.finances.lastWeek.gate + st.finances.lastWeek.shop) + ' · رواتب ' + E.fmtMoney(st.finances.lastWeek.wages) + ' · صافي ' + E.fmtMoney(st.finances.lastWeek.net) + '</div>' : '') +
+      '</div>';
     keys.forEach(function (k) {
       var lv = st.stadium[k] || 1;
       var cost = S.upgradeCost(st, k);
@@ -1552,6 +1582,27 @@
     if (r.ok) { E.save(UI.st); UI.render(); }
   };
 
+  UI.screens.bustup = function () {
+    var b = UI.params.bust || {};
+    return UI.topbar('غرفة الملابس', false) + '<div class="screen">' +
+      '<div class="card"><h3 class="h3">مشادة</h3>' +
+      '<div class="post-text">' + esc(b.player || '') + ': «' + esc(b.line || '') + '»</div>' +
+      '<div class="muted small" style="margin-top:8px">إزاي هتتعامل؟</div>' +
+      '<div class="row gap"><button class="btn small" data-act="bust" data-choice="support">ادعمه</button>' +
+      '<button class="btn ghost small" data-act="bust" data-choice="discipline">عاقبه</button>' +
+      '<button class="btn ghost small" data-act="bust" data-choice="talk">اتكلم معاه</button></div></div>' +
+      '</div>' + UI.nav('hub');
+  };
+
+  UI.actions.bust = function (el) {
+    var b = UI.params.bust;
+    if (!b) return UI.go('hub');
+    var r = S.resolveBustUp(UI.st, b.playerId, el.dataset.choice);
+    UI.toast(r.msg);
+    E.save(UI.st);
+    UI.go('hub');
+  };
+
   UI.screens.profile = function () {
     var st = UI.st, u = st.user;
     var html = UI.topbar('ملفي', true) + '<div class="screen">';
@@ -1598,6 +1649,21 @@
   };
 
   /* ---------------- season end ---------------- */
+  UI.screens.trophy = function () {
+    var t = UI.params.trophy || {};
+    return '<div class="trophy-screen">' +
+      '<div class="confetti">' + Array.apply(null, Array(18)).map(function (_, i) {
+        return '<span style="left:' + (i * 5.5) + '%;animation-delay:' + (i * 0.12) + 's"></span>';
+      }).join('') + '</div>' +
+      '<div class="trophy-cup">🏆</div>' +
+      '<h1 class="h1">' + esc(t.title || 'بطل!') + '</h1>' +
+      '<div class="muted">' + esc(t.sub || '') + '</div>' +
+      '<button class="btn big" data-act="trophy-done">كمّل</button>' +
+      '</div>';
+  };
+
+  UI.actions['trophy-done'] = function () { UI.go('seasonend'); };
+
   UI.screens.seasonend = function () {
     var st = UI.st;
     var res = st.lastSeason || {};
@@ -1613,6 +1679,7 @@
       '<div><small>صناعة</small><b>' + st.seasonStats.assists + '</b></div>' +
       '<div><small>فوز</small><b>' + st.seasonStats.wins + '</b></div>' +
       '<div><small>رجل ماتش</small><b>' + st.seasonStats.motm + '</b></div></div></div>' +
+      ((res.champion === E.club(st.clubId).name) ? '<button class="btn" data-act="showtrophy">شوف رفع الكأس</button>' : '') +
       '<button class="btn big" data-act="newseason">الموسم الجديد</button>' +
       '</div>' + UI.nav('hub');
     return html;
@@ -1637,6 +1704,16 @@
     var r = S.acceptOffer(UI.st, el.dataset.id);
     UI.toast(r.msg);
     if (r.ok) { E.save(UI.st); UI.go('hub'); }
+  };
+  UI.actions['request-transfer'] = function () {
+    var r = S.requestTransfer(UI.st);
+    UI.toast(r.msg);
+    E.save(UI.st); UI.render();
+  };
+  UI.actions['agent-move'] = function () {
+    var r = S.agentForceMove(UI.st);
+    UI.toast(r.msg);
+    E.save(UI.st); UI.render();
   };
   UI.actions['decline-offer'] = function (el) {
     UI.st.offers = UI.st.offers.filter(function (o) { return o.id !== el.dataset.id; });
@@ -1674,6 +1751,10 @@
     var sim = M.simulate(st, st.clubId, opp, { seed: Math.floor(Math.random() * 1e6) });
     UI.pending = { comp: 'friendly', home: st.clubId, away: opp, sim: sim };
     UI.go('live');
+  };
+  UI.actions.showtrophy = function () {
+    var st = UI.st;
+    UI.go('trophy', { trophy: { title: 'بطل ' + E.leagueInfo(E.leagueOfClub(st.clubId)).name, sub: E.club(st.clubId).name + ' — موسم ' + st.season } });
   };
   UI.actions.newseason = function () {
     var st = UI.st;
