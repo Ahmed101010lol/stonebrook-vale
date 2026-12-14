@@ -1,15 +1,13 @@
 /* Stonebrook Studio - offline cache */
-var CACHE = 'sbstudio-v1';
+var CACHE = 'sbstudio-v2';
 var ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
-  './three.min.js',
+  './three.min.js.b64',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png'
+  './icon.svg'
 ];
 
 self.addEventListener('install', function (event) {
