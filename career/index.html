@@ -237,6 +237,20 @@ input{font-family:inherit}
   padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:86%;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 
+/* live manager panel */
+.mgr{background:linear-gradient(180deg,#122a22,#0e1f19);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.mgr-head{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.mgr-tactics{display:flex;gap:6px}
+.mp-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-height:190px;overflow-y:auto}
+.mp-row{display:flex;align-items:center;gap:6px;background:#0f261e;border-radius:8px;padding:6px 8px;font-size:11px;text-align:right}
+.mp-row.good{background:#123a25;color:#9dffc4}
+.mp-row.bad{background:#3a1a1a;color:#ff9d9d}
+.mp-pos{color:var(--muted);font-size:9px}
+.mp-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-rate{font-weight:800}
+.mgr-sub{display:flex;flex-direction:column;gap:6px;background:#0f261e;border-radius:10px;padding:8px}
+.mp-bench{background:#1d4033;border-radius:8px;padding:6px 9px;font-size:11px;color:#cfe9db}
+
 </style>
 </head>
 <body>
@@ -250,4 +264,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-  </html>
+</html>
