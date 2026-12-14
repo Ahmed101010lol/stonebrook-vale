@@ -814,6 +814,8 @@
     m.aXI = E.lineupPlayers(st, awayId);
     if (opts.lineupH && opts.lineupH.length === 11) m.hXI = opts.lineupH.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
     if (opts.lineupA && opts.lineupA.length === 11) m.aXI = opts.lineupA.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
+    m.stam = {};
+    [m.hXI, m.aXI].forEach(function (xi) { xi.forEach(function (p) { if (p) m.stam[p.id] = p.fitness || 100; }); });
     M.recalc(m);
     [m.hXI, m.aXI].forEach(function (xi, idx) {
       var side = idx === 0 ? 'home' : 'away';
@@ -831,7 +833,12 @@
     // strength from the actual XI on the pitch (accounts for substitutions)
     function xiStrength(xi) {
       var g = { GK: [], DEF: [], MID: [], ATT: [] };
-      xi.forEach(function (p) { if (p) (g[D.POS_GROUP[p.pos]] || g.MID).push(p.overall * (0.9 + p.form / 500)); });
+      xi.forEach(function (p) {
+        if (!p) return;
+        var stam = m.stam && m.stam[p.id] != null ? m.stam[p.id] : 100;
+        var stamF = 0.78 + 0.22 * (stam / 100);
+        (g[D.POS_GROUP[p.pos]] || g.MID).push(p.overall * (0.9 + p.form / 500) * stamF);
+      });
       function avg(a, fb) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : fb; }
       var gk = avg(g.GK, 60), def = avg(g.DEF, 58), mid = avg(g.MID, 58), att = avg(g.ATT, 58);
       return { gk: gk, attack: att * 0.55 + mid * 0.45, defence: def * 0.6 + gk * 0.2 + mid * 0.2, control: mid * 0.7 + def * 0.15 + att * 0.15 };
@@ -867,7 +874,8 @@
       var shooter = weighted(r, rolePool(xi, 'shot'));
       var assister = weighted(r, rolePool(xi.filter(function (p) { return p && p.id !== shooter.id; }), 'assist'));
       stx.shots++; m.pstats[shooter.id].shots++;
-      var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + (r() - 0.5) * 0.25, 0.06, 0.72);
+      var stQ = m.stam && m.stam[shooter.id] != null ? (m.stam[shooter.id] - 100) / 100 * 0.12 : 0;
+      var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + stQ + (r() - 0.5) * 0.25, 0.06, 0.72);
       stx.xg += Math.round(quality * 100) / 100;
       if (r() < quality + 0.12) {
         stx.on++;
@@ -906,6 +914,16 @@
       var off = weighted(r, rolePool(xi, 'shot'));
       M.ev(m, min, 'offside', side, { playerId: off.id, player: off.name });
     }
+    if (m.stam) {
+      [m.hXI, m.aXI].forEach(function (xi) {
+        xi.forEach(function (p) {
+          if (!p || m.stam[p.id] == null) return;
+          var drain = 0.13 + (p.attrs.speed || 60) / 1100;
+          m.stam[p.id] = Math.max(45, m.stam[p.id] - drain);
+        });
+      });
+      if (m.minute % 10 === 0) M.recalc(m);
+    }
     if (m.minute >= m.totalMins) m.done = true;
     return m;
   };
@@ -934,6 +952,7 @@
     m.subs[side]++;
     m.ratings[inP.id] = 6.4;
     m.pstats[inP.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, bigSaves: 0, yellow: 0, red: 0, side: side, name: inP.name, pos: inP.pos, rating: 6.5, cleanSheet: 0, sub: 1 };
+    if (m.stam) m.stam[inP.id] = inP.fitness || 100;
     M.ev(m, m.minute, 'sub', side, { playerId: inP.id, player: inP.name, outName: outP.name });
     M.recalc(m);
     return { ok: true, msg: outP.name + ' ← ' + inP.name };
