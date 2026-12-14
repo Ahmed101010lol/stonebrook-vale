@@ -193,6 +193,42 @@ function paintWorld() {
     x.restore();
   }
 
+  // grass tufts and path stones, baked into the ground
+  for (let i = 0; i < 2600; i++) {
+    const px = rng() * WORLD_W, py = rng() * WORLD_H;
+    const reg = regionAt(px, py);
+    if (reg.ground === 'grass' || reg.ground === 'marsh') {
+      const h = 4 + rng() * 7;
+      x.strokeStyle = `rgba(${70 + rng() * 40 | 0},${130 + rng() * 50 | 0},${80 + rng() * 40 | 0},${0.25 + rng() * 0.3})`;
+      x.lineWidth = 1.2;
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + (rng() - 0.5) * 4, py - h * 0.6, px + (rng() - 0.5) * 7, py - h);
+      x.stroke();
+    } else if (reg.ground === 'stone' || reg.ground === 'ember') {
+      x.fillStyle = `rgba(${20 + rng() * 30 | 0},${18 + rng() * 26 | 0},${20 + rng() * 26 | 0},${0.18 + rng() * 0.2})`;
+      x.beginPath(); x.ellipse(px, py, 2 + rng() * 5, 1.4 + rng() * 3, rng() * TAU, 0, TAU); x.fill();
+    } else {
+      x.fillStyle = `rgba(${120 + rng() * 40 | 0},${104 + rng() * 30 | 0},${74 + rng() * 26 | 0},${0.2 + rng() * 0.22})`;
+      x.beginPath(); x.ellipse(px, py, 2 + rng() * 4, 1.2 + rng() * 2.4, rng() * TAU, 0, TAU); x.fill();
+    }
+  }
+  // pebbles along the paths
+  for (const line of PATHS) {
+    for (let i = 0; i < line.length - 1; i++) {
+      const ax = line[i][0], ay = line[i][1], bx = line[i + 1][0], by = line[i + 1][1];
+      const len = Math.hypot(bx - ax, by - ay);
+      const steps = Math.max(2, Math.floor(len / 26));
+      for (let k = 0; k < steps; k++) {
+        const t = k / steps;
+        const px = ax + (bx - ax) * t + (rng() - 0.5) * 34;
+        const py = ay + (by - ay) * t + (rng() - 0.5) * 34;
+        x.fillStyle = `rgba(${150 + rng() * 40 | 0},${140 + rng() * 30 | 0},${120 + rng() * 30 | 0},${0.18 + rng() * 0.22})`;
+        x.beginPath(); x.ellipse(px, py, 2 + rng() * 3.4, 1.4 + rng() * 2, rng() * TAU, 0, TAU); x.fill();
+      }
+    }
+  }
+
   // arena rings around boss spots
   for (const key in BOSS_SPOTS) {
     const b = BOSS_SPOTS[key];
@@ -323,6 +359,7 @@ const ICON = {
   coin: '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><circle cx="8" cy="8" r="6.4" fill="#ffcf4d"/><circle cx="8" cy="8" r="3.6" fill="#e0a63c"/></svg>',
   flask: '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M6.2 1h3.6v3.4l3 7.2A2.2 2.2 0 0 1 10.8 15H5.2a2.2 2.2 0 0 1-2-3.4l3-7.2z" fill="#3fae6b"/></svg>',
   bot: '<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><rect x="2.6" y="5.4" width="10.8" height="8" rx="2.2" fill="#8ef2ff"/><circle cx="8" cy="3" r="1.7" fill="#8ef2ff"/><circle cx="6" cy="9.4" r="1.1" fill="#123"/><circle cx="10" cy="9.4" r="1.1" fill="#123"/></svg>',
+  bag: '<svg viewBox="0 0 18 18" width="16" height="16" aria-hidden="true"><path d="M3.2 6.4h11.6a1 1 0 0 1 1 1.1l-.7 7a1.4 1.4 0 0 1-1.4 1.2H4.3a1.4 1.4 0 0 1-1.4-1.2l-.7-7a1 1 0 0 1 1-1.1z" fill="#e0c48a"/><path d="M6.2 6.4V5a2.8 2.8 0 0 1 5.6 0v1.4" fill="none" stroke="#e0c48a" stroke-width="1.5" stroke-linecap="round"/><path d="M3.6 9.2h10.8" stroke="#8a6b34" stroke-width="1"/></svg>',
   botBig: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3.4" fill="#8ef2ff"/><circle cx="12" cy="4.6" r="2.6" fill="#8ef2ff"/><circle cx="9" cy="14" r="1.7" fill="#123"/><circle cx="15" cy="14" r="1.7" fill="#123"/></svg>'
 };
 
@@ -345,6 +382,7 @@ function buildDom(container) {
     '    <div class="vale-topright">',
     '      <canvas class="vale-minimap" width="150" height="150"></canvas>',
     '      <div class="vale-tools">',
+    '        <button type="button" class="vale-ic vale-bag-btn" title="الشنطة">' + ICON.bag + '</button>',
     '        <button type="button" class="vale-ic vale-gear" title="لوحة الأدمن">⚙</button>',
     '        <button type="button" class="vale-ic vale-sound" title="الصوت">🔊</button>',
     '        <button type="button" class="vale-ic vale-pause" title="إيقاف">⏸</button>',
@@ -361,6 +399,16 @@ function buildDom(container) {
     '      <button type="button" class="vale-dash">»</button>',
     '      <button type="button" class="vale-summon" aria-label="بوت مساعد">' + ICON.botBig + '</button>',
     '    </div>',
+    '  </div>',
+    '  <div class="vale-skills">',
+    '    <button type="button" class="vale-skill" data-skill="spin"><span class="vale-skill-fill"></span><span class="vale-skill-ico">↻</span></button>',
+    '    <button type="button" class="vale-skill" data-skill="shield"><span class="vale-skill-fill"></span><span class="vale-skill-ico">◈</span></button>',
+    '    <button type="button" class="vale-skill" data-skill="fire"><span class="vale-skill-fill"></span><span class="vale-skill-ico">✦</span></button>',
+    '  </div>',
+    '  <div class="vale-bag hidden" role="dialog" aria-label="الشنطة">',
+    '    <div class="vale-bag-head"><b>الشنطة</b><span class="vale-bag-gear"></span><button type="button" class="vale-bag-x">✕</button></div>',
+    '    <div class="vale-bag-grid"></div>',
+    '    <div class="vale-bag-detail"></div>',
     '  </div>',
     '  <div class="vale-admin hidden" role="dialog" aria-label="لوحة الأدمن">',
     '    <div class="vale-admin-head"><b>⚙ لوحة الأدمن</b><span class="vale-admin-tag">أدوات تجربة</span><button type="button" class="vale-x">✕</button></div>',
@@ -400,6 +448,13 @@ function buildDom(container) {
     dash: q('.vale-dash'),
     summon: q('.vale-summon'),
     gear: q('.vale-gear'),
+    bagBtn: q('.vale-bag-btn'),
+    skills: q('.vale-skills'),
+    bag: q('.vale-bag'),
+    bagGrid: q('.vale-bag-grid'),
+    bagDetail: q('.vale-bag-detail'),
+    bagClose: q('.vale-bag-x'),
+    bagGear: q('.vale-bag-gear'),
     sound: q('.vale-sound'),
     pause: q('.vale-pause'),
     admin: q('.vale-admin'),
@@ -438,6 +493,8 @@ function makePlayer() {
     x: 1200, y: 1420, vx: 0, vy: 0, r: 13, face: 0.7,
     hp: 5, maxHp: 5, inv: 0, atkCd: 0, atkT: 0, dashT: 0, dashCd: 0,
     coins: 0, potions: 2, stones: 0, bots: 0, relics: {}, walkPhase: 0, moving: false,
+    atkTimer: 0, atkHit: true, reach: 0, xp: 0, level: 1, bag: [], gear: { weapon: 'sword_wood', charm: null },
+    abilities: { spin: false, shield: false, fire: false }, cds: { spin: 0, shield: 0, fire: 0 }, shieldT: 0,
     speed: 172, dmg: 2, regen: 0
   };
 }
@@ -508,6 +565,11 @@ function hurtPlayer(g, dmg, sx, sy) {
   const p = g.player;
   if (!Number.isFinite(sx) || !Number.isFinite(sy)) { sx = p.x + 1; sy = p.y; }
   if (g.flags.god || p.inv > 0 || p.dead) return;
+  if (p.shieldT > 0) {
+    spawnParticles(g, p.x, p.y, 8, { color: '#8ef2ff', speed: 120, life: 0.4 });
+    g.audio.play('hit');
+    return;
+  }
   p.hp -= dmg;
   p.inv = 1.05;
   const a = angTo(sx, sy, p.x, p.y);
@@ -553,6 +615,7 @@ function damageEnemy(g, e, dmg, kx, ky) {
     spawnParticles(g, e.x, e.y, 16, { color: e.color, speed: 180, life: 0.6 });
     for (let i = 0; i < 2 + Math.floor(Math.random() * 2); i++) spawnPickup(g, e.x, e.y, 'coin', 1);
     if (Math.random() < 0.12) spawnPickup(g, e.x, e.y, 'potion', 1);
+    if (Math.random() < 0.3) spawnPickup(g, e.x, e.y, 'item', rollDrop(g, 'enemy'));
     g.enemies = g.enemies.filter((x) => x !== e);
   }
 }
@@ -569,6 +632,11 @@ function updatePlayer(g, dt) {
   p.inv = Math.max(0, p.inv - dt);
   p.atkCd = Math.max(0, p.atkCd - dt);
   p.atkT = Math.max(0, p.atkT - dt);
+  if (p.atkTimer > 0) {
+    p.atkTimer -= dt;
+    if (!p.atkHit && p.atkTimer <= 0.25) { p.atkHit = true; applyAttackHit(g); }
+    if (p.atkTimer < 0) p.atkTimer = 0;
+  }
   p.dashCd = Math.max(0, p.dashCd - dt);
 
   if (p.dashT > 0) {
@@ -607,29 +675,32 @@ function updatePlayer(g, dt) {
 function playerAttack(g) {
   const p = g.player;
   if (p.atkCd > 0 || p.dead) return;
-  p.atkCd = 0.34;
-  p.atkT = 0.2;
+  p.atkCd = 0.44;
+  p.atkTimer = 0.34;
+  p.atkHit = false;
   g.audio.play('swing');
-  const reach = 56, arc = 1.15;
-  // enemies
+}
+
+function applyAttackHit(g) {
+  const p = g.player;
+  const reach = 58 + (p.reach || 0), arc = 1.2;
   for (const e of g.enemies.slice()) {
     const d = dist(p.x, p.y, e.x, e.y);
     if (d < reach + e.r && Math.abs(angDiff(angTo(p.x, p.y, e.x, e.y), p.face)) < arc) {
       damageEnemy(g, e, p.dmg, e.x - p.x, e.y - p.y);
+      g.hitStop = Math.max(g.hitStop || 0, 0.05);
     }
   }
-  // ally bots do not hit
-  // bosses
   for (const b of g.bosses) {
     if (!b.active || b.dead) continue;
-    const d = dist(p.x, p.y, b.x, b.y);
-    const reachB = reach + b.r;
     const airborne = b.flying && b.altitude > 40;
-    if (d < reachB && Math.abs(angDiff(angTo(p.x, p.y, b.x, b.y), p.face)) < arc && !airborne) {
+    if (airborne) continue;
+    const d = dist(p.x, p.y, b.x, b.y);
+    if (d < reach + b.r && Math.abs(angDiff(angTo(p.x, p.y, b.x, b.y), p.face)) < arc) {
       damageBoss(g, b, p.dmg);
+      g.hitStop = Math.max(g.hitStop || 0, 0.075);
     }
   }
-  // crates
   for (const c of g.crates) {
     if (c.hp <= 0) continue;
     if (dist(p.x, p.y, c.x, c.y) < reach + 16 && Math.abs(angDiff(angTo(p.x, p.y, c.x, c.y), p.face)) < arc) {
@@ -637,13 +708,14 @@ function playerAttack(g) {
       spawnParticles(g, c.x, c.y - 6, 6, { color: '#c9a06a', speed: 120, life: 0.4 });
       if (c.hp <= 0) {
         for (let i = 0; i < 5; i++) spawnPickup(g, c.x, c.y - 6, 'coin', 1);
-        if (Math.random() < 0.45) spawnPickup(g, c.x, c.y - 6, 'potion', 1);
+        if (Math.random() < 0.5) spawnPickup(g, c.x, c.y - 6, 'potion', 1);
+        if (Math.random() < 0.35) spawnPickup(g, c.x, c.y - 6, 'item', rollDrop(g, 'crate'));
         g.audio.play('boom');
       }
     }
   }
   spawnParticles(g, p.x + Math.cos(p.face) * 34, p.y + Math.sin(p.face) * 34, 4, {
-    color: '#ffe9b0', speed: 80, life: 0.22, angle: p.face, spread: 0.7
+    color: '#ffe9b0', speed: 90, life: 0.24, angle: p.face, spread: 0.7
   });
 }
 
@@ -925,6 +997,7 @@ function updatePickups(g, dt) {
       else if (pk.type === 'potion') { p.potions++; g.audio.play('pickup'); syncHud(g); }
       else if (pk.type === 'heart') { p.maxHp++; p.hp = p.maxHp; g.audio.play('win'); syncHud(g); }
       else if (pk.type === 'key') { g.keys[pk.value] = true; g.audio.play('win'); syncHud(g); }
+      else if (pk.type === 'item') { addItem(g, pk.value, 1); g.audio.play('pickup'); }
     }
   }
   g.pickups = g.pickups.filter((pk) => !pk.dead);
@@ -983,6 +1056,7 @@ function damageBoss(g, b, dmg) {
   if (!b.active || b.dead) return;
   b.hp -= dmg;
   b.flash = 0.14;
+  g.hitStop = Math.max(g.hitStop || 0, 0.07);
   spawnParticles(g, b.x + (Math.random() - 0.5) * 30, b.y + (Math.random() - 0.5) * 30, 7, {
     color: b.id === 'cinderwing' ? '#ffb04a' : b.id === 'bonecoil' ? '#c8ffcf' : '#ffb27a',
     speed: 150, life: 0.45
@@ -1003,6 +1077,7 @@ function killBoss(g, b) {
   spawnParticles(g, b.x, b.y, 30, { color: '#fff', speed: 140, life: 0.8 });
   for (let i = 0; i < 22; i++) spawnPickup(g, b.x, b.y, 'coin', 2);
   spawnPickup(g, b.x, b.y, 'heart', 1);
+  for (let i = 0; i < 2; i++) spawnPickup(g, b.x + (i ? 30 : -30), b.y, 'item', rollDrop(g, 'boss'));
   spawnPickup(g, b.x + 24, b.y, 'potion', 1);
   g.ui.bossbar.classList.add('hidden');
   toast(g.ui, b.name + ' اتهزم! خدت ختمه', 3000);
@@ -1240,21 +1315,43 @@ function nightAmount(time) {
 
 function drawTree(c, p) {
   const s = p.scale || 1;
+  const sway = Math.sin(p.seed * 12 + 0) * 0.01;
   c.save();
   c.translate(p.x, p.y);
-  c.fillStyle = 'rgba(0,0,0,0.28)';
-  c.beginPath(); c.ellipse(6, 4, 20 * s, 8 * s, 0, 0, TAU); c.fill();
-  c.fillStyle = '#4a3524';
-  c.beginPath(); c.moveTo(-4 * s, 4); c.lineTo(-2.5 * s, -22 * s); c.lineTo(2.5 * s, -22 * s); c.lineTo(4 * s, 4); c.closePath(); c.fill();
-  const blobs = [[0, -40, 24], [-15, -30, 17], [15, -32, 18], [0, -54, 15]];
-  for (let i = 0; i < blobs.length; i++) {
-    const b = blobs[i];
-    const g1 = c.createRadialGradient(b[0] * s - 6, b[1] * s - 8, 2, b[0] * s, b[1] * s, b[2] * s);
-    g1.addColorStop(0, i % 2 ? '#4f8a55' : '#57965c');
-    g1.addColorStop(1, '#26543a');
-    c.fillStyle = g1;
-    c.beginPath(); c.arc(b[0] * s, b[1] * s, b[2] * s, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(0,0,0,0.3)';
+  c.beginPath(); c.ellipse(7, 3, 22 * s, 8 * s, 0, 0, TAU); c.fill();
+  // trunk with bark
+  const trunk = c.createLinearGradient(-6 * s, 0, 6 * s, 0);
+  trunk.addColorStop(0, '#3d2b1d');
+  trunk.addColorStop(0.5, '#5a4028');
+  trunk.addColorStop(1, '#33241a');
+  c.fillStyle = trunk;
+  c.beginPath();
+  c.moveTo(-5 * s, 4); c.quadraticCurveTo(-3 * s, -12 * s, -2.4 * s, -24 * s);
+  c.lineTo(2.4 * s, -24 * s); c.quadraticCurveTo(3 * s, -12 * s, 5 * s, 4);
+  c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(0,0,0,0.25)'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(-1 * s, 2); c.lineTo(-0.6 * s, -18 * s); c.stroke();
+  // canopy: dark base, mid, rim light
+  c.rotate(sway);
+  const layers = [
+    { r: 26, y: -40, col: '#1f3d2b' },
+    { r: 22, y: -46, col: '#2b5236' },
+    { r: 17, y: -52, col: '#356444' }
+  ];
+  for (const L of layers) {
+    c.fillStyle = L.col;
+    c.beginPath();
+    c.arc(-L.r * 0.55 * s, L.y * s + 4 * s, L.r * 0.62 * s, 0, TAU);
+    c.arc(L.r * 0.55 * s, L.y * s + 4 * s, L.r * 0.6 * s, 0, TAU);
+    c.arc(0, L.y * s, L.r * s, 0, TAU);
+    c.fill();
   }
+  const rim = c.createRadialGradient(-8 * s, -58 * s, 2, -4 * s, -52 * s, 26 * s);
+  rim.addColorStop(0, 'rgba(150,220,150,0.35)');
+  rim.addColorStop(1, 'rgba(150,220,150,0)');
+  c.fillStyle = rim;
+  c.beginPath(); c.arc(-4 * s, -52 * s, 26 * s, 0, TAU); c.fill();
   c.restore();
 }
 
@@ -1415,47 +1512,82 @@ function drawNpc(c, n, t) {
 function drawPlayer(c, g) {
   const p = g.player;
   if (p.dead) return;
+  const moving = p.moving;
+  const phase = p.walkPhase;
+  const bob = moving ? Math.abs(Math.sin(phase)) * 2.1 : Math.sin(g.t * 2) * 1.1;
+  const lean = moving ? Math.sin(phase) * 0.05 : 0;
   c.save();
   c.translate(p.x, p.y);
-  const bob = p.moving ? Math.sin(p.walkPhase) * 2 : Math.sin(g.t * 2) * 1;
-  c.fillStyle = 'rgba(0,0,0,0.32)';
-  c.beginPath(); c.ellipse(0, 9, 12, 5, 0, 0, TAU); c.fill();
-  if (p.inv > 0 && Math.floor(g.t * 20) % 2 === 0) c.globalAlpha = 0.5;
+  c.fillStyle = 'rgba(0,0,0,0.34)';
+  c.beginPath(); c.ellipse(0, 9, 12.5, 5, 0, 0, TAU); c.fill();
+  if (p.inv > 0 && Math.floor(g.t * 20) % 2 === 0) c.globalAlpha = 0.55;
+  c.rotate(lean);
   // legs
-  c.strokeStyle = '#3a2f2a'; c.lineWidth = 4; c.lineCap = 'round';
-  const legSwing = p.moving ? Math.sin(p.walkPhase) * 4 : 0;
-  c.beginPath(); c.moveTo(-3, 6); c.lineTo(-3 + legSwing, 12); c.moveTo(3, 6); c.lineTo(3 - legSwing, 12); c.stroke();
-  // cloak
-  const cg = c.createLinearGradient(0, -18, 0, 8);
-  cg.addColorStop(0, '#4f7fd4'); cg.addColorStop(1, '#2d4a86');
+  const swingA = moving ? Math.sin(phase) * 5 : 0;
+  const swingB = moving ? Math.sin(phase + Math.PI) * 5 : 0;
+  c.strokeStyle = '#2f2620'; c.lineWidth = 4.2; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-3, 5); c.lineTo(-3 + swingA, 12); c.stroke();
+  c.beginPath(); c.moveTo(3, 5); c.lineTo(3 + swingB, 12); c.stroke();
+  c.strokeStyle = '#4a3a2c'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-3 + swingA, 11); c.lineTo(-4 + swingA, 13); c.stroke();
+  c.beginPath(); c.moveTo(3 + swingB, 11); c.lineTo(2 + swingB, 13); c.stroke();
+  // cloak with shading
+  const cg = c.createLinearGradient(-8, -16, 8, 10);
+  cg.addColorStop(0, '#5a8ae0'); cg.addColorStop(0.55, '#3c66b4'); cg.addColorStop(1, '#243a6b');
   c.fillStyle = cg;
   c.beginPath();
-  c.moveTo(-9, 7); c.quadraticCurveTo(-10, -12, 0, -14); c.quadraticCurveTo(10, -12, 9, 7);
-  c.closePath(); c.fill();
+  c.moveTo(-9.5, 7);
+  c.quadraticCurveTo(-11, -8, -5, -13);
+  c.quadraticCurveTo(0, -15.5, 5, -13);
+  c.quadraticCurveTo(11, -8, 9.5, 7);
+  c.quadraticCurveTo(0, 10, -9.5, 7);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = 'rgba(12,20,34,0.65)'; c.lineWidth = 1.2; c.stroke();
+  // belt
+  c.fillStyle = '#c9a06a';
+  c.fillRect(-8, -1, 16, 2.6);
+  c.fillStyle = '#e8c78a';
+  c.fillRect(-2, -1, 4, 2.6);
   // head
-  c.fillStyle = '#f0c9a0';
-  c.beginPath(); c.arc(0, -20 + bob, 7.5, 0, TAU); c.fill();
+  c.fillStyle = '#f2cda6';
+  c.beginPath(); c.arc(0, -19 + bob, 7.6, 0, TAU); c.fill();
+  c.strokeStyle = 'rgba(90,60,40,0.35)'; c.lineWidth = 1; c.stroke();
   c.fillStyle = '#2b2118';
-  c.beginPath(); c.arc(0, -23 + bob, 7.5, Math.PI * 1.05, Math.PI * 1.95); c.fill();
-  // facing eyes
+  c.beginPath(); c.arc(0, -22 + bob, 7.6, Math.PI * 1.02, Math.PI * 1.98); c.fill();
+  c.fillStyle = '#3a2c1f';
+  c.beginPath(); c.arc(-6, -20 + bob, 2.6, 0, TAU); c.arc(6, -20 + bob, 2.6, 0, TAU); c.fill();
   const fx = Math.cos(p.face) * 3, fy = Math.sin(p.face) * 2;
-  c.fillStyle = '#22303f';
-  c.beginPath(); c.arc(fx - 2, -20 + bob + fy, 1.3, 0, TAU); c.arc(fx + 2, -20 + bob + fy, 1.3, 0, TAU); c.fill();
-  // weapon
-  const swing = p.atkT > 0 ? 1 : 0;
-  const ang = p.face + (swing ? Math.sin((1 - p.atkT / 0.2) * Math.PI) * 1.1 - 0.55 : 0);
+  c.fillStyle = '#20303f';
+  c.beginPath(); c.arc(fx - 2.2, -19 + bob + fy, 1.35, 0, TAU); c.arc(fx + 2.2, -19 + bob + fy, 1.35, 0, TAU); c.fill();
+  // sword with steel gradient and swing arc
+  const swing = p.atkTimer > 0 ? 1 - p.atkTimer / 0.34 : 0;
+  const arcAng = p.face + (p.atkTimer > 0 ? (swing < 0.35 ? -1.25 + swing * 1.4 : 0.75 - (swing - 0.35) * 1.9) : -0.35);
   c.save();
   c.translate(0, -6);
-  c.rotate(ang);
-  c.strokeStyle = '#d8c39a'; c.lineWidth = 3.4;
-  c.beginPath(); c.moveTo(6, 0); c.lineTo(20, 0); c.stroke();
-  c.strokeStyle = '#f6f1e2'; c.lineWidth = 4.6;
-  c.beginPath(); c.moveTo(20, 0); c.lineTo(30, 0); c.stroke();
+  c.rotate(arcAng);
+  c.fillStyle = '#6b4a2a';
+  c.fillRect(2, -1.6, 7, 3.2);
+  c.fillStyle = '#c9a06a';
+  c.fillRect(8.4, -2.6, 2.2, 5.2);
+  const blade = c.createLinearGradient(10, 0, 32, 0);
+  blade.addColorStop(0, '#e9eef2');
+  blade.addColorStop(0.6, '#cfd8e0');
+  blade.addColorStop(1, '#f8fbff');
+  c.fillStyle = blade;
+  c.beginPath();
+  c.moveTo(10.5, -2.1); c.lineTo(28, -1.6); c.lineTo(32.5, 0); c.lineTo(28, 1.6); c.lineTo(10.5, 2.1);
+  c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(60,80,100,0.5)'; c.lineWidth = 0.8; c.stroke();
   c.restore();
-  if (swing) {
-    c.strokeStyle = 'rgba(255,245,205,' + (p.atkT / 0.2) * 0.65 + ')';
-    c.lineWidth = 7; c.lineCap = 'round';
-    c.beginPath(); c.arc(0, -6, 30, p.face - 0.75, p.face + 0.75); c.stroke();
+  if (p.atkTimer > 0) {
+    const a = p.atkTimer / 0.34;
+    c.strokeStyle = 'rgba(255,246,210,' + (0.15 + (1 - a) * 0.5) + ')';
+    c.lineWidth = 7.5; c.lineCap = 'round';
+    c.beginPath(); c.arc(0, -6, 31, p.face - 1.15, p.face + 0.85); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,' + (0.1 + (1 - a) * 0.3) + ')';
+    c.lineWidth = 2.5;
+    c.beginPath(); c.arc(0, -6, 34, p.face - 1.0, p.face + 0.7); c.stroke();
   }
   c.restore();
 }
@@ -1910,6 +2042,17 @@ function draw(g) {
     } else if (it.t === 'player') drawPlayer(c, g);
   }
 
+  if (g.player.shieldT > 0) {
+    const p = g.player;
+    c.save();
+    c.globalAlpha = 0.35 + Math.sin(g.t * 10) * 0.15;
+    c.strokeStyle = '#8ef2ff'; c.lineWidth = 3;
+    c.beginPath(); c.arc(p.x, p.y - 4, 26, 0, TAU); c.stroke();
+    c.globalAlpha = 0.12;
+    c.fillStyle = '#8ef2ff';
+    c.beginPath(); c.arc(p.x, p.y - 4, 26, 0, TAU); c.fill();
+    c.restore();
+  }
   for (const pr of g.projectiles) drawProjectile(c, pr);
   for (const pa of g.particles) drawParticle(c, pa);
 
@@ -2254,6 +2397,7 @@ function teleport(g, x, y) {
 function restart(g) {
   const ui = g.ui;
   g.player = makePlayer();
+  g.bagSel = null;
   g.enemies = []; g.bots = []; g.bosses = []; g.projectiles = []; g.particles = []; g.pickups = [];
   g.keys = {}; g.achieved = {}; g.stats = { kills: 0, bossesKilled: 0 }; g.won = false; g.playTime = 0;
   g.flags.god = false; g.flags.reveal = false; g.speedMul = 1; g.time = 0.42; g.autoTime = true;
@@ -2361,6 +2505,15 @@ function wireInput(g) {
   const tap = (el, fn) => {
     el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); fn(); });
   };
+  if (ui.skills) {
+    ui.skills.addEventListener('pointerdown', (ev) => {
+      const b = ev.target.closest('[data-skill]');
+      if (!b) return;
+      ev.preventDefault();
+      castAbility(g, b.getAttribute('data-skill'));
+      syncSkills(g);
+    });
+  }
   tap(ui.atk, () => playerAttack(g));
   tap(ui.dash, () => playerDash(g));
   tap(ui.summon, () => summonBot(g));
@@ -2385,6 +2538,10 @@ function wireInput(g) {
     else if (k === 'b') summonBot(g);
     else if (k === 'q') usePotion(g);
     else if (k === 'p') toggleAdmin(g);
+    else if (k === '1') castAbility(g, 'spin');
+    else if (k === '2') castAbility(g, 'shield');
+    else if (k === '3') castAbility(g, 'fire');
+    else if (k === 'i') { if (g.bagOpen) closeBag(g); else openBag(g); }
     else if (k === 'escape') { if (g.paused) closeMenu(g); else openMenu(g); }
     if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) ev.preventDefault();
   });
@@ -2416,7 +2573,7 @@ function snapshot(g) {
     v: 2, coins: p.coins, potions: p.potions, maxHp: p.maxHp, bots: p.bots,
     relics: p.relics, keys: g.keys, achieved: g.achieved, won: g.won,
     stats: g.stats, time: g.time, playTime: g.playTime,
-    stones: p.stones,
+    stones: p.stones, bag: p.bag, gear: p.gear, abilities: p.abilities, bonusHp: p.bonusHp || 0,
     stonesTaken: g.pickups.filter((k) => k.type === 'stone').map((k) => [Math.round(k.x), Math.round(k.y)]),
     waypoints: g.waypoints.filter((w) => w.active).map((w) => w.id),
     x: Math.round(p.x), y: Math.round(p.y)
@@ -2429,6 +2586,13 @@ function applySnapshot(g, s) {
   p.coins = s.coins || 0; p.potions = s.potions || 0;
   p.maxHp = Math.max(5, s.maxHp || 5); p.hp = p.maxHp;
   p.bots = s.bots || 0; p.relics = s.relics || {}; p.stones = s.stones || 0;
+  p.bag = Array.isArray(s.bag) ? s.bag : [];
+  p.gear = s.gear || { weapon: 'sword_wood', charm: null };
+  p.abilities = s.abilities || { spin: false, shield: false, fire: false };
+  p.bonusHp = s.bonusHp || 0;
+  const w0 = ITEMS[p.gear.weapon];
+  if (w0) { p.dmg = w0.dmg; p.reach = w0.reach || 0; }
+  applyCharms(g);
   g.keys = s.keys || {}; g.achieved = s.achieved || {};
   g.stats = s.stats || { kills: 0, bossesKilled: 0 };
   g.won = !!s.won;
@@ -2459,9 +2623,10 @@ export function mountGame(container, options) {
     input: { jx: 0, jy: 0, keyX: 0, keyY: 0 },
     audio: makeAudio(),
     storage: options.storage || null,
-    saveT: 0, spawnT: 0, curRegion: null
+    saveT: 0, spawnT: 0, curRegion: null, hitStop: 0, bagOpen: false, bagSel: null, skillTick: 0
   };
   g.player = makePlayer();
+  g.bagSel = null;
   const built = buildProps();
   g.props = built.props;
   g.solids = built.solids;
@@ -2471,6 +2636,7 @@ export function mountGame(container, options) {
   syncHud(g);
   buildAdmin(g);
   wireMenu(g);
+  wireBag(g);
   wireInput(g);
 
   const resize = () => {
@@ -2538,6 +2704,12 @@ export function mountGame(container, options) {
     const raw = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     const running = g.started && !g.paused && !g.adminOpen && !g.won;
+    if (running && g.hitStop > 0) {
+      g.hitStop = Math.max(0, g.hitStop - raw);
+      draw(g);
+      drawDebug();
+      return;
+    }
     if (running) {
       const dt = raw * g.speedMul;
       g.t += dt;
@@ -2552,9 +2724,14 @@ export function mountGame(container, options) {
       updatePickups(g, dt);
       updateInteractions(g, dt);
       updateSpawner(g, dt);
+      updateAbilities(g, dt);
+      g.skillTick += raw;
+      if (g.skillTick > 0.1) { g.skillTick = 0; syncSkills(g); }
       // camera
-      const tx = clamp(g.player.x - g.view.w / 2, 0, Math.max(0, WORLD_W - g.view.w));
-      const ty = clamp(g.player.y - g.view.h / 2, 0, Math.max(0, WORLD_H - g.view.h));
+      const lookX = clamp(g.player.vx * 0.22, -55, 55);
+      const lookY = clamp(g.player.vy * 0.22, -55, 55);
+      const tx = clamp(g.player.x + lookX - g.view.w / 2, 0, Math.max(0, WORLD_W - g.view.w));
+      const ty = clamp(g.player.y + lookY - g.view.h / 2, 0, Math.max(0, WORLD_H - g.view.h));
       g.cam.x = lerp(g.cam.x, tx, Math.min(1, raw * 8));
       g.cam.y = lerp(g.cam.y, ty, Math.min(1, raw * 8));
       g.cam.shake = Math.max(0, g.cam.shake - raw * 42);
@@ -2585,6 +2762,14 @@ export function mountGame(container, options) {
 
   return {
     game: g,
+    api: {
+      addItem: (id, qty) => addItem(g, id, qty || 1),
+      equipItem: (id) => equipItem(g, id),
+      useItem: (id) => useItem(g, id),
+      castAbility: (id) => castAbility(g, id),
+      openBag: () => openBag(g),
+      closeBag: () => closeBag(g)
+    },
     destroy() {
       cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
@@ -2592,4 +2777,269 @@ export function mountGame(container, options) {
       if (container.contains(ui.root)) container.removeChild(ui.root);
     }
   };
-                                      }
+}
+
+/* ================= v3: items, bag and abilities ================= */
+const ITEMS = {
+  sword_wood: { ar: 'عصا خشب', kind: 'weapon', dmg: 2, reach: 0, desc: 'اللي بدأت بيه. بتضرب قريب.' },
+  sword_iron: { ar: 'سيف حديد', kind: 'weapon', dmg: 3, reach: 4, desc: 'أطول شوية وأقوى.' },
+  sword_bone: { ar: 'نصل العظم', kind: 'weapon', dmg: 4, reach: 10, desc: 'من مدفن بونكويل. بيوصل بعيد.' },
+  sword_ember: { ar: 'سيف الجمر', kind: 'weapon', dmg: 6, reach: 6, desc: 'حدّاد الجمر عمله من قلب تيرافور.' },
+  charm_boots: { ar: 'تميمة الريح', kind: 'charm', speed: 26, desc: 'بتمشي أسرع.' },
+  charm_heart: { ar: 'قلب حجري', kind: 'charm', maxHp: 1, desc: 'قلب زيادة.' },
+  charm_lantern: { ar: 'فانوس الأرواح', kind: 'charm', lantern: true, desc: 'نورك بالليل بيوسّع.' },
+  potion: { ar: 'جرعة شفاء', kind: 'potion', desc: 'بترجع قلبين.' },
+  bone: { ar: 'عظمة', kind: 'material', desc: 'بتبيعها أو بتجمعها.' },
+  ember: { ar: 'جمرة', kind: 'material', desc: 'حاجة سخنة من الجوف.' },
+  scrap: { ar: 'خردة', kind: 'material', desc: 'قطع من بوت خربان.' },
+  sigil: { ar: 'ختم بوس', kind: 'key', desc: 'بيفتح المقام.' }
+};
+
+const DROPS = {
+  enemy: [['bone', 0.3], ['scrap', 0.22], ['ember', 0.18], ['potion', 0.1], ['sword_iron', 0.05]],
+  crate: [['potion', 0.35], ['charm_boots', 0.08], ['charm_heart', 0.08], ['bone', 0.3], ['scrap', 0.25], ['sword_iron', 0.12]],
+  boss: [['sword_ember', 0.5], ['sword_bone', 0.5], ['charm_lantern', 0.35], ['charm_heart', 0.4]]
+};
+
+function rollDrop(g, source) {
+  const table = DROPS[source] || DROPS.enemy;
+  let total = 0;
+  for (const t of table) total += t[1];
+  let roll = Math.random() * total;
+  for (const t of table) {
+    roll -= t[1];
+    if (roll <= 0) return t[0];
+  }
+  return table[0][0];
+}
+
+function addItem(g, id, qty) {
+  if (!ITEMS[id]) return;
+  const p = g.player;
+  const hit = p.bag.find((b) => b.id === id && ITEMS[id].kind !== 'weapon' && ITEMS[id].kind !== 'charm');
+  if (hit) hit.qty += qty || 1;
+  else p.bag.push({ id, qty: qty || 1 });
+  const it = ITEMS[id];
+  toast(g.ui, 'خدت: ' + it.ar, 1500);
+  if (g.ui.bag && !g.ui.bag.classList.contains('hidden')) renderBag(g);
+  syncHud(g);
+}
+
+function equipItem(g, id) {
+  const it = ITEMS[id];
+  const p = g.player;
+  if (!it) return;
+  if (it.kind === 'weapon') {
+    p.gear.weapon = id;
+    p.dmg = it.dmg;
+    p.reach = it.reach || 0;
+    toast(g.ui, 'جهّزت ' + it.ar, 1500);
+  } else if (it.kind === 'charm') {
+    if (p.gear.charm === id) { p.gear.charm = null; }
+    else { p.gear.charm = id; }
+    applyCharms(g);
+    toast(g.ui, p.gear.charm === id ? 'لبست ' + it.ar : 'شلت ' + it.ar, 1500);
+  }
+  syncHud(g);
+  renderBag(g);
+}
+
+function applyCharms(g) {
+  const p = g.player;
+  const base = 5;
+  let maxHp = base + (p.bonusHp || 0);
+  let speed = 172;
+  let lantern = false;
+  const c = p.gear.charm && ITEMS[p.gear.charm];
+  if (c) {
+    if (c.maxHp) maxHp += c.maxHp;
+    if (c.speed) speed += c.speed;
+    if (c.lantern) lantern = true;
+  }
+  p.maxHp = maxHp;
+  p.hp = Math.min(p.hp, p.maxHp);
+  p.speed = speed;
+  p.relics.lantern = lantern;
+}
+
+function useItem(g, id) {
+  const it = ITEMS[id];
+  const p = g.player;
+  if (!it) return;
+  if (it.kind === 'potion') {
+    if (p.hp >= p.maxHp) { toast(g.ui, 'قلبك مليان', 1200); return; }
+    consume(g, id);
+    p.hp = Math.min(p.maxHp, p.hp + 2);
+    spawnParticles(g, p.x, p.y, 14, { color: '#8ef0a8', speed: 90, life: 0.6 });
+    g.audio.play('pickup');
+  } else if (it.kind === 'weapon' || it.kind === 'charm') {
+    equipItem(g, id);
+    return;
+  } else {
+    toast(g.ui, it.ar + ': ' + it.desc, 1800);
+  }
+  syncHud(g);
+  renderBag(g);
+}
+
+function consume(g, id) {
+  const p = g.player;
+  const slot = p.bag.find((b) => b.id === id);
+  if (!slot) return;
+  slot.qty--;
+  if (slot.qty <= 0) p.bag = p.bag.filter((b) => b !== slot);
+}
+
+function renderBag(g) {
+  const p = g.player;
+  const ui = g.ui;
+  if (!ui.bagGrid) return;
+  const slots = [];
+  for (let i = 0; i < 16; i++) {
+    const b = p.bag[i];
+    if (!b) { slots.push('<div class="vale-slot empty"></div>'); continue; }
+    const it = ITEMS[b.id];
+    const equipped = p.gear.weapon === b.id || p.gear.charm === b.id;
+    slots.push('<button type="button" class="vale-slot' + (equipped ? ' on' : '') + '" data-item="' + b.id + '">' +
+      '<span class="vale-slot-ico">' + itemGlyph(it) + '</span>' +
+      (b.qty > 1 ? '<span class="vale-slot-qty">' + b.qty + '</span>' : '') +
+      (equipped ? '<span class="vale-slot-eq">✓</span>' : '') +
+      '</button>');
+  }
+  ui.bagGrid.innerHTML = slots.join('');
+  const w = p.gear.weapon && ITEMS[p.gear.weapon];
+  const ch = p.gear.charm && ITEMS[p.gear.charm];
+  ui.bagGear.textContent = 'سلاح: ' + (w ? w.ar : '—') + ' · تميمة: ' + (ch ? ch.ar : '—');
+  ui.bagDetail.innerHTML = g.bagSel ? bagDetailHtml(g, g.bagSel) : '<span class="vale-muted">اختار حاجة من الشنطة</span>';
+}
+
+function itemGlyph(it) {
+  if (!it) return '·';
+  if (it.kind === 'weapon') return '⚔';
+  if (it.kind === 'charm') return '◆';
+  if (it.kind === 'potion') return '❤';
+  if (it.kind === 'key') return '✦';
+  if (it.ar === 'عظمة') return '☩';
+  if (it.ar === 'جمرة') return '✹';
+  return '▪';
+}
+
+function bagDetailHtml(g, id) {
+  const it = ITEMS[id];
+  if (!it) return '';
+  const p = g.player;
+  const equipped = p.gear.weapon === id || p.gear.charm === id;
+  let action = '';
+  if (it.kind === 'weapon' || it.kind === 'charm') action = '<button type="button" class="vale-admin-btn" data-act-item="equip">' + (equipped ? 'اشيله' : 'أجهّزه') + '</button>';
+  else if (it.kind === 'potion') action = '<button type="button" class="vale-admin-btn" data-act-item="use">استخدم</button>';
+  return '<div class="vale-bag-name">' + it.ar + '</div><div class="vale-bag-desc">' + it.desc + '</div>' + action;
+}
+
+function openBag(g) {
+  g.ui.bag.classList.remove('hidden');
+  g.bagOpen = true;
+  g.paused = true;
+  renderBag(g);
+}
+
+function closeBag(g) {
+  g.ui.bag.classList.add('hidden');
+  g.bagOpen = false;
+  g.paused = false;
+}
+
+function wireBag(g) {
+  const ui = g.ui;
+  ui.bagBtn.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    if (g.bagOpen) closeBag(g); else openBag(g);
+    g.audio.play('ui');
+  });
+  ui.bagClose.addEventListener('pointerdown', (ev) => { ev.preventDefault(); closeBag(g); });
+  ui.bagGrid.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-item]');
+    if (!b) return;
+    g.bagSel = b.getAttribute('data-item');
+    g.audio.play('ui');
+    renderBag(g);
+  });
+  ui.bagDetail.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-act-item]');
+    if (!b || !g.bagSel) return;
+    const act = b.getAttribute('data-act-item');
+    if (act === 'equip') equipItem(g, g.bagSel);
+    else if (act === 'use') useItem(g, g.bagSel);
+  });
+}
+
+/* ---------- abilities ---------- */
+const ABILITY_DEFS = {
+  spin: { ar: 'لفة السيف', cd: 6, cost: 0, desc: 'لفة حواليك تضرب كل اللي قريب.' },
+  shield: { ar: 'درع الحجر', cd: 12, cost: 40, desc: 'درع لمدة ثانيتين.' },
+  fire: { ar: 'كرة جمر', cd: 8, cost: 40, desc: 'كرة نار بتطير قدامك.' }
+};
+
+function castAbility(g, id) {
+  const p = g.player;
+  const def = ABILITY_DEFS[id];
+  if (!def) return;
+  if (!p.abilities[id]) {
+    if (p.coins < def.cost) { toast(g.ui, 'محتاج ' + def.cost + ' عملة تفتح ' + def.ar, 1800); return; }
+    p.coins -= def.cost;
+    p.abilities[id] = true;
+    toast(g.ui, 'فتحت: ' + def.ar, 1800);
+    g.audio.play('win');
+    syncHud(g);
+    return;
+  }
+  if (p.cds[id] > 0) return;
+  p.cds[id] = def.cd;
+  g.audio.play('swing');
+  if (id === 'spin') {
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU;
+      spawnParticles(g, p.x + Math.cos(a) * 30, p.y + Math.sin(a) * 30, 1, { color: '#ffe9b0', speed: 60, life: 0.3 });
+    }
+    for (const e of g.enemies.slice()) {
+      if (dist(p.x, p.y, e.x, e.y) < 84 + e.r) damageEnemy(g, e, p.dmg, e.x - p.x, e.y - p.y);
+    }
+    for (const b of g.bosses) {
+      if (b.active && !b.dead && !(b.flying && b.altitude > 40) && dist(p.x, p.y, b.x, b.y) < 84 + b.r) damageBoss(g, b, p.dmg);
+    }
+    g.cam.shake = Math.max(g.cam.shake, 6);
+  } else if (id === 'shield') {
+    p.shieldT = 2.2;
+    toast(g.ui, 'الدرع شغال', 1200);
+  } else if (id === 'fire') {
+    spawnProj(g, {
+      x: p.x + Math.cos(p.face) * 20, y: p.y + Math.sin(p.face) * 20,
+      vx: Math.cos(p.face) * 420, vy: Math.sin(p.face) * 420,
+      r: 8, dmg: 3, color: '#ff9b3a', team: 'ally', life: 1.6, kind: 'ember', trail: []
+    });
+    g.audio.play('shoot');
+  }
+}
+
+function updateAbilities(g, dt) {
+  const p = g.player;
+  for (const k in p.cds) if (p.cds[k] > 0) p.cds[k] = Math.max(0, p.cds[k] - dt);
+  if (p.shieldT > 0) {
+    p.shieldT = Math.max(0, p.shieldT - dt);
+    if (Math.random() < 0.4) spawnParticles(g, p.x + (Math.random() - 0.5) * 26, p.y + (Math.random() - 0.5) * 26, 1, { color: '#8ef2ff', speed: 20, life: 0.4, size: 2 });
+  }
+}
+
+function syncSkills(g) {
+  const p = g.player;
+  const btns = g.ui.skills ? g.ui.skills.querySelectorAll('.vale-skill') : [];
+  btns.forEach((b) => {
+    const id = b.getAttribute('data-skill');
+    const def = ABILITY_DEFS[id];
+    const locked = !p.abilities[id];
+    b.classList.toggle('locked', locked);
+    const fill = b.querySelector('.vale-skill-fill');
+    const pct = p.cds[id] > 0 ? p.cds[id] / def.cd : 0;
+    if (fill) fill.style.setProperty('--p', (pct * 100).toFixed(0) + '%');
+    b.classList.toggle('cooling', pct > 0.001);
+  });
+}
