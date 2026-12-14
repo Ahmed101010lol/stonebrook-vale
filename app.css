@@ -60,8 +60,8 @@
 .vale-ic:active { transform: scale(.94); }
 
 .vale-bossbar {
-  position: absolute; bottom: 148px; left: 50%; transform: translateX(-50%);
-  width: 66%; max-width: 340px;
+  position: absolute; bottom: 162px; left: 50%; transform: translateX(-50%);
+  width: 62%; max-width: 300px;
   display: flex; flex-direction: column; gap: 3px;
   align-items: center;
 }
@@ -76,7 +76,7 @@
 .vale-bossfill.enraged i { background: linear-gradient(90deg, #ff3b3b, #ff8a4a); }
 
 .vale-region {
-  position: absolute; top: 104px; left: 50%; transform: translate(-50%, -6px);
+  position: absolute; top: 100px; left: 50%; transform: translate(-50%, -6px);
   font-size: 12px; padding: 3px 10px; border-radius: 999px;
   background: rgba(8,14,12,.6); border: 1px solid rgba(255,255,255,.12);
   opacity: 0; transition: opacity .35s, transform .35s;
@@ -136,7 +136,7 @@
 .vale-atk:active, .vale-dash:active, .vale-summon:active { transform: scale(.93); }
 
 .vale-admin, .vale-menu {
-  position: absolute; inset: 6px;
+  position: absolute; z-index: 40; inset: 6px;
   border-radius: 14px;
   background: rgba(9, 14, 16, .985);
   border: 1px solid rgba(255,255,255,.14);
@@ -186,7 +186,7 @@
 .vale-muted { font-size: 11px; opacity: .5; }
 
 .vale-start, .vale-win {
-  position: absolute; inset: 0;
+  position: absolute; z-index: 50; inset: 0;
   display: grid; place-items: center;
   background: radial-gradient(circle at 50% 40%, rgba(20,40,30,.72), rgba(6,10,10,.94));
   pointer-events: auto;
@@ -215,3 +215,105 @@
   .vale-atk { width: 72px; height: 72px; }
   .vale-joy { width: 108px; height: 108px; }
 }
+
+/* ---------- v3: bag + skills ---------- */
+.vale-skills {
+  position: absolute;
+  right: 14px;
+  bottom: 108px;
+  display: flex;
+  gap: 8px;
+  pointer-events: none;
+}
+.vale-skill {
+  position: relative;
+  pointer-events: auto;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.22);
+  background: rgba(12,20,18,.78);
+  color: #dff3ff;
+  font-size: 19px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+}
+.vale-skill:active { transform: scale(.94); }
+.vale-skill-ico { position: relative; z-index: 2; }
+.vale-skill-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: conic-gradient(rgba(0,0,0,.72) var(--p, 0%), rgba(0,0,0,0) 0);
+  opacity: 0;
+}
+.vale-skill.cooling .vale-skill-fill { opacity: 1; }
+.vale-skill.locked { opacity: .45; border-style: dashed; }
+.vale-skill.locked::after {
+  content: '+';
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 11px;
+  color: #ffcf80;
+  z-index: 3;
+}
+
+.vale-bag {
+  position: absolute;
+  z-index: 30;
+  inset: 6px;
+  border-radius: 14px;
+  background: rgba(9, 14, 16, .985);
+  border: 1px solid rgba(255,255,255,.14);
+  pointer-events: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+}
+.vale-bag-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.vale-bag-gear { font-size: 10.5px; opacity: .7; margin-inline-start: auto; }
+.vale-bag-head .vale-bag-x {
+  width: 30px; height: 30px; border-radius: 9px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  color: #fff; font-size: 14px; cursor: pointer;
+}
+.vale-bag-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.vale-slot {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  border: 1px solid rgba(255,255,255,.13);
+  background: rgba(255,255,255,.05);
+  color: #eaf3ee;
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-family: inherit;
+}
+.vale-slot.empty { background: rgba(255,255,255,.02); border-style: dashed; opacity: .5; cursor: default; }
+.vale-slot.on { border-color: rgba(255,205,120,.7); background: rgba(255,205,120,.14); }
+.vale-slot-qty { position: absolute; right: 3px; bottom: 1px; font-size: 10px; opacity: .85; }
+.vale-slot-eq { position: absolute; left: 3px; top: 1px; font-size: 10px; color: #ffcf80; }
+.vale-bag-detail {
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+}
+.vale-bag-name { font-weight: 700; font-size: 13px; }
+.vale-bag-desc { opacity: .8; line-height: 1.5; }
+.vale-bag-detail .vale-admin-btn { min-height: 34px; }
+
+.vale-skills { z-index: 20; }
+.vale-toast { z-index: 22; }
+.vale-bossbar { z-index: 18; }
+.vale-region { z-index: 18; }
