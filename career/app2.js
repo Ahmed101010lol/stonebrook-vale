@@ -213,6 +213,7 @@
     this.camera(dt);
 
     if (this.onTick) this.onTick(this.minute, this.score);
+    if (this.onTickExtra) this.onTickExtra(this.minute);
 
     if (this.minute >= 90 && !this.action) {
       this.stop();
@@ -989,6 +990,7 @@
       '<div class="lt-team">' + UI.clubBadge(E.club(m.away), 30) + '<b>' + esc(E.club(m.away).short) + '</b></div>' +
       '</div>' +
       '<canvas id="pitch-canvas" class="pitch"></canvas>' +
+      (UI.match ? '<div class="mgr" id="mgr-panel">' + UI.mgrPanel() + '</div>' : '') +
       '<div class="live-controls">' +
       '<button class="ctl" data-act="pause" id="pause-btn">إيقاف</button>' +
       '<button class="ctl" data-act="speed" data-s="1">1x</button>' +
@@ -1005,14 +1007,37 @@
     var st = UI.st;
     var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation });
     UI.view = view;
-    view.load(m.sim);
+    if (m.match) {
+      var live = m.match;
+      var built = { home: live.home, away: live.away, homeName: live.homeName, awayName: live.awayName, score: live.score, stats: live.stats, events: live.events.slice(), ratings: live.pstats, motm: null };
+      view.load(built);
+      view.liveMatch = live;
+      view.onTickExtra = function (minute) {
+        while (live.minute < Math.floor(minute) && !live.done) {
+          var before = live.events.length;
+          M.step(live);
+          for (var i = before; i < live.events.length; i++) view.events.push(live.events[i]);
+          view.events.sort(function (a, b) { return a.min - b.min; });
+        }
+        if (!UI._mgrT || Date.now() - UI._mgrT > 1200) { UI._mgrT = Date.now(); UI.refreshMgr(); }
+      };
+    } else {
+      view.load(m.sim);
+    }
     view.onTick = function (minute, score) {
       var el = document.getElementById('live-score');
       if (el) el.textContent = score[0] + ' - ' + score[1];
       var cl = document.getElementById('live-clock');
       if (cl) cl.textContent = Math.floor(minute) + "'";
     };
-    view.onFinish = function () { UI.showResult(); };
+    view.onFinish = function () {
+      if (UI.match) {
+        while (!UI.match.done) M.step(UI.match);
+        m.sim = M.finish(UI.match);
+        UI.match = null;
+      }
+      UI.showResult();
+    };
     view.start();
   };
 
@@ -1125,11 +1150,77 @@
   UI.actions.kickoff = function (el) {
     var st = UI.st;
     var home = el.dataset.home, away = el.dataset.away, neutral = el.dataset.neutral === '1';
-    var sim = M.simulate(st, home, away, { neutral: neutral, seed: Math.floor(Math.random() * 1e6), mentalityH: st.tactics.mentality });
-    UI.pending = { comp: el.dataset.comp, home: home, away: away, sim: sim };
+    var seed = Math.floor(Math.random() * 1e6);
+    if (st.mode === 'manager') {
+      var xi = E.lineupPlayers(st, st.clubId);
+      var xiIds = xi.map(function (p) { return p.id; });
+      var bench = E.ensureSquad(st, st.clubId).filter(function (p) {
+        return xiIds.indexOf(p.id) < 0 && !p.youth && p.injury === 0 && p.ban === 0;
+      }).sort(function (a, b) { return b.overall - a.overall; }).slice(0, 9);
+      var mm = M.begin(st, home, away, { neutral: neutral, seed: seed, mentalityH: st.tactics.mentality, benchH: bench });
+      UI.match = mm;
+      UI.pending = { comp: el.dataset.comp, home: home, away: away, sim: null, match: mm };
+    } else {
+      UI.match = null;
+      var sim = M.simulate(st, home, away, { neutral: neutral, seed: seed, mentalityH: st.tactics.mentality });
+      UI.pending = { comp: el.dataset.comp, home: home, away: away, sim: sim };
+    }
     UI.go('live');
   };
 
+  UI.mgrPanel = function () {
+    var m = UI.match;
+    if (!m) return '';
+    var rows = m.hXI.map(function (p) {
+      if (!p) return '';
+      var ps = m.pstats[p.id] || { rating: 6.5 };
+      var r = ps.rating || 6.5;
+      var cls = r >= 7.4 ? 'good' : r < 6.2 ? 'bad' : '';
+      return '<button class="mp-row ' + cls + '" data-act="subpick" data-id="' + p.id + '">' +
+        '<span class="mp-pos">' + D.POS_AR[p.pos].slice(0, 4) + '</span>' +
+        '<span class="mp-name">' + esc(p.name) + '</span>' +
+        '<span class="mp-rate">' + r.toFixed(1) + '</span></button>';
+    }).join('');
+    var bench = (m.bench.home || []).map(function (p) {
+      return '<button class="mp-bench" data-act="subdo" data-id="' + p.id + '">' + esc(p.name) + ' <b>' + p.overall + '</b></button>';
+    }).join('');
+    return '<div class="mgr-head"><b>إدارة الماتش</b><span class="pill">تبديلات ' + m.subs.home + '/5</span></div>' +
+      '<div class="mgr-tactics">' + ['دفاعي', 'متوازن', 'هجومي'].map(function (t) {
+        return '<button class="chip' + (m.tactics.home === t ? ' on' : '') + '" data-act="mgtactic" data-t="' + t + '">' + t + '</button>';
+      }).join('') + '</div>' +
+      '<div class="mp-list">' + rows + '</div>' +
+      (UI.pendingSub ? '<div class="mgr-sub"><div class="muted small">اختار البديل لـ' + esc(UI.pendingSubName || '') + '</div><div class="chips">' + bench + '</div><button class="mini" data-act="subcancel">إلغاء</button></div>' : '<div class="muted small">اضغط على أي لاعب عشان تبدله (لحد 5 تبديلات).</div>');
+  };
+
+  UI.refreshMgr = function () {
+    var el = document.getElementById('mgr-panel');
+    if (el && UI.match) el.innerHTML = UI.mgrPanel();
+  };
+
+  UI.actions.subpick = function (el) {
+    var m = UI.match;
+    if (!m) return;
+    var p = m.hXI.filter(function (x) { return x && x.id === el.dataset.id; })[0];
+    UI.pendingSub = el.dataset.id;
+    UI.pendingSubName = p ? p.name : '';
+    UI.refreshMgr();
+  };
+  UI.actions.subdo = function (el) {
+    var m = UI.match;
+    if (!m || !UI.pendingSub) return;
+    var r = M.substitute(m, 'home', UI.pendingSub, el.dataset.id);
+    UI.toast(r.msg);
+    UI.pendingSub = null;
+    UI.refreshMgr();
+  };
+  UI.actions.subcancel = function () { UI.pendingSub = null; UI.refreshMgr(); };
+  UI.actions.mgtactic = function (el) {
+    var m = UI.match;
+    if (!m) return;
+    M.setTactic(m, 'home', el.dataset.t);
+    UI.st.tactics.mentality = el.dataset.t;
+    UI.refreshMgr();
+  };
   UI.actions.pause = function () {
     if (!UI.view) return;
     if (UI.view.playing) { UI.view.stop(); document.getElementById('pause-btn').textContent = 'تشغيل'; }
@@ -1146,6 +1237,7 @@
     var st = UI.st, m = UI.pending;
     if (!m) return UI.go('hub');
     var comp = m.comp, sim = m.sim;
+    if (!sim && m.match) { sim = M.finish(m.match); m.sim = sim; UI.match = null; }
     if (comp === 'friendly') {
       UI.pending = null;
       E.save(st);
