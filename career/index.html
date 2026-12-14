@@ -267,6 +267,13 @@ input{font-family:inherit}
 .paycard .payrow.total{border-bottom:0;font-size:16px;font-weight:700}
 .paycard .payrow .good{color:#6ee7a0}
 
+.pitchwrap{position:relative}
+.wx{position:absolute;inset:0;pointer-events:none;border-radius:12px;overflow:hidden}
+.wx-rain{background:repeating-linear-gradient(105deg,rgba(190,220,255,.16) 0 2px,rgba(190,220,255,0) 2px 9px);animation:wxmove .5s linear infinite}
+@keyframes wxmove{from{background-position:0 0}to{background-position:-24px 60px}}
+.wx-heat{background:radial-gradient(circle at 50% 0%,rgba(255,180,80,.20),rgba(255,180,80,0) 70%)}
+.wxchip{font-size:11px;color:#cfd6dd;text-align:center;margin:4px 0 6px}
+
 </style>
 </head>
 <body>
