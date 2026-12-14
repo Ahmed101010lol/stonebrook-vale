@@ -1,4 +1,4 @@
-const CACHE = 'hekayat-kora-v4';
+const CACHE = 'hekayat-kora-v5';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './app1.js', './app2.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
