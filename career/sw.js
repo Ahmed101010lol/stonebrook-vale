@@ -1,4 +1,4 @@
-const CACHE = 'hekayat-kora-v3';
+const CACHE = 'hekayat-kora-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './app1.js', './app2.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('fetch', (e) => {
   const same = new URL(req.url).origin === self.location.origin;
   if (!same) return;
   e.respondWith(
-    fetch(req).then((r) => {
+    fetch(req, { cache: 'no-store' }).then((r) => {
       const copy = r.clone();
       caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
       return r;
