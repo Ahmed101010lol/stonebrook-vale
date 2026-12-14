@@ -1489,7 +1489,11 @@
   /* ---------------- transfers ---------------- */
   UI.screens.transfers = function () {
     var st = UI.st;
-    var html = UI.topbar('الانتقالات', true) + '<div class="screen">';
+    var wi = S.windowInfo(st);
+    var html = UI.topbar('الانتقالات', true) + '<div class="screen">' +
+      '<div class="card' + (wi.open ? ' wopen' : '') + '"><div class="row between"><b>' + (wi.open ? '🟢 ' + wi.name + ' مفتوح' : '🔴 ' + wi.name + ' مقفول') + '</b>' +
+      '<span class="pill">' + (wi.open ? 'باقي ' + wi.left + ' أسبوع' : 'بيفتح بعد ' + wi.in + ' أسبوع') + '</span></div>' +
+      '<div class="muted small" style="margin-top:6px">' + (wi.open ? 'تقدر تتعاقد أو تبيع دلوقتي.' : 'التعاقدات مقفولة لحد ما السوق يفتح.') + '</div></div>';
     if (st.mode === 'manager') {
       html += '<div class="card"><div class="row between"><b>الميزانية</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div></div>';
       var market = S.marketList(st, 24);
@@ -1760,6 +1764,8 @@
     UI.render();
   };
   UI.actions.buy = function (el) {
+    var wi = S.windowInfo(UI.st);
+    if (!wi.open) return UI.toast('سوق الانتقالات مقفول. ' + wi.name + ' بيفتح بعد ' + wi.in + ' أسبوع');
     var r = S.buyPlayer(UI.st, el.dataset.id);
     UI.toast(r.msg);
     if (r.ok) { E.save(UI.st); UI.render(); }
