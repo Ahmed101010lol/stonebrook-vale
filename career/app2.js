@@ -1093,7 +1093,10 @@
       '<div class="lt-mid"><div class="live-score" id="live-score">0 - 0</div><div class="live-clock" id="live-clock">0\'</div></div>' +
       '<div class="lt-team">' + UI.clubBadge(E.club(m.away), 30) + '<b>' + esc(E.club(m.away).short) + '</b></div>' +
       '</div>' +
-      '<canvas id="pitch-canvas" class="pitch"></canvas>' +
+      '<div class="pitchwrap"><canvas id="pitch-canvas" class="pitch"></canvas>' +
+      (m.match && m.match.weather ? '<div class="wx ' + (m.match.weather === 'مطر' ? 'wx-rain' : (m.match.weather === 'حر' ? 'wx-heat' : '')) + '"></div>' : '') +
+      '</div>' +
+      (m.match && m.match.weather ? '<div class="wxchip">الجو: ' + esc(m.match.weather) + (m.match.weather === 'مطر' ? ' · التحكم أصعب والمهاجمين بيضيعوا أكتر' : (m.match.weather === 'حر' ? ' · اللياقة بتنزل أسرع' : '')) + '</div>' : '') +
       (UI.match ? '<div class="mgr" id="mgr-panel">' + UI.mgrPanel() + '</div>' : '') +
       '<div class="live-controls">' +
       '<button class="ctl" data-act="pause" id="pause-btn">إيقاف</button>' +
