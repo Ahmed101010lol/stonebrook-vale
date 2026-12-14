@@ -825,6 +825,7 @@
     if (opts.lineupA && opts.lineupA.length === 11) m.aXI = opts.lineupA.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
     m.stam = {};
     [m.hXI, m.aXI].forEach(function (xi) { xi.forEach(function (p) { if (p) m.stam[p.id] = p.fitness || 100; }); });
+    m.weather = opts.weather || (r() < 0.62 ? 'صحو' : (r() < 0.55 ? 'مطر' : 'حر'));
     M.recalc(m);
     [m.hXI, m.aXI].forEach(function (xi, idx) {
       var side = idx === 0 ? 'home' : 'away';
@@ -884,7 +885,8 @@
       var assister = weighted(r, rolePool(xi.filter(function (p) { return p && p.id !== shooter.id; }), 'assist'));
       stx.shots++; m.pstats[shooter.id].shots++;
       var stQ = m.stam && m.stam[shooter.id] != null ? (m.stam[shooter.id] - 100) / 100 * 0.12 : 0;
-      var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + stQ + (r() - 0.5) * 0.25, 0.06, 0.72);
+      var wxQ = m.weather === 'مطر' ? -0.045 : (m.weather === 'حر' ? -0.025 : 0);
+      var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + stQ + wxQ + (r() - 0.5) * 0.25, 0.06, 0.72);
       stx.xg += Math.round(quality * 100) / 100;
       if (r() < quality + 0.12) {
         stx.on++;
@@ -927,7 +929,7 @@
       [m.hXI, m.aXI].forEach(function (xi) {
         xi.forEach(function (p) {
           if (!p || m.stam[p.id] == null) return;
-          var drain = 0.13 + (p.attrs.speed || 60) / 1100;
+          var drain = (0.13 + (p.attrs.speed || 60) / 1100) * (m.weather === 'حر' ? 1.3 : (m.weather === 'مطر' ? 1.08 : 1));
           m.stam[p.id] = Math.max(45, m.stam[p.id] - drain);
         });
       });
