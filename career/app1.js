@@ -793,188 +793,226 @@
     return out;
   }
 
-  M.simulate = function (st, homeId, awayId, opts) {
+  /* ---------------- resumable match ---------------- */
+  M.begin = function (st, homeId, awayId, opts) {
     opts = opts || {};
     var r = E.rng((opts.seed || (Date.now() % 1e6)) + homeId.length * 31 + awayId.length * 17 + (st ? st.week * 7 : 0));
     var home = E.club(homeId), away = E.club(awayId);
-    var hS = E.teamStrength(st, homeId), aS = E.teamStrength(st, awayId);
-    var hXI = E.lineupPlayers(st, homeId), aXI = E.lineupPlayers(st, awayId);
-    var homeAdv = opts.neutral ? 0 : 3.2;
-    var tac = (st && st.tactics) || { mentality: 'متوازن' };
-    var mentH = opts.mentalityH || tac.mentality, mentA = 'متوازن';
-    var mentMod = { 'دفاعي': { atk: -4, def: 5 }, 'متوازن': { atk: 0, def: 0 }, 'هجومي': { atk: 5, def: -4 } };
-
-    var noise = function () { return (r() - 0.5) * 10; };
-    var hAtk = hS.attack + homeAdv + (mentMod[mentH] ? mentMod[mentH].atk : 0) + noise();
-    var hDef = hS.defence + homeAdv * 0.4 + (mentMod[mentH] ? mentMod[mentH].def : 0) + noise();
-    var aAtk = aS.attack + (mentMod[mentA] ? mentMod[mentA].atk : 0) + noise();
-    var aDef = aS.defence + (mentMod[mentA] ? mentMod[mentA].def : 0) + noise();
-    var hMid = hS.control + homeAdv * 0.5, aMid = aS.control;
-
-    var events = [];
-    var score = [0, 0];
-    var stats = {
-      home: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 0 },
-      away: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 0 }
+    var m = {
+      st: st, home: homeId, away: awayId, homeName: home.name, awayName: away.name,
+      r: r, neutral: !!opts.neutral, score: [0, 0], events: [], ratings: {}, pstats: {},
+      stats: {
+        home: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 50 },
+        away: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 50 }
+      },
+      minute: 0, totalMins: 90 + (r() < 0.5 ? 0 : 1 + Math.floor(r() * 4)),
+      possAcc: 0, possCount: 0, subs: { home: 0, away: 0 }, done: false,
+      tactics: { home: opts.mentalityH || ((st && st.tactics && st.tactics.mentality) || 'متوازن'), away: opts.mentalityA || 'متوازن' },
+      bench: { home: opts.benchH || [], away: opts.benchA || [] }
     };
-    var ratings = {}, pstats = {};
-    function initXI(xi, side) {
+    m.hXI = E.lineupPlayers(st, homeId);
+    m.aXI = E.lineupPlayers(st, awayId);
+    if (opts.lineupH && opts.lineupH.length === 11) m.hXI = opts.lineupH.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
+    if (opts.lineupA && opts.lineupA.length === 11) m.aXI = opts.lineupA.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
+    M.recalc(m);
+    [m.hXI, m.aXI].forEach(function (xi, idx) {
+      var side = idx === 0 ? 'home' : 'away';
       xi.forEach(function (p) {
-        ratings[p.id] = 6.4 + (r() - 0.5) * 0.3;
-        pstats[p.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, bigSaves: 0, yellow: 0, red: 0, side: side, name: p.name, pos: p.pos, rating: 6.5, cleanSheet: 0 };
+        m.ratings[p.id] = 6.4 + (r() - 0.5) * 0.3;
+        m.pstats[p.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, bigSaves: 0, yellow: 0, red: 0, side: side, name: p.name, pos: p.pos, rating: 6.5, cleanSheet: 0 };
       });
+    });
+    return m;
+  };
+
+  M.recalc = function (m) {
+    var st = m.st;
+    var hS = E.teamStrength(st, m.home), aS = E.teamStrength(st, m.away);
+    // strength from the actual XI on the pitch (accounts for substitutions)
+    function xiStrength(xi) {
+      var g = { GK: [], DEF: [], MID: [], ATT: [] };
+      xi.forEach(function (p) { if (p) (g[D.POS_GROUP[p.pos]] || g.MID).push(p.overall * (0.9 + p.form / 500)); });
+      function avg(a, fb) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : fb; }
+      var gk = avg(g.GK, 60), def = avg(g.DEF, 58), mid = avg(g.MID, 58), att = avg(g.ATT, 58);
+      return { gk: gk, attack: att * 0.55 + mid * 0.45, defence: def * 0.6 + gk * 0.2 + mid * 0.2, control: mid * 0.7 + def * 0.15 + att * 0.15 };
     }
-    initXI(hXI, 'home'); initXI(aXI, 'away');
+    var hX = xiStrength(m.hXI), aX = xiStrength(m.aXI);
+    var homeAdv = m.neutral ? 0 : 3.2;
+    var mentMod = { 'دفاعي': { atk: -4, def: 5 }, 'متوازن': { atk: 0, def: 0 }, 'هجومي': { atk: 5, def: -4 } };
+    var mh = mentMod[m.tactics.home] || mentMod['متوازن'], ma = mentMod[m.tactics.away] || mentMod['متوازن'];
+    m.hAtk = hX.attack + homeAdv + mh.atk;
+    m.hDef = hX.defence + homeAdv * 0.4 + mh.def;
+    m.aAtk = aX.attack + ma.atk;
+    m.aDef = aX.defence + ma.def;
+    m.hMid = hX.control + homeAdv * 0.5;
+    m.aMid = aX.control;
+    m.hGK = hX.gk; m.aGK = aX.gk;
+  };
 
-    function ev(min, type, side, data) {
-      var e = { min: min, type: type, side: side };
-      for (var k in data) e[k] = data[k];
-      events.push(e);
-      return e;
-    }
+  M.step = function (m) {
+    if (m.done) return m;
+    var r = m.r;
+    m.minute++;
+    var min = m.minute;
+    var midDiff = (m.hMid - m.aMid) / 100;
+    var isHome = r() < 0.5 + midDiff * 0.55;
+    m.possAcc += isHome ? 1 : 0; m.possCount++;
 
-    var possH = 50;
-    var totalMins = 90 + (r() < 0.5 ? 0 : 1 + Math.floor(r() * 4));
-    var possAcc = 0, possCount = 0;
-
-    for (var min = 1; min <= totalMins; min++) {
-      var midDiff = (hMid - aMid) / 100;
-      var pHome = 0.5 + midDiff * 0.55;
-      var isHome = r() < pHome;
-      possAcc += isHome ? 1 : 0; possCount++;
-
-      // shots
-      var atk = isHome ? hAtk : aAtk, def = isHome ? aDef : hDef;
-      var xi = isHome ? hXI : aXI, oppXI = isHome ? aXI : hXI;
-      var side = isHome ? 'home' : 'away';
-      var stx = stats[side], ostx = stats[isHome ? 'away' : 'home'];
-      var pShot = E.clamp(0.128 * Math.exp((atk - def) / 32), 0.05, 0.28);
-      if (r() < pShot) {
-        var shooter = weighted(r, rolePool(xi, 'shot'));
-        var assister = weighted(r, rolePool(xi.filter(function (p) { return p.id !== shooter.id; }), 'assist'));
-        stx.shots++; pstats[shooter.id].shots++;
-        var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + (r() - 0.5) * 0.25, 0.06, 0.72);
-        stx.xg += Math.round(quality * 100) / 100;
-        if (r() < quality + 0.12) {
-          stx.on++;
-          var gk = oppXI.filter(function (p) { return p.pos === 'GK'; })[0] || oppXI[0];
-          var goalP = E.clamp(0.34 - (gk.overall - 70) * 0.005 + (shooter.attrs.shooting - 70) * 0.003, 0.14, 0.62);
-          if (r() < goalP) {
-            score[isHome ? 0 : 1]++;
-            pstats[shooter.id].goals++;
-            if (pstats[assister.id]) pstats[assister.id].assists++;
-            ratings[shooter.id] += 1.05; if (pstats[assister.id]) ratings[assister.id] += 0.5;
-            ev(min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister.id, assist: assister.name, score: score.slice() });
-          } else {
-            ostx.saves++;
-            if (pstats[gk.id]) {
-              pstats[gk.id].saves++;
-              ratings[gk.id] += 0.16;
-              if (quality > 0.42) { pstats[gk.id].bigSaves++; ratings[gk.id] += 0.22; }
-            }
-            ratings[shooter.id] += 0.08;
-            ev(min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name });
-          }
+    var atk = isHome ? m.hAtk : m.aAtk, def = isHome ? m.aDef : m.hDef;
+    var xi = isHome ? m.hXI : m.aXI, oppXI = isHome ? m.aXI : m.hXI;
+    var side = isHome ? 'home' : 'away';
+    var stx = m.stats[side], ostx = m.stats[isHome ? 'away' : 'home'];
+    var pShot = E.clamp(0.128 * Math.exp((atk - def) / 32), 0.05, 0.28);
+    if (r() < pShot) {
+      var shooter = weighted(r, rolePool(xi, 'shot'));
+      var assister = weighted(r, rolePool(xi.filter(function (p) { return p && p.id !== shooter.id; }), 'assist'));
+      stx.shots++; m.pstats[shooter.id].shots++;
+      var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + (r() - 0.5) * 0.25, 0.06, 0.72);
+      stx.xg += Math.round(quality * 100) / 100;
+      if (r() < quality + 0.12) {
+        stx.on++;
+        var gk = oppXI.filter(function (p) { return p && p.pos === 'GK'; })[0] || oppXI[0];
+        var goalP = E.clamp(0.34 - (gk.overall - 70) * 0.005 + (shooter.attrs.shooting - 70) * 0.003, 0.14, 0.62);
+        if (r() < goalP) {
+          m.score[isHome ? 0 : 1]++;
+          m.pstats[shooter.id].goals++;
+          if (m.pstats[assister.id]) m.pstats[assister.id].assists++;
+          m.ratings[shooter.id] += 1.05; if (m.pstats[assister.id]) m.ratings[assister.id] += 0.5;
+          M.ev(m, min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister.id, assist: assister.name, score: m.score.slice() });
         } else {
-          ratings[shooter.id] -= 0.06;
-          ev(min, 'miss', side, { playerId: shooter.id, player: shooter.name });
+          ostx.saves++;
+          if (m.pstats[gk.id]) {
+            m.pstats[gk.id].saves++;
+            m.ratings[gk.id] += 0.16;
+            if (quality > 0.42) { m.pstats[gk.id].bigSaves++; m.ratings[gk.id] += 0.22; }
+          }
+          m.ratings[shooter.id] += 0.08;
+          M.ev(m, min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name });
         }
-      }
-
-      // corners
-      if (r() < 0.055) { stx.corners++; ev(min, 'corner', side, {}); }
-      // fouls / cards
-      if (r() < 0.115) {
-        stx.fouls++;
-        var fouler = weighted(r, rolePool(xi, 'foul'));
-        if (r() < 0.135) {
-          stx.yellow++; pstats[fouler.id].yellow++;
-          ratings[fouler.id] -= 0.25;
-          ev(min, 'yellow', side, { playerId: fouler.id, player: fouler.name });
-        } else if (r() < 0.012) {
-          stx.red++; pstats[fouler.id].red++;
-          ratings[fouler.id] -= 1.4;
-          ev(min, 'red', side, { playerId: fouler.id, player: fouler.name });
-        }
-      }
-      // offsides
-      if (r() < 0.022) {
-        stx.offsides++;
-        var off = weighted(r, rolePool(xi, 'shot'));
-        ev(min, 'offside', side, { playerId: off.id, player: off.name });
+      } else {
+        m.ratings[shooter.id] -= 0.06;
+        M.ev(m, min, 'miss', side, { playerId: shooter.id, player: shooter.name });
       }
     }
+    if (r() < 0.055) { stx.corners++; M.ev(m, min, 'corner', side, {}); }
+    if (r() < 0.115) {
+      stx.fouls++;
+      var fouler = weighted(r, rolePool(xi, 'foul'));
+      if (r() < 0.135) { stx.yellow++; m.pstats[fouler.id].yellow++; m.ratings[fouler.id] -= 0.25; M.ev(m, min, 'yellow', side, { playerId: fouler.id, player: fouler.name }); }
+      else if (r() < 0.012) { stx.red++; m.pstats[fouler.id].red++; m.ratings[fouler.id] -= 1.4; M.ev(m, min, 'red', side, { playerId: fouler.id, player: fouler.name }); }
+    }
+    if (r() < 0.022) {
+      stx.offsides++;
+      var off = weighted(r, rolePool(xi, 'shot'));
+      M.ev(m, min, 'offside', side, { playerId: off.id, player: off.name });
+    }
+    if (m.minute >= m.totalMins) m.done = true;
+    return m;
+  };
 
-    stats.home.poss = Math.round(possAcc / Math.max(1, possCount) * 100);
-    stats.away.poss = 100 - stats.home.poss;
+  M.ev = function (m, min, type, side, data) {
+    var e = { min: min, type: type, side: side };
+    for (var k in data) e[k] = data[k];
+    m.events.push(e);
+    return e;
+  };
 
-    // injuries during the match
+  M.substitute = function (m, side, outId, inId) {
+    var xi = side === 'home' ? m.hXI : m.aXI;
+    if (m.subs[side] >= 5) return { ok: false, msg: 'خلصت التبديلات الخمسة' };
+    var idx = -1;
+    for (var i = 0; i < xi.length; i++) if (xi[i] && xi[i].id === outId) idx = i;
+    if (idx < 0) return { ok: false, msg: 'اللاعب مش في الملعب' };
+    var bench = m.bench[side] || [];
+    var inP = null;
+    for (var j = 0; j < bench.length; j++) if (bench[j].id === inId) inP = bench[j];
+    if (!inP) return { ok: false, msg: 'اللاعب مش على الدكة' };
+    var outP = xi[idx];
+    xi[idx] = inP;
+    m.bench[side] = bench.filter(function (p) { return p.id !== inId; });
+    m.bench[side].push(outP);
+    m.subs[side]++;
+    m.ratings[inP.id] = 6.4;
+    m.pstats[inP.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, bigSaves: 0, yellow: 0, red: 0, side: side, name: inP.name, pos: inP.pos, rating: 6.5, cleanSheet: 0, sub: 1 };
+    M.ev(m, m.minute, 'sub', side, { playerId: inP.id, player: inP.name, outName: outP.name });
+    M.recalc(m);
+    return { ok: true, msg: outP.name + ' ← ' + inP.name };
+  };
+
+  M.setTactic = function (m, side, mentality) {
+    if (side === 'home') m.tactics.home = mentality; else m.tactics.away = mentality;
+    M.recalc(m);
+  };
+
+  M.finish = function (m) {
+    var r = m.r, st = m.st;
     var injChance = st ? E.injuryChance(st) : 0.04;
-    [hXI, aXI].forEach(function (xi) {
+    [m.hXI, m.aXI].forEach(function (xi, idx) {
       if (r() < injChance) {
         var p = xi[Math.floor(r() * xi.length)];
         var weeks = E.rint(r, 1, 6);
-        if (st) { var real = E.findPlayer(st, p.id); if (real) { real.injury = weeks; } }
-        ev(E.rint(r, 20, 85), 'injury', xi === hXI ? 'home' : 'away', { playerId: p.id, player: p.name, weeks: weeks });
+        if (st) { var real = E.findPlayer(st, p.id); if (real) real.injury = weeks; }
+        M.ev(m, E.rint(r, Math.max(1, m.minute - 20), m.minute), 'injury', idx === 0 ? 'home' : 'away', { playerId: p.id, player: p.name, weeks: weeks });
       }
     });
-
-    // clean sheets for keepers
-    Object.keys(pstats).forEach(function (id) {
-      if (pstats[id].pos !== 'GK') return;
-      var conceded = pstats[id].side === 'home' ? score[1] : score[0];
-      if (conceded === 0) { pstats[id].cleanSheet = 1; ratings[id] += 0.55; }
-      ratings[id] += pstats[id].saves * 0.05;
+    Object.keys(m.pstats).forEach(function (id) {
+      if (m.pstats[id].pos !== 'GK') return;
+      var conceded = m.pstats[id].side === 'home' ? m.score[1] : m.score[0];
+      if (conceded === 0) { m.pstats[id].cleanSheet = 1; m.ratings[id] += 0.55; }
+      m.ratings[id] += m.pstats[id].saves * 0.05;
     });
-
-    // final ratings
     var best = null;
-    Object.keys(ratings).forEach(function (id) {
-      var p = E.findPlayer(st, id);
-      var rating = E.clamp(ratings[id], 3.2, 10);
-      if (score[0] > score[1] && pstats[id].side === 'home') rating += 0.25;
-      if (score[1] > score[0] && pstats[id].side === 'away') rating += 0.25;
-      if (score[0] < score[1] && pstats[id].side === 'home') rating -= 0.2;
-      if (score[1] < score[0] && pstats[id].side === 'away') rating -= 0.2;
+    Object.keys(m.ratings).forEach(function (id) {
+      var rating = E.clamp(m.ratings[id], 3.2, 10);
+      if (m.score[0] > m.score[1] && m.pstats[id].side === 'home') rating += 0.25;
+      if (m.score[1] > m.score[0] && m.pstats[id].side === 'away') rating += 0.25;
+      if (m.score[0] < m.score[1] && m.pstats[id].side === 'home') rating -= 0.2;
+      if (m.score[1] < m.score[0] && m.pstats[id].side === 'away') rating -= 0.2;
       rating = Math.round(E.clamp(rating, 3.2, 10) * 10) / 10;
-      pstats[id].rating = rating;
-      if (pstats[id].goals > 0) rating += pstats[id].goals * 0.15;
-      if (!best || rating > best.rating) best = { id: id, rating: rating, name: pstats[id].name, goals: pstats[id].goals, side: pstats[id].side };
+      m.pstats[id].rating = rating;
+      if (m.pstats[id].goals > 0) rating += m.pstats[id].goals * 0.15;
+      if (!best || rating > best.rating) best = { id: id, rating: rating, name: m.pstats[id].name, goals: m.pstats[id].goals, side: m.pstats[id].side };
     });
-    // prefer a scorer for MOTM when close
-    Object.keys(pstats).forEach(function (id) {
-      var ps = pstats[id];
+    Object.keys(m.pstats).forEach(function (id) {
+      var ps = m.pstats[id];
       if (ps.pos !== 'GK') return;
       var bonus = ps.saves * 0.04 + ps.bigSaves * 0.06 + ps.cleanSheet * 0.22;
-      if (bonus > 0.12 && (!best || ratings[id] + bonus > best.rating + 0.55)) best = { id: id, rating: Math.min(10, ratings[id] + bonus), name: ps.name, goals: 0, side: ps.side, keeper: true };
+      if (bonus > 0.12 && (!best || m.ratings[id] + bonus > best.rating + 0.55)) best = { id: id, rating: Math.min(10, m.ratings[id] + bonus), name: ps.name, goals: 0, side: ps.side, keeper: true };
     });
-    var scorers = Object.keys(pstats).filter(function (id) { return pstats[id].goals > 0; });
+    var scorers = Object.keys(m.pstats).filter(function (id) { return m.pstats[id].goals > 0; });
     if (scorers.length) {
-      var topScorer = scorers.sort(function (a, b) { return pstats[b].goals - pstats[a].goals; })[0];
-      if (pstats[topScorer].goals >= 2) best = { id: topScorer, rating: pstats[topScorer].rating, name: pstats[topScorer].name, goals: pstats[topScorer].goals, side: pstats[topScorer].side };
+      var topScorer = scorers.sort(function (a, b) { return m.pstats[b].goals - m.pstats[a].goals; })[0];
+      if (m.pstats[topScorer].goals >= 2) best = { id: topScorer, rating: m.pstats[topScorer].rating, name: m.pstats[topScorer].name, goals: m.pstats[topScorer].goals, side: m.pstats[topScorer].side };
     }
+    m.stats.home.poss = Math.round(m.possAcc / Math.max(1, m.possCount) * 100);
+    m.stats.away.poss = 100 - m.stats.home.poss;
 
-    // apply to squad records
     if (st) {
-      Object.keys(pstats).forEach(function (id) {
+      Object.keys(m.pstats).forEach(function (id) {
         var p = E.findPlayer(st, id);
         if (!p) return;
-        p.apps++; p.ratingSum += pstats[id].rating;
-        p.goals += pstats[id].goals; p.seasonGoals += pstats[id].goals;
-        p.assists += pstats[id].assists; p.seasonAssists += pstats[id].assists;
-        if (pstats[id].yellow) { p.cards += pstats[id].yellow; if (p.cards >= 3) { p.ban = 1; p.cards = 0; } }
-        if (pstats[id].red) p.ban = 2;
-        p.form = E.clamp(p.form + (pstats[id].rating - 6.5) * 6 + (r() - 0.5) * 4, 10, 99);
+        p.apps++; p.ratingSum += m.pstats[id].rating;
+        p.goals += m.pstats[id].goals; p.seasonGoals += m.pstats[id].goals;
+        p.assists += m.pstats[id].assists; p.seasonAssists += m.pstats[id].assists;
+        if (m.pstats[id].yellow) { p.cards += m.pstats[id].yellow; if (p.cards >= 3) { p.ban = 1; p.cards = 0; } }
+        if (m.pstats[id].red) p.ban = 2;
+        p.form = E.clamp(p.form + (m.pstats[id].rating - 6.5) * 6 + (r() - 0.5) * 4, 10, 99);
         if (best && best.id === id) p.motm++;
         p.fitness = E.clamp(p.fitness - E.rint(r, 8, 18), 0, 100);
       });
     }
 
     return {
-      home: homeId, away: awayId, homeName: home.name, awayName: away.name,
-      score: score, stats: stats, events: events, ratings: pstats, motm: best,
-      week: st ? st.week : 0, neutral: !!opts.neutral
+      home: m.home, away: m.away, homeName: m.homeName, awayName: m.awayName,
+      score: m.score, stats: m.stats, events: m.events, ratings: m.pstats, motm: best,
+      week: st ? st.week : 0, neutral: m.neutral, subs: m.subs
     };
+  };
+
+  M.simulate = function (st, homeId, awayId, opts) {
+    var m = M.begin(st, homeId, awayId, opts);
+    while (!m.done) M.step(m);
+    return M.finish(m);
   };
 
   M.penalties = function (r, a, b) {
