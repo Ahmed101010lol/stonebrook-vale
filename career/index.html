@@ -274,9 +274,30 @@ input{font-family:inherit}
 .wx-heat{background:radial-gradient(circle at 50% 0%,rgba(255,180,80,.20),rgba(255,180,80,0) 70%)}
 .wxchip{font-size:11px;color:#cfd6dd;text-align:center;margin:4px 0 6px}
 
+.formrow{display:flex;gap:4px;align-items:center;margin-top:8px}
+.fch{width:20px;height:20px;border-radius:6px;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.fch-w{background:#12351f;color:#6ee7a0}.fch-d{background:#2a2d31;color:#c9ced3}.fch-l{background:#3a1618;color:#f08a8a}
+.achrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #23262b}
+.achrow.done b{color:#6ee7a0}
+.achinfo small{display:block;color:#9aa0a6;font-size:11px;margin-top:2px}
+.achmoney{font-size:12px;color:#ffd75e;white-space:nowrap}
+
+</style>
+<style>
+#boot{position:fixed;inset:0;background:#0b0d10;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s}
+#boot.hide{opacity:0;pointer-events:none}
+.boot-in{text-align:center;position:relative;width:180px}
+.boot-striker{font-size:44px;animation:bootrun 1.1s ease-in-out infinite}
+.boot-ball{font-size:26px;position:absolute;left:0;top:34px;animation:bootball 1.1s linear infinite}
+@keyframes bootrun{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+@keyframes bootball{0%{left:0;transform:rotate(0)}100%{left:150px;transform:rotate(360deg)}}
+.boot-txt{margin-top:14px;font-size:20px;font-weight:800;color:#e8edf2}
+.boot-sub{font-size:12px;color:#8d949b;margin-top:4px}
 </style>
 </head>
 <body>
+<div id="boot"><div class="boot-in"><div class="boot-striker">🏃‍♂️</div><div class="boot-ball">⚽</div><div class="boot-txt">حكاية كورة</div><div class="boot-sub">بنجهز الملعب…</div></div></div>
+
 <div id="app"></div>
 <div id="toast"></div>
 <script src="app1.js?v=3"></script>
