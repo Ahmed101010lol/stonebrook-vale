@@ -621,6 +621,14 @@
       ctx.fillRect(x - 0.36, top - 0.4, 0.72, 0.1);
     }
 
+    // shirt number on the back
+    if (p.number) {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      ctx.font = '700 ' + (0.85 * WID).toFixed(2) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(p.number), x, top + HGT * 0.34);
+    }
+
     // carrier ring
     if (p === this.carrier && !this.action) {
       ctx.strokeStyle = 'rgba(255,225,120,0.95)'; ctx.lineWidth = 0.14;
