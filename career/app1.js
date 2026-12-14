@@ -1247,6 +1247,10 @@
     }
 
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
+    st.formLog = st.formLog || [];
+    st.formLog.push(won ? 'W' : (drew ? 'D' : 'L'));
+    if (st.formLog.length > 5) st.formLog.shift();
+    S.checkAchievements(st, { goals: st.user && res.ratings[st.user.id] ? res.ratings[st.user.id].goals : 0, motm: myMotm, won: won });
 
     var oppName = E.club(isHome ? awayId : homeId).name;
     if (won) E.pushNews(st, E.club(myClub).name + ' يفوز على ' + oppName + ' ' + myGoals + '-' + oppGoals, 'result');
@@ -1563,6 +1567,45 @@
       return { match: match, promoted: true };
     }
     return { match: match, promoted: false };
+  };
+
+  /* ---------- achievements ---------- */
+  S.ACH = [
+    { id: 'goal1', name: 'أول هدف', desc: 'سجل أول هدف رسمي', money: 20000 },
+    { id: 'hat', name: 'هاتريك', desc: '3 أهداف في ماتش واحد', money: 60000 },
+    { id: 'motm5', name: 'نجم الماتش', desc: '5 مرات رجل الماتش', money: 40000 },
+    { id: 'streak3', name: '3 انتصارات ورا بعض', desc: 'اكسب 3 ماتشات متتالية', money: 25000 },
+    { id: 'apps50', name: '50 ماتش', desc: 'العب 50 ماتش', money: 70000 },
+    { id: 'cap1', name: 'أول كاب', desc: 'أول استدعاء للمنتخب', money: 50000 },
+    { id: 'rich', name: 'مليونير', desc: 'رصيدك يوصل مليون', money: 100000 },
+    { id: 'goals20', name: '20 هدف', desc: 'سجل 20 هدف في مسيرتك', money: 80000 }
+  ];
+  S.checkAchievements = function (st, ctx) {
+    st.ach = st.ach || {};
+    var u = st.user;
+    var got = [];
+    if (!u) return got;
+    function give(id) {
+      if (st.ach[id]) return;
+      st.ach[id] = st.week;
+      var a = null;
+      S.ACH.forEach(function (x) { if (x.id === id) a = x; });
+      if (!a) return;
+      u.money = (u.money || 0) + a.money;
+      got.push(a);
+      E.pushNews(st, 'إنجاز جديد: ' + a.name + ' (+' + E.fmtMoney(a.money) + ')', 'ach');
+    }
+    ctx = ctx || {};
+    if ((u.goals || 0) >= 1) give('goal1');
+    if ((u.goals || 0) >= 20) give('goals20');
+    if ((ctx.goals || 0) >= 3) give('hat');
+    if ((u.motm || 0) >= 5) give('motm5');
+    if ((u.apps || 0) >= 50) give('apps50');
+    if ((u.caps || 0) >= 1) give('cap1');
+    if ((u.money || 0) >= 1000000) give('rich');
+    var f = st.formLog || [];
+    if (f.length >= 3 && f[f.length - 1] === 'W' && f[f.length - 2] === 'W' && f[f.length - 3] === 'W') give('streak3');
+    return got;
   };
 
   root.Season = S;
