@@ -1559,6 +1559,14 @@
       '<div class="card row between"><div><b>' + (u ? E.fmtMoney(u.followers) : '—') + '</b><div class="muted small">متابع</div></div>' +
       '<div><b>' + st.feed.length + '</b><div class="muted small">بوستات</div></div>' +
       '<div><b>' + st.news.length + '</b><div class="muted small">أخبار</div></div></div>';
+    var rv = u ? S.rivalOf(st) : null;
+    if (rv) {
+      var lead = rv.goals > (u.seasonGoals || 0);
+      html += '<div class="card rivalcard"><div class="row between"><b>⚔️ منافسك: ' + esc(rv.name) + '</b><span class="pill">' + (lead ? 'متقدم عليك' : 'أنت متقدم') + '</span></div>' +
+        '<div class="row between" style="margin-top:8px"><span>أهدافه ' + rv.goals + '</span><span>أهدافك ' + (u.seasonGoals || 0) + '</span></div>' +
+        (rv.lines.length ? '<div class="muted small" style="margin-top:6px">"' + esc(rv.lines[0]) + '"</div>' : '<div class="muted small" style="margin-top:6px">لسه مفيش كلام منه. بيتفرج على مكانك.</div>') +
+        '</div>';
+    }
     st.feed.slice(0, 20).forEach(function (post) {
       html += '<div class="card post"><div class="post-head"><b>' + esc(post.author) + '</b><small class="muted">' + esc(post.handle) + '</small></div>' +
         '<div class="post-text">' + esc(post.text) + '</div>' +
