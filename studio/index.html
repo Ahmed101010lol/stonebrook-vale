@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0b1512" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Studio" />
+<meta name="description" content="Stonebrook Studio - a small 3D editor that runs in the browser. Add parts, colour them, write code against the scene, save and export." />
+<title>Stonebrook Studio</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="icon-btn" id="btn-menu" title="File menu" aria-label="File menu">☰</button>
+    <div id="brand"><span class="dot"></span>Studio</div>
+    <div id="modes" role="group" aria-label="Tool">
+      <button class="mode-btn on" data-mode="select" title="Select (V)" aria-label="Select">
+        <svg viewBox="0 0 24 24" class="fill" aria-hidden="true"><path d="M5 2.6l13.4 8.5-6 1.4-2.7 6.5z"/></svg>
+      </button>
+      <button class="mode-btn" data-mode="move" title="Move (G)" aria-label="Move">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.6 2.6M12 3l2.6 2.6M12 21l-2.6-2.6M12 21l2.6-2.6M3 12l2.6-2.6M3 12l2.6 2.6M21 12l-2.6-2.6M21 12l-2.6 2.6"/></svg>
+      </button>
+      <button class="mode-btn" data-mode="rotate" title="Rotate (R)" aria-label="Rotate">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 12a8.2 8.2 0 1 1-3.3-6.6"/><path d="M20.4 4.2v4.6h-4.6"/></svg>
+      </button>
+      <button class="mode-btn" data-mode="scale" title="Scale (S)" aria-label="Scale">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5L19.5 4.5"/><path d="M19.5 4.5h-5.6M19.5 4.5v5.6"/><path d="M4.5 19.5h5.6M4.5 19.5v-5.6"/></svg>
+      </button>
+    </div>
+    <button class="icon-btn on" id="btn-snap" title="Snap to grid" aria-label="Snap to grid">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M9 4v16M15 4v16"/></svg>
+    </button>
+  </header>
+
+  <main id="stage">
+    <canvas id="view"></canvas>
+    <div id="hint">Tap a part to select · drag empty space to orbit · two fingers to pan and zoom</div>
+    <div id="addbar" role="group" aria-label="Add part">
+      <button data-add="block" title="Add block"><b>▣</b><span>Block</span></button>
+      <button data-add="ball" title="Add ball"><b>●</b><span>Ball</span></button>
+      <button data-add="cylinder" title="Add cylinder"><b>◍</b><span>Cyl</span></button>
+      <button data-add="wedge" title="Add wedge"><b>◤</b><span>Wedge</span></button>
+    </div>
+  </main>
+
+  <section id="sheet">
+    <nav id="tabs">
+      <button class="tab on" data-tab="scene">Scene</button>
+      <button class="tab" data-tab="props">Props</button>
+      <button class="tab" data-tab="code">Code</button>
+      <button class="tab" data-tab="anim">Anim</button>
+      <button class="tab-collapse" id="btn-collapse" title="Hide panel" aria-label="Hide panel">▾</button>
+    </nav>
+    <div id="panes">
+      <div class="pane on" data-pane="scene">
+        <div class="pane-scroll">
+          <ul id="tree" class="tree"></ul>
+        </div>
+        <div class="pane-foot">
+          <span class="muted" id="scene-count">0 parts</span>
+          <button class="ghost" id="btn-clear">Clear scene</button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="props">
+        <div class="pane-scroll">
+          <div id="props-empty" class="empty">Nothing selected. Tap a part in the view or in the Scene list.</div>
+          <div id="props-body" class="hidden">
+            <div class="field-row">
+              <label>Name</label>
+              <input type="text" id="p-name" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="field-row">
+              <label>Type</label>
+              <span id="p-type" class="value">-</span>
+            </div>
+            <div class="vec">
+              <div class="vec-head"><span>Position</span></div>
+              <div class="vec-body">
+                <label>X<input type="number" id="p-px" step="0.1" inputmode="decimal" /></label>
+                <label>Y<input type="number" id="p-py" step="0.1" inputmode="decimal" /></label>
+                <label>Z<input type="number" id="p-pz" step="0.1" inputmode="decimal" /></label>
+              </div>
+            </div>
+            <div class="vec">
+              <div class="vec-head"><span>Rotation °</span></div>
+              <div class="vec-body">
+                <label>X<input type="number" id="p-rx" step="5" inputmode="decimal" /></label>
+                <label>Y<input type="number" id="p-ry" step="5" inputmode="decimal" /></label>
+                <label>Z<input type="number" id="p-rz" step="5" inputmode="decimal" /></label>
+              </div>
+            </div>
+            <div class="vec">
+              <div class="vec-head"><span>Size (scale)</span></div>
+              <div class="vec-body">
+                <label>X<input type="number" id="p-sx" step="0.1" min="0.05" inputmode="decimal" /></label>
+                <label>Y<input type="number" id="p-sy" step="0.1" min="0.05" inputmode="decimal" /></label>
+                <label>Z<input type="number" id="p-sz" step="0.1" min="0.05" inputmode="decimal" /></label>
+              </div>
+            </div>
+            <div class="field-row">
+              <label>Colour</label>
+              <span class="color-wrap">
+                <input type="color" id="p-color" value="#5fe0b8" />
+                <input type="text" id="p-color-hex" spellcheck="false" autocomplete="off" />
+              </span>
+            </div>
+            <div class="swatches" id="swatches"></div>
+            <div class="field-row">
+              <label>Material</label>
+              <select id="p-material">
+                <option value="plastic">Plastic</option>
+                <option value="smooth">Smooth plastic</option>
+                <option value="neon">Neon</option>
+                <option value="metal">Metal</option>
+                <option value="glass">Glass</option>
+                <option value="concrete">Concrete</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label>Visible</label>
+              <input type="checkbox" id="p-visible" />
+            </div>
+          </div>
+        </div>
+        <div class="pane-foot">
+          <button class="ghost" id="btn-duplicate" disabled>Duplicate</button>
+          <button class="ghost danger" id="btn-delete" disabled>Delete</button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="code">
+        <div class="code-bar">
+          <button class="primary" id="btn-run">▶ Run</button>
+          <button class="ghost" id="btn-code-reset">Sample</button>
+          <span class="muted" id="code-status">Ready</span>
+        </div>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <pre id="code-out" class="out"></pre>
+        <details id="apidocs">
+          <summary>Scripting API</summary>
+          <div class="docs">
+<p><b>studio.add(type, opts)</b> - type is <code>"block"</code>, <code>"ball"</code>, <code>"cylinder"</code> or <code>"wedge"</code>. opts: <code>name</code>, <code>position:[x,y,z]</code>, <code>rotation:[x,y,z]</code> in degrees, <code>size:[x,y,z]</code>, <code>color:"#ff8800"</code>, <code>material:"plastic"|"smooth"|"neon"|"metal"|"glass"|"concrete"</code>. Returns the part.</p>
+<p><b>studio.get(name)</b> - a part by name, or null. <b>studio.all()</b> - every part. <b>studio.count()</b> - how many.</p>
+<p><b>studio.remove(partOrName)</b>, <b>studio.clear()</b>, <b>studio.select(partOrName)</b>.</p>
+<p><b>studio.onFrame(fn)</b> - fn(time, dt) runs every frame until you press Run again. Press Run with no onFrame to stop.</p>
+<p><b>studio.snap(on, step)</b> - turn grid snapping on or off from code.</p>
+<p><b>studio.log(...)</b> - prints below.</p>
+<p>A part has <code>.name</code>, <code>.type</code>, live <code>.position</code> / <code>.rotation</code> (radians) / <code>.scale</code>, plus <code>.setColor("#22ffaa")</code>, <code>.setMaterial("neon")</code>, <code>.setRotationDeg([0,45,0])</code>, <code>.setSize([2,1,2])</code>, <code>.remove()</code>.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="pane" data-pane="anim">
+        <div class="pane-scroll">
+          <p class="muted" id="anim-info">Select a part, move the time slider, then tap Key to record its position, rotation and size at that moment.</p>
+          <div class="field-row">
+            <label>Time</label>
+            <input type="range" id="anim-time" min="0" max="4" step="0.05" value="0" />
+            <span class="value" id="anim-time-label">0.00s</span>
+          </div>
+          <div class="field-row">
+            <label>Length</label>
+            <input type="number" id="anim-dur" min="0.5" max="20" step="0.5" value="4" inputmode="decimal" />
+            <span class="muted">seconds</span>
+          </div>
+          <div class="row-btns">
+            <button class="primary" id="btn-play">▶ Play</button>
+            <button class="ghost" id="btn-key">◆ Key</button>
+            <button class="ghost" id="btn-anim-clear">Clear</button>
+          </div>
+          <ul id="key-list" class="keys"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="menu" class="menu hidden">
+    <button data-act="new">New scene</button>
+    <button data-act="save">Save on this device</button>
+    <button data-act="load">Load saved scene</button>
+    <button data-act="import">Import .json scene</button>
+    <div class="sep"></div>
+    <button data-act="export-json">Export .json</button>
+    <button data-act="export-glb">Export .glb</button>
+    <button data-act="export-obj">Export .obj</button>
+    <button data-act="export-rbxmx">Export .rbxmx</button>
+    <div class="sep"></div>
+    <button data-act="undo">Undo</button>
+    <button data-act="help">What works / what doesn't</button>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <input type="file" id="import-file" accept=".json,application/json" hidden />
+</div>
+<script src="./three.min.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
