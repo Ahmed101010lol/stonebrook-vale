@@ -1484,8 +1484,18 @@ input{font-family:inherit}
         });
       }
     }
+    // avoid two kits that read the same on a green pitch
+    var hc = homeClub.c1.replace('#', ''), ac = awayClub.c1.replace('#', '');
+    var hh = rgb2hsl(parseInt(hc.slice(0, 2), 16), parseInt(hc.slice(2, 4), 16), parseInt(hc.slice(4, 6), 16));
+    var ah = rgb2hsl(parseInt(ac.slice(0, 2), 16), parseInt(ac.slice(2, 4), 16), parseInt(ac.slice(4, 6), 16));
+    var hueGap = Math.abs(hh[0] - ah[0]);
+    hueGap = Math.min(hueGap, 1 - hueGap);
+    var awayColor = awayClub.c1;
+    if (hueGap < 0.11 || (ah[1] < 0.12 && hh[1] < 0.12)) awayColor = hh[2] > 0.55 ? '#1f47c8' : '#f2f5f8';
+    var awayClubFixed = { c1: awayColor, c2: awayClub.c2 };
+
     addTeam(hxi, 'home', homeClub);
-    addTeam(axi, 'away', awayClub);
+    addTeam(axi, 'away', awayClubFixed);
 
     this.poss = 'home';
     this.carrier = this.players.filter(function (p) { return p.side === 'home' && p.pos === 'ST'; })[0] || this.players[9];
@@ -2743,5 +2753,10 @@ input{font-family:inherit}
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
 </body>
-</html>
+    </html>
