@@ -10,8 +10,8 @@
 <meta name="description" content="Stonebrook Studio - a small 3D editor that runs in the browser. Add parts, colour them, write code against the scene, save and export." />
 <title>Stonebrook Studio</title>
 <link rel="manifest" href="./manifest.webmanifest" />
-<link rel="icon" href="./icon-192.png" sizes="192x192" />
-<link rel="apple-touch-icon" href="./icon-192.png" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="./icon.svg" />
 <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -199,7 +199,41 @@
   <div id="toast" class="toast"></div>
   <input type="file" id="import-file" accept=".json,application/json" hidden />
 </div>
-<script src="./three.min.js"></script>
-<script src="./app.js"></script>
+<script>
+/* Boot: fetch the gzipped engine, decompress it here, then start the app. */
+(function () {
+  function fail(msg) {
+    var s = document.getElementById('stage');
+    if (s) s.innerHTML = '<div class="fatal">' + msg + '</div>';
+  }
+  function startApp() {
+    var s = document.createElement('script');
+    s.src = './app.js';
+    s.onerror = function () { fail('app.js did not load. Reload the page.'); };
+    document.body.appendChild(s);
+  }
+  fetch('./three.min.js.b64')
+    .then(function (r) { if (!r.ok) throw new Error('engine ' + r.status); return r.text(); })
+    .then(function (b64) {
+      var bin = atob(b64.replace(/\s+/g, ''));
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      if (!('DecompressionStream' in window)) throw new Error('this browser cannot decompress');
+      var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(stream).arrayBuffer();
+    })
+    .then(function (buf) {
+      var url = URL.createObjectURL(new Blob([buf], { type: 'text/javascript' }));
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = function () { URL.revokeObjectURL(url); startApp(); };
+      s.onerror = function () { fail('The 3D engine did not start. Reload the page.'); };
+      document.body.appendChild(s);
+    })
+    .catch(function (err) {
+      fail('The 3D engine did not load (' + (err && err.message ? err.message : 'network') + '). Reload the page.');
+    });
+})();
+</script>
 </body>
 </html>
