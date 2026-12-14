@@ -845,6 +845,7 @@
     var opp = next ? E.club(next.home === st.clubId ? next.away : next.home) : null;
     var cupTie = ((S.CUP_WEEKS[club.country] || []).indexOf(st.week) >= 0) ? S.myCupTie(st, club.country) : null;
     var eurTie = (S.EUR_WEEKS.indexOf(st.week) >= 0) ? S.myCupTie(st, 'europe') : null;
+    var cwcTie = (S.CWC_WEEKS.indexOf(st.week) >= 0) ? S.myCupTie(st, 'cwc') : null;
     var leagueId = E.leagueOfClub(st.clubId);
     var leagueName = E.leagueInfo(leagueId).name;
     var rank = E.rankOf(st.leagues[leagueId].table, st.clubId);
@@ -886,13 +887,13 @@
       '<button class="btn big" data-act="prematch" data-comp="league">العب الماتش</button>' +
       '</div>';
 
-    if (cupTie || eurTie) {
-      var tie = cupTie || eurTie;
-      var compKey = cupTie ? club.country : 'europe';
-      var compName = cupTie ? st.cups[club.country].name : st.europe.name;
+    if (cupTie || eurTie || cwcTie) {
+      var tie = cupTie || eurTie || cwcTie;
+      var compKey = cupTie ? club.country : (eurTie ? 'europe' : 'cwc');
+      var compName = cupTie ? st.cups[club.country].name : (eurTie ? st.europe.name : st.cwc.name);
       var oppId = tie.home === st.clubId ? tie.away : tie.home;
       html += '<div class="card matchcard cup">' +
-        '<div class="mc-head">' + compName + ' · ' + ((cupTie ? st.cups[club.country] : st.europe).roundNames[(cupTie ? st.cups[club.country] : st.europe).round]) + '</div>' +
+        '<div class="mc-head">' + compName + ' · ' + (S.cupOf(st, compKey).roundNames[S.cupOf(st, compKey).round]) + '</div>' +
         '<div class="mc-body">' + UI.clubBadge(club, 36) + '<div class="mc-vs"><div class="vs">' + esc(club.short) + ' <span>×</span> ' + esc(E.club(oppId).short) + '</div><div class="muted small">ماتش خروج المغلوب</div></div>' + UI.clubBadge(E.club(oppId), 36) + '</div>' +
         '<button class="btn" data-act="prematch" data-comp="' + compKey + '">العب ماتش الكأس</button>' +
         '</div>';
@@ -1377,7 +1378,7 @@
     var st = UI.st;
     var reg = st.country;
     function comp(key) {
-      var c = key === 'europe' ? st.europe : st.cups[key];
+      var c = key === 'europe' ? st.europe : (key === 'cwc' ? st.cwc : st.cups[key]);
       if (!c) return '';
       var h = '<div class="card"><h3 class="h3">' + esc(c.name) + (c.winner ? ' · البطل: ' + esc(E.club(c.winner).short) : '') + '</h3>';
       if (c.ties) {
@@ -1395,7 +1396,7 @@
       h += '</div>';
       return h;
     }
-    return UI.topbar('الكؤوس', true) + '<div class="screen">' + comp(reg) + comp('europe') + '</div>' + UI.nav('table');
+    return UI.topbar('الكؤوس', true) + '<div class="screen">' + comp(reg) + comp('europe') + comp('cwc') + '</div>' + UI.nav('table');
   };
 
   /* ---------------- transfers ---------------- */
