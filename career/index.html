@@ -1,0 +1,2747 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>حكاية كورة</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1512">
+<meta name="description" content="حكاية كورة: لعبة كورة RPG — مسيرة لاعب ومسيرة مدرب، ماتشات 2D، دوري وكؤوس وانتقالات وسوشيال.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حكاية كورة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAANGElEQVR4nO2dWXMU1xXHT6vmLYU0M4pmRJU3VoFYBAIJsEtvCRXbxDHGYMgXSDDY5edU+QniOPF7KvkCcew4jrMULsdvVpmgBQlDWCzAZHlAC9ZIVOV58iCN1NPT3dPLXc699/+jTpkqPH1Pn/M/99zbc2fGe+Lc94kZdd0OAKl4uh3wU6jXteoNYnePsJxrK4qChjEhehDErwmlxVBQKEcIHyShoRMlhVBQoEsIH2RBSSHI7AAQPhCB1EKQsQeA8IEMpBSC6A4A8QPZ1ElgEYjaA0D4QCXCuoGIDgDxA13k7gYdAhwAQCe5NFjI8WqIH3AhcycoULajEBA/4EamIsiyBIL4AVdSazPtJhjiB9xJ1QnSdACIH5hCYq0m3QNA/MA0EnWCJB0A4gem0la7Ko9DA8COdkchUB7AdGKXQnFLIIgf2EKklrEEAk4TdRQCZQFsI3QplPUoBABWELYHQEUAW2nRNvYAwGmCHQDlAGynSePYAwCn8XcAVAJwhTWt5/1IJABGg00wcJrGWSCUAXCNOhF56ADAafJ8KwQAxoPHoMBp8BQIOE2B6tgFAGepowMAp8EeQDIPf/flSJ7Xb/zxc6OifAGteL1nnkUFCCKv2JOCohAHCiAHqgTfDhREdrze0yiANDx8P73oN57JJlCVY7mK13v6CAogAQ/fv9xWjBvPPKtEfJx8MR2v+hoKIIrZ37cXWu9pvUIzwUfOoABCaCcqroIy1W+deNVTKAA/sx+Ei6j3NbPEY8t9yMarnjqMAiCi2Q/+ESGYI0YLxtb7EoVXPel2Acx+GCGQU3YJxJX7TIvTBRAmCtsF4eI9x+FVTx5ysgBmP7zSJITeU4edEoHr99/Aq77qVgHM/uFK6wx40s3kIxaOfR4ACW8m7N7DYmQzXvWEGx1g9qNAy3/VXeGH4Wp8vOqJYesLYPajsUByDzmR3LS4GCev8ordBTD3x+akVk/Yn9Q8uBYvq/cAriVTBMEYBWNoG17luJ0dYO7jgPhfgfjT4Er8vMrxIesKYO7j8UDyhq1MnmxciKN1SyAXkqaKYOyCsbUBr/KyPR1g7k8B8R+H+EVgc1yt6QA2J0k3wVgGY20yVn4tSvXlIYhfMNWXh0bnPplYF74lurGiA/gTA/HLwx/bpmIwmA6qE5lsLYlg4JPV5mPuk4kR7f7kNKM7wNyfm8Vf/RFmf9kEYxzMgWkU6pas5SovHYT4FVF56eDo/F8m14RvsoaM7QD+BED86vHH3J8L07DjJ5IMuYf5CzsT/X+Vt29L9kQChuQgiNdzbNA41+f/enV99v/hAdaz//yF/lyvr7x9S5AncjApF2EUdDuQFn/AuZJX9FHXMqEYTCsC8x6D+qgcOzCq3Z+AiRR/kPkL/drvL2iVYwHBM/ApjRm1CZ7/G9/Zf/5iP81flCd+1eNkhXOOwuigep2MMR+VFwdHtfuzajoEOX+xX/t9N6zy4mCgC+j3KakZ1QE4Mv/zXU6ObQtez/P76+3/N/3MX5paf9rwwiCLjdb8OzwEWPnZTd0uEBHPHLWjo06kex+SyPzo9qVOfMRPtOKL7nhwzFESM2IPsOCbWVaiq9kfRuJvsPDOLu1xafLn0tSIdn8SmHF7gJ7n92ttrQu/2C30et85eum+qGuJ9i0tunOTBeMKQCeyxG9TEZgG+zfCFj6d5nPeXyAiRd8CkxgtfDrN/vMCHdo9SBHRnh/sG9Xlx8K7cmdWoV3g3d2kK04rOfKjWz/xxr4DsImlQKLELrQrcImVbv20MewBErDwyz3CrtVO5KKKQKTPNsP6MejCZ9fW1v89Rwf0HX0QhNR1fxia4tVzdGBtGbTw2TXWj0PRAdqw8Ku9yscU1gU0+G4avPcAfjj4kIO0ohbWLTjETbeOYqwgMMdSMcXPMJQvfXxwiBsHH6Jg/hjUDwcf0pNH/GIKh0PcdOso2tgugR59fl37G2CP3hsg3eQtgkfvDejJod+Hz6+zfUPMiE3wd7+317gzJkR6lz66MSVnbDtAExx8SIlI8ee+Fof46dZThDHeA3CIXjZkzPz5rskhfrr1FG7oAEl9YEDmIuAQP916ijAj9gAm4fK630TQAZL6kAAV4s80Bof46dZThGEPkNiH9vzv7y9sSf0iJWNwiJ9uPYUblkCCkVkEKgrMNToYHMhrewBTlw/db01nCionoXa/Ne10DttZgTK0evWY4KNcshcVl9hx8aMZbILT+JECkV0g17W4xE63niIMewCJiCgCTsspG0EHaGPdb06lj6qPPALOK/7uN6eQwzaGx6CpfUmPvlmcU9x0+xJuRnSAb7+4pfU4bfcbVykvaYsg9+z/xlWt+fv2i1vaj7MnMbZ7gO6RfiOO06YhqahtW/dzziXfDlAPeKrZl+7z+bsAUXtxixB/93m9sz+33MWZIe8DEJnjZ3bEzfzcYsXNn3VY/z6AH92+1ImofH4yXXQjkLnEKZ+f1B4njrmLMiyBUlr5nJwiEFEU5XOT2uPDOXdhxnYTTERUfm7n2uZp8cvbbH59UHQRCBM/E/y58ueQI4WWU0ucYeRr+fUJWvz1UO7rCBH/6xO5/ZAGo5yFwboDcIeD8Dj4YDK89wCByWPx8h123y9TPqtPgOWzE9rvP2iLl+8Y8QZYwxgfhVix8pE+9j+4UD47TqpZGVP/vbeaz8cjfdp+0CSpFQI+84epv+WfrhTB4m+GlYxjBExz5ce4PcDila/ZPA0KQ6ZAuYufe27CKOh2IAnlw32jJgXXL9S8HYG76KMoHw4uXXli1mPQBgb5XP7J2NrfF397KPVrjMWQHHnF4W1meEpEtbGZtS5QOrRd+wxTG5uh0qHtut1g4Qe33CTFvE1wA41+18Zn1v8+NkOlYX3ia/hSG1v5r05f1jBIU0bsAcKojc+MlIbVzTR+0XPG76eqYqiNzxizPwvC+lcig1Ya2tYseLVjRwaxNj6jJR5xRVka2qbOl+Zx9f2aZwYz7jGon9rEXWNnHlswPQf8j0IErHQw2AWUjh0ZyNrEXaW+1CbuRvpSOrhNnS/N447q1kdaM7ID+IugNmn2DGQy/ti3TEyGwP4sUKKpR+G4pYNbI4NZm7yrxIeVccJZ8c/uHIg045ZADSsd2OrrAvfUnhKNw4Xx66sxX6V0YKtxS5+GGbkECqN29Z6ypVDpQEwXuHpP6thx14/zS7AP1iw7je0AVCcqDW5tWnfWrirsBHHYOO6qBcVfGjR39qc6UUedzP5THNzSVAQKx43UYW3qnpQxa1PRs39xcIuS+w6MOapiTJl/jO4ADSvuXy+Cpan79nYB1eMFbGnq/trsX9y/xeiZv2HW7AH8LE3fV7JGLe6P7gJL02J/Ly/uenF+CBzfmnW/HzOPQ4dQ3Ld5dOnaN2tJWpq+P1Lct1nvs2lVsZU8jj+uRCuxljqgQqzqAMHEBBMnaczIf1u69o2QMeKuEze+oLGtFT+R4U+Bwqw4EFIEsseNw4TrR1iL+Ac2W7Hu95tVHaBBSxF8JbcTFAdiusBX+bpA3Ovjxs1LMGbBmNqCwUch4q04sCmkCGSOGQfH60Zbq/g3sf96k6zmde15pl2UjWbp+oPmZO7dJG0mW7r+IPLfins3ab9ewjGVxYsD1hcAkbqkBgUrUqQyr+0bwynxExF5nbvtLwAiouUbzcnt2iMnucs3HlDXHjmzs8zrq4oPN7zO3U87UQBERMs3/tWyGe7a84wTiY7C9Zh4nbvcKQAiouV/hiR8tzsJ94NYOFgADYLJdy3xrt9/A6+z380CICJavhkyA+6yWwgu3nMcXmf/U84WABHR8s1/h75J1rXraatE4cp9psX5Amhgq0BsvS9ReJ07UQB+lm9FCKbfLMHYch+y8Tp3PokCCLB86z+xZ4e6+p9iKSJT/daJ17kDBRDF8u14QRERde3UKyoTfOQMCiAhnITGyRfT8Tb0oQDS8PhOe/EF6dyRTYwqx3IVb0PfEyiAjDy+818Wn5Pt3PEkRJ8Rb8N2FIAoHn+tpiA6+yB4UaAAJJO3KCB2uaAAgNNY87UoAGShg4g83U4AoAnP3F+JBEAAVn4tCgBJwR4AOA06AHCawmoD8Kj9tzABYBMeEVEBugcug6dAwGn8ewC8HwBcYU3r2AQDpwk+BsVmGNhO00oHHQA4TdgmGF0A2ErLPhcdADhN1FEIdAFgG6FPOQtQOXCZuDfC0AWALUS+x9VuD4A3x4DpxGoYZ4GA0yQ5C4SlEDCVtiuYpI9BsRQCppFIs2k+EYZOAEwh8YSd9o0wdALAnVQazfJ5AHQCwJXUE3TWoxDoBIAbmTSZ51sh0AkAFzJPyHmPQqAIgG5yrUZEnAbFcgjoIrf2RH0ovuEIugFQgbBJV/RRCCyJgGyErjhkfC0KugGQgZSldkHGRVdBIQARSN1jqvhiLBQCyIKShysqj0OjEEASlD5V1PHViP4bRDEAIo2P0mXuAZIQduMoCrth9b7R/wHQwMSGLfrDNAAAAABJRU5ErkJggg==" type="image/png">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+:root{
+  --bg:#0a1512; --bg2:#0e1f19; --card:#122a22; --card2:#163329; --line:#1f4436;
+  --txt:#eaf6ee; --muted:#8fb3a3; --gold:#ffcf5c; --green:#37d67a; --red:#ff6b6b;
+  --blue:#5bb3ff;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:radial-gradient(120% 80% at 50% 0%,#123024 0%,var(--bg) 60%);color:var(--txt);
+  font-family:"Noto Kufi Arabic","Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;min-height:100%}
+body{direction:rtl;overscroll-behavior-y:contain}
+#app{max-width:540px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:70px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.gold{color:var(--gold)}
+.h1{font-size:26px;margin:6px 0 14px}
+.h2{font-size:18px;margin:0}
+.h3{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:600}
+.big-name{font-size:19px}
+
+/* boot */
+.boot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:88vh;gap:14px;padding:24px;text-align:center}
+.logo{font-size:40px;font-weight:800;letter-spacing:-1px;
+  background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--muted);margin:0 0 18px;font-size:14px}
+.fine{color:#5d7d6f;font-size:11px;margin-top:8px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,rgba(10,21,18,.98),rgba(10,21,18,.86));backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tb-main{flex:1;min-width:0}
+.tb-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-sub{font-size:11px;color:var(--muted)}
+.icon-btn{font-size:26px;line-height:1;padding:0 6px;color:var(--muted)}
+.pill{background:#1d4033;color:#a9e3c4;font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.crest{border-radius:50%;border:2px solid #fff3;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden}
+.crest span{font-size:9px;font-weight:800;line-height:1}
+
+/* layout */
+.screen{padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px}
+.card.nopad{padding:0;overflow:hidden}
+.card.pad{padding:14px}
+.row{display:flex;align-items:center;gap:10px}
+.row.between{justify-content:space-between}
+.row.gap{gap:8px;margin-top:10px}
+.notice{border-color:#3b6b4f;background:linear-gradient(180deg,#1a3a2b,#143025)}
+
+/* buttons */
+.btn{background:linear-gradient(180deg,#2a8f5c,#1d6b44);color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;
+  box-shadow:0 4px 0 #0e3a25;transition:transform .06s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0e3a25}
+.btn.big{width:100%;padding:15px;font-size:17px;background:linear-gradient(180deg,#f7c94b,#e0a516);color:#231a00;box-shadow:0 4px 0 #8a6400}
+.btn.ghost{background:#16352a;color:#cfe9db;box-shadow:0 4px 0 #0d231a}
+.btn.small{padding:8px 12px;font-size:13px;box-shadow:none;border-radius:10px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.mini{background:#1d4033;color:#a9e3c4;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700}
+.mini:disabled{opacity:.4}
+
+/* segmented + chips */
+.seg{display:flex;background:#10241d;border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg.small .seg-btn{font-size:12px;padding:8px}
+.seg-btn{flex:1;padding:10px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg-btn.on{background:#215a3f;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.chip{background:#10241d;border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;color:#cfe9db}
+.chip.on{background:#215a3f;border-color:#2f7a56;color:#fff}
+.lbl{font-size:12px;color:var(--muted);margin:10px 0 6px}
+.input{width:100%;background:#0d211a;border:1px solid var(--line);border-radius:12px;padding:13px;color:#fff;font-size:16px}
+
+/* club picker */
+.club-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.club-opt{display:flex;align-items:center;gap:8px;background:#10241d;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:right}
+.club-opt span{font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club-opt small{font-size:10px;color:var(--muted)}
+.club-opt.on{border-color:var(--gold);background:#1c3a2b}
+
+/* hero */
+.hero{padding:14px}
+.hero-top{display:flex;align-items:center;justify-content:space-between}
+.hero-name{font-size:19px;font-weight:800}
+.ovr{text-align:center;background:#0d211a;border:1px solid var(--line);border-radius:12px;padding:6px 12px;min-width:56px}
+.ovr b{display:block;font-size:22px;color:var(--gold);line-height:1}
+.ovr small{font-size:9px;color:var(--muted)}
+.ovr.big b{font-size:30px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.hero-stats b{display:block;font-size:16px}
+.hero-stats small{font-size:10px;color:var(--muted)}
+.hero-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px}
+.tag-red{color:#ff9d9d;background:#3a1a1a;padding:3px 8px;border-radius:8px}
+.tag-green{color:#9dffc4;background:#123a25;padding:3px 8px;border-radius:8px}
+
+/* match card */
+.matchcard{display:flex;flex-direction:column;gap:12px}
+.mc-head{font-size:12px;color:var(--muted)}
+.mc-body{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mc-vs{flex:1;text-align:center}
+.vs{font-weight:800;font-size:17px}
+.vs span{color:var(--muted);font-weight:400;font-size:12px;margin:0 4px}
+.matchcard.cup{border-color:#5a4a1f;background:linear-gradient(180deg,#2a2513,#1a1f14)}
+
+/* tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:16px;padding:14px;text-align:right;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:14px}
+.tile small{font-size:11px;color:var(--muted)}
+.ti{font-size:18px}
+
+/* lists */
+.list{display:flex;flex-direction:column}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #17352a}
+.prow:last-child{border-bottom:none}
+.prow.xi{background:rgba(55,214,122,.06)}
+.pos{width:40px;text-align:center;font-size:10px;font-weight:700;border-radius:8px;padding:4px 0;color:#0a1512}
+.pos.GK{background:#f0c400}.pos.DEF{background:#5bb3ff}.pos.MID{background:#9be36a}.pos.ATT{background:#ff9d5c}
+.pinfo{flex:1;min-width:0}
+.pinfo b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo small{font-size:11px;color:var(--muted)}
+.povr{font-weight:800;color:var(--gold);font-size:16px;min-width:28px;text-align:center}
+.you{background:var(--gold);color:#231a00;font-size:9px;padding:1px 5px;border-radius:5px;vertical-align:middle}
+
+/* attributes */
+.attr{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
+.attr span{width:52px;color:var(--muted)}
+.atrack{flex:1;height:7px;background:#0d211a;border-radius:4px;overflow:hidden}
+.atrack div{height:100%;background:linear-gradient(90deg,#2a8f5c,#ffcf5c)}
+.attr b{width:24px;text-align:center;font-size:12px}
+.meta-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;text-align:center}
+.meta-grid small{display:block;font-size:10px;color:var(--muted)}
+.meta-grid b{font-size:13px}
+
+/* pre-match */
+.matchup{display:flex;align-items:center;justify-content:space-around;padding:18px 10px}
+.mu-team{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mu-team small{color:var(--muted);font-size:11px}
+.mu-mid{font-weight:800;color:var(--muted)}
+.xi-list{display:flex;flex-direction:column;gap:6px}
+.xi-item{display:flex;align-items:center;gap:8px;font-size:12px;background:#0f261e;padding:7px 10px;border-radius:9px}
+.xi-item .num{color:var(--gold);font-weight:700;width:20px}
+.xi-item .pos-tag{margin-right:auto;color:var(--muted);font-size:10px}
+.xi-item b{color:var(--gold)}
+
+/* live */
+.live{display:flex;flex-direction:column;gap:10px;padding:10px 10px 20px}
+.live-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:2px 4px}
+.lt-team{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.lt-team:last-child{justify-content:flex-end}
+.lt-team b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lt-mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.live-clock{font-size:12px;color:#9fe0b0;font-weight:700}
+.live-score{background:#0d211a;border:1px solid var(--line);border-radius:10px;padding:6px 14px;font-weight:800;font-size:18px;color:var(--gold)}
+.pitch{width:100%;height:min(62vh,380px);border-radius:16px;background:#123b27;display:block;border:1px solid var(--line)}
+.live-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctl{background:#16352a;border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;color:#cfe9db}
+.ctl.on{background:#215a3f;color:#fff}
+.live-hint{text-align:center}
+
+/* result */
+.scorecard{padding:18px 12px}
+.sc-row{display:flex;align-items:center;justify-content:space-between}
+.sc-team{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-size:13px;font-weight:700}
+.sc-num{font-size:30px;font-weight:800;color:var(--gold);padding:0 10px}
+.motm{text-align:center;margin-top:12px;font-size:13px;color:#ffe9a8}
+.statbar{margin-bottom:11px}
+.sb-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px}
+.sb-label{color:var(--muted);font-size:11px}
+.sb-h{color:var(--gold)}
+.sb-aw{color:#7cc4ff}
+.sb-track{height:7px;background:#0d211a;border-radius:4px;overflow:hidden;display:flex;direction:ltr}
+.sb-fill-home{background:linear-gradient(90deg,#e0a516,#ffcf5c);height:100%}
+.sb-fill-away{background:linear-gradient(90deg,#2f7fb5,#5bb3ff);height:100%}
+.goal-row{display:flex;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid #17352a}
+.goal-row .min{color:var(--gold);width:34px;font-weight:700}
+.rate-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid #17352a}
+.rate-row .good{color:var(--green)} .rate-row .bad{color:var(--red)}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{font-size:10px;color:var(--muted);font-weight:600;padding:8px 4px;text-align:center;border-bottom:1px solid var(--line)}
+.tbl td{padding:8px 4px;text-align:center;border-bottom:1px solid #143026}
+.tbl td.tn{text-align:right;font-weight:600;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr.me{background:rgba(255,207,92,.08)}
+.tbl tr.me td{color:var(--gold)}
+.res-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:6px 0;border-bottom:1px solid #143026}
+.res-row b{color:var(--gold);min-width:44px;text-align:center}
+.roundname{margin:12px 0 4px;font-weight:700;color:#a9e3c4}
+
+/* social */
+.post{display:flex;flex-direction:column;gap:8px}
+.post-head{display:flex;align-items:baseline;gap:8px;font-size:13px}
+.post-text{font-size:14px;line-height:1.6}
+.post-foot{font-size:11px;color:var(--muted)}
+.comments{border-top:1px solid #17352a;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.comment{font-size:12px;color:#cfe9db;background:#0f261e;border-radius:9px;padding:7px 10px}
+.comment b{color:#a9e3c4;font-size:11px;display:block;margin-bottom:2px}
+
+/* misc */
+.bar{height:8px;background:#0d211a;border-radius:5px;overflow:hidden;margin:8px 0}
+.bar div{height:100%;background:linear-gradient(90deg,#2a8f5c,#ffcf5c)}
+.offer{border-top:1px solid #17352a;padding:10px 0}
+.scout-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid #143026}
+.news-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #143026;font-size:13px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:6px;flex:0 0 auto}
+.ach{font-size:13px;padding:4px 0}
+
+/* nav */
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:540px;margin:0 auto;display:flex;background:rgba(10,21,18,.97);
+  border-top:1px solid var(--line);backdrop-filter:blur(10px);padding:6px 4px 8px;z-index:30}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);padding:4px 0}
+.nav-item span{font-size:16px}
+.nav-item.on{color:var(--gold)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:86px;transform:translate(-50%,20px);background:#1d4033;color:#eafff0;
+  padding:11px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:86%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+/* حكاية كورة - data.js
+   Clubs, names, formations and text templates. */
+(function (root) {
+  'use strict';
+
+  var CLUBS = [
+    // ---- Egyptian Premier League (18) ----
+    { id: 'ahly', name: 'الأهلي', short: 'الأهلي', region: 'EGY', rep: 92, c1: '#c8102e', c2: '#ffffff', stadium: 'استاد القاهرة', cap: 75000 },
+    { id: 'zamalek', name: 'الزمالك', short: 'الزمالك', region: 'EGY', rep: 88, c1: '#f2f2f2', c2: '#c8102e', stadium: 'استاد القاهرة', cap: 75000 },
+    { id: 'pyramids', name: 'بيراميدز', short: 'بيراميدز', region: 'EGY', rep: 82, c1: '#1b3a8f', c2: '#f5c518', stadium: 'استاد الدفاع الجوي', cap: 30000 },
+    { id: 'masry', name: 'المصري', short: 'المصري', region: 'EGY', rep: 76, c1: '#0a7a3d', c2: '#ffffff', stadium: 'استاد بورسعيد', cap: 18000 },
+    { id: 'ceramica', name: 'سيراميكا كليوباترا', short: 'سيراميكا', region: 'EGY', rep: 74, c1: '#123a63', c2: '#e8b63a', stadium: 'استاد السويس', cap: 12000 },
+    { id: 'ittihad', name: 'الاتحاد السكندري', short: 'الاتحاد', region: 'EGY', rep: 72, c1: '#0f9b4a', c2: '#ffffff', stadium: 'استاد الإسكندرية', cap: 13000 },
+    { id: 'smouha', name: 'سموحة', short: 'سموحة', region: 'EGY', rep: 71, c1: '#1a5fb4', c2: '#ffffff', stadium: 'استاد الإسكندرية', cap: 13000 },
+    { id: 'farco', name: 'فاركو', short: 'فاركو', region: 'EGY', rep: 69, c1: '#e04a1a', c2: '#111111', stadium: 'استاد بتروسبورت', cap: 8000 },
+    { id: 'enppi', name: 'إنبي', short: 'إنبي', region: 'EGY', rep: 69, c1: '#123a7a', c2: '#e0e0e0', stadium: 'استاد بتروسبورت', cap: 8000 },
+    { id: 'mokawloon', name: 'المقاولون العرب', short: 'المقاولون', region: 'EGY', rep: 68, c1: '#f0c400', c2: '#111111', stadium: 'استاد عثمان أحمد عثمان', cap: 9000 },
+    { id: 'talaia', name: 'طلائع الجيش', short: 'الطلائع', region: 'EGY', rep: 67, c1: '#7a1a1a', c2: '#ffffff', stadium: 'استاد جهاز الرياضة', cap: 7000 },
+    { id: 'bank', name: 'البنك الأهلي', short: 'البنك', region: 'EGY', rep: 66, c1: '#0d5c4a', c2: '#f2d06b', stadium: 'استاد القاهرة', cap: 75000 },
+    { id: 'modern', name: 'مودرن سبورت', short: 'مودرن', region: 'EGY', rep: 66, c1: '#5b2a86', c2: '#ffffff', stadium: 'استاد السلام', cap: 12000 },
+    { id: 'gouna', name: 'الجونة', short: 'الجونة', region: 'EGY', rep: 65, c1: '#0d6b8f', c2: '#f7e04b', stadium: 'استاد الجونة', cap: 6000 },
+    { id: 'zed', name: 'زد', short: 'زد', region: 'EGY', rep: 64, c1: '#1c1c1c', c2: '#e8b63a', stadium: 'استاد القاهرة', cap: 75000 },
+    { id: 'haras', name: 'حرس الحدود', short: 'الحرس', region: 'EGY', rep: 63, c1: '#2f5d2f', c2: '#ffffff', stadium: 'استاد المكس', cap: 5000 },
+    { id: 'petrojet', name: 'بتروجت', short: 'بتروجت', region: 'EGY', rep: 62, c1: '#0b6ea8', c2: '#f5c518', stadium: 'استاد السويس', cap: 8000 },
+    { id: 'aswan', name: 'أسوان', short: 'أسوان', region: 'EGY', rep: 60, c1: '#1c6bb0', c2: '#ffffff', stadium: 'استاد أسوان', cap: 5000 },
+
+    // ---- European elite (12) ----
+    { id: 'barca', name: 'برشلونة', short: 'برشلونة', region: 'EUR', rep: 95, c1: '#a50044', c2: '#004d98', stadium: 'كامب نو', cap: 99000 },
+    { id: 'real', name: 'ريال مدريد', short: 'ريال', region: 'EUR', rep: 96, c1: '#f2f2f2', c2: '#e0b32a', stadium: 'سانتياجو برنابيو', cap: 81000 },
+    { id: 'city', name: 'مانشستر سيتي', short: 'السيتي', region: 'EUR', rep: 95, c1: '#6cabdd', c2: '#1c2c5b', stadium: 'الاتحاد', cap: 53000 },
+    { id: 'liverpool', name: 'ليفربول', short: 'ليفربول', region: 'EUR', rep: 94, c1: '#c8102e', c2: '#00b2a9', stadium: 'أنفيلد', cap: 61000 },
+    { id: 'bayern', name: 'بايرن ميونخ', short: 'بايرن', region: 'EUR', rep: 94, c1: '#dc052d', c2: '#ffffff', stadium: 'أليانز أرينا', cap: 75000 },
+    { id: 'psg', name: 'باريس سان جيرمان', short: 'باريس', region: 'EUR', rep: 93, c1: '#004170', c2: '#da291c', stadium: 'بارك دي برانس', cap: 48000 },
+    { id: 'arsenal', name: 'أرسنال', short: 'أرسنال', region: 'EUR', rep: 92, c1: '#ef0107', c2: '#ffffff', stadium: 'الإمارات', cap: 60000 },
+    { id: 'inter', name: 'إنتر ميلان', short: 'إنتر', region: 'EUR', rep: 90, c1: '#0068a8', c2: '#111111', stadium: 'سان سيرو', cap: 80000 },
+    { id: 'milan', name: 'ميلان', short: 'ميلان', region: 'EUR', rep: 89, c1: '#fb090b', c2: '#111111', stadium: 'سان سيرو', cap: 80000 },
+    { id: 'atletico', name: 'أتلتيكو مدريد', short: 'أتلتيكو', region: 'EUR', rep: 89, c1: '#cb3524', c2: '#ffffff', stadium: 'متروبوليتانو', cap: 68000 },
+    { id: 'chelsea', name: 'تشيلسي', short: 'تشيلسي', region: 'EUR', rep: 88, c1: '#034694', c2: '#ffffff', stadium: 'ستامفورد بريدج', cap: 40000 },
+    { id: 'dortmund', name: 'دورتموند', short: 'دورتموند', region: 'EUR', rep: 87, c1: '#fde100', c2: '#111111', stadium: 'سيجنال إيدونا بارك', cap: 81000 }
+  ];
+
+  var REGIONS = {
+    EGY: { name: 'الدوري المصري', cup: 'كأس مصر', country: 'مصر' },
+    EUR: { name: 'الدوري الأوروبي', cup: 'كأس أوروبا', country: 'أوروبا' }
+  };
+
+  var POSITIONS = ['GK', 'CB', 'LB', 'RB', 'DM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
+  var POS_AR = { GK: 'حارس', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', DM: 'وسط مدافع', CM: 'وسط ملعب', CAM: 'صانع ألعاب', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم' };
+  var POS_GROUP = { GK: 'GK', CB: 'DEF', LB: 'DEF', RB: 'DEF', DM: 'MID', CM: 'MID', CAM: 'MID', LW: 'ATT', RW: 'ATT', ST: 'ATT' };
+
+  var ATTRS = ['speed', 'shooting', 'passing', 'dribbling', 'defending', 'physical'];
+  var ATTR_AR = { speed: 'سرعة', shooting: 'تسديد', passing: 'تمرير', dribbling: 'مراوغة', defending: 'دفاع', physical: 'بدنية' };
+
+  var WEIGHTS = {
+    GK: { speed: 0.05, shooting: 0.02, passing: 0.10, dribbling: 0.03, defending: 0.55, physical: 0.25 },
+    CB: { speed: 0.14, shooting: 0.03, passing: 0.14, dribbling: 0.04, defending: 0.45, physical: 0.20 },
+    LB: { speed: 0.22, shooting: 0.05, passing: 0.18, dribbling: 0.12, defending: 0.30, physical: 0.13 },
+    RB: { speed: 0.22, shooting: 0.05, passing: 0.18, dribbling: 0.12, defending: 0.30, physical: 0.13 },
+    DM: { speed: 0.12, shooting: 0.08, passing: 0.28, dribbling: 0.12, defending: 0.28, physical: 0.12 },
+    CM: { speed: 0.14, shooting: 0.12, passing: 0.30, dribbling: 0.18, defending: 0.14, physical: 0.12 },
+    CAM: { speed: 0.16, shooting: 0.20, passing: 0.28, dribbling: 0.24, defending: 0.05, physical: 0.07 },
+    LW: { speed: 0.28, shooting: 0.20, passing: 0.16, dribbling: 0.26, defending: 0.03, physical: 0.07 },
+    RW: { speed: 0.28, shooting: 0.20, passing: 0.16, dribbling: 0.26, defending: 0.03, physical: 0.07 },
+    ST: { speed: 0.24, shooting: 0.36, passing: 0.10, dribbling: 0.18, defending: 0.02, physical: 0.10 }
+  };
+
+  var FORMATIONS = {
+    '4-3-3': [['GK', 0, 0], ['LB', -22, -20], ['CB', -8, -24], ['CB', 8, -24], ['RB', 22, -20], ['CM', -14, -6], ['DM', 0, -10], ['CM', 14, -6], ['LW', -20, 20], ['ST', 0, 26], ['RW', 20, 20]],
+    '4-4-2': [['GK', 0, 0], ['LB', -22, -20], ['CB', -8, -24], ['CB', 8, -24], ['RB', 22, -20], ['LM', -20, -2], ['CM', -6, -8], ['CM', 8, -8], ['RM', 20, -2], ['ST', -7, 22], ['ST', 7, 22]],
+    '4-2-3-1': [['GK', 0, 0], ['LB', -22, -20], ['CB', -8, -24], ['CB', 8, -24], ['RB', 22, -20], ['DM', -7, -12], ['DM', 7, -12], ['LW', -20, 8], ['CAM', 0, 6], ['RW', 20, 8], ['ST', 0, 24]],
+    '3-5-2': [['GK', 0, 0], ['CB', -14, -24], ['CB', 0, -26], ['CB', 14, -24], ['LM', -24, -4], ['CM', -8, -8], ['DM', 0, -14], ['CM', 8, -8], ['RM', 24, -4], ['ST', -8, 22], ['ST', 8, 22]],
+    '5-3-2': [['GK', 0, 0], ['LB', -24, -16], ['CB', -12, -25], ['CB', 0, -27], ['CB', 12, -25], ['RB', 24, -16], ['CM', -10, -6], ['CM', 0, -10], ['CM', 10, -6], ['ST', -7, 22], ['ST', 7, 22]]
+  };
+
+  var FIRST = ['محمد', 'أحمد', 'كريم', 'عمر', 'يوسف', 'مصطفى', 'محمود', 'حسين', 'علي', 'طارق', 'شادي', 'زياد', 'أنس', 'مروان', 'سيف', 'أدهم', 'ياسين', 'فارس', 'حمزة', 'إسلام', 'عمرو', 'هاني', 'وليد', 'شريف', 'مجدي', 'سامح', 'أيمن', 'بلال', 'رمضان', 'خالد', 'نادر', 'تامر'];
+  var LAST = ['عبد الله', 'مصطفى', 'حسن', 'السيد', 'فتحي', 'عبد الرحمن', 'الشناوي', 'مرسي', 'جابر', 'سليمان', 'حجازي', 'النني', 'رمضان', 'زيزو', 'عادل', 'بدوي', 'شلبي', 'عواض', 'غالي', 'متعب', 'فتح الله', 'سالم', 'درويش', 'منصور', 'رفعت', 'عاشور', 'الحضري', 'صبحي', 'كمال', 'الشحات', 'تريزيجيه', 'حمدي'];
+  var FOREIGN_FIRST = ['لامين', 'ماتيو', 'لوكا', 'دييجو', 'كاي', 'نوا', 'يونس', 'أندريه', 'رافاييل', 'ميلان', 'تيو', 'إريك', 'إيفان', 'صامويل', 'عمر', 'آدم', 'ليو', 'ماركو', 'نونو', 'تياجو', 'سفين', 'جوليان', 'إلياس', 'روبن'];
+  var FOREIGN_LAST = ['سيلفا', 'مورينو', 'دياز', 'كايزر', 'نوفاك', 'لوران', 'برونو', 'سانتوس', 'فيريرا', 'هيرمان', 'دومينجيز', 'إيكي', 'أوليفيرا', 'كاسترو', 'بيرج', 'مارتينز', 'روميرو', 'فوجت', 'ألونسو', 'باتيستا'];
+
+  var COMMENT_TEMPLATES = {
+    hat_trick: ['هاتريك؟ ده مش طبيعي 😱', 'تلاتة في ماتش واحد، أنا مش مصدق', 'اللاعب ده محتاج حراسة شخصية', 'هاتريك وياخد رجل الماتش، طبعاً', 'أنا حضرت التاريخ النهاردة', 'بيعمل إيه ده! تلاتة!', 'الولد ده مش من الدنيا دي'],
+    goal: ['جولllll 🔥', 'شوف الشغل ده!', 'أنا قلت من الأول إنه موهبة', 'الجون ده يستاهل تتفرج عليه عشر مرات', 'هدف عالمي والله', 'بيسجل وهو مغمض'],
+    assist: ['التمريرة دي أحلى من الهدف', 'بص شوف الرؤية دي', 'بيلعب بعينه مقفولة', 'تمريرة بمقاس'],
+    motm: ['رجل الماتش ومن غير كلام', 'مستوى ثابت كل أسبوع', 'لو مش رجل الماتش يبقى فيه ظلم'],
+    win: ['ماتش كبير، والفريق كسب', 'أداء يفرح', 'كده بنحب الكورة', 'تلات نقاط ومش مهم الأداء'],
+    loss: ['أداء بيضايق، بجد', 'مين المسؤول عن اللي بيحصل ده؟', 'خسارة توجع', 'الفريق محتاج وقفة'],
+    draw: ['تعادل مش مفهوم', 'كنا نستاهل أكتر', 'نقطة ومش عارف أفرح ولا أزعل'],
+    red: ['الكارت الأحمر ده غباء', 'طرد في وقت حرج', 'ده ضيع الفريق'],
+    injury: ['ربنا يقومه بالسلامة', 'إصابة في وقت غلط', 'الفريق مش ناقص'],
+    transfer: ['انتقال كبير، ربنا يوفقه', 'مش عايزينه يمشي', 'اللاعب ده يستاهل أكبر من كده'],
+    scout: ['سمعت إن كشافين كانوا في المدرجات', 'في ناس بتتفرج عليك من فوق', 'الطريق لأوروبا بدأ'],
+    general: ['متابع من أول يوم', 'الكورة محتاجة صبر', 'يلا بينا', 'الجاي أحلى', 'ثق في الفريق']
+  };
+
+  var NEWS_TEMPLATES = {
+    form_hot: ['{player} في أفضل حالاته قبل مواجهة {opponent}', 'تقارير: {club} يعتمد على {player} في الفترة الجاية'],
+    form_cold: ['ضغط على {player} بعد تراجع المستوى', 'الجمهور يطالب بتغيير في مركز {player}'],
+    transfer: ['{club} يدرس ضم {player}', 'سوق الانتقالات: {player} على رادار الأندية'],
+    table: ['{club} يقفز للمركز {rank} بعد الفوز', 'الجدول يتغير: {club} في المركز {rank}'],
+    injury: ['إصابة تُبعد {player} عن الملاعب', 'الجهاز الطبي يعلن غياب {player}'],
+    record: ['{player} يدخل تاريخ {club}', 'رقم جديد باسم {player}']
+  };
+
+  var DATA = {
+    CLUBS: CLUBS, REGIONS: REGIONS, POSITIONS: POSITIONS, POS_AR: POS_AR, POS_GROUP: POS_GROUP,
+    ATTRS: ATTRS, ATTR_AR: ATTR_AR, WEIGHTS: WEIGHTS, FORMATIONS: FORMATIONS,
+    FIRST: FIRST, LAST: LAST, FOREIGN_FIRST: FOREIGN_FIRST, FOREIGN_LAST: FOREIGN_LAST,
+    COMMENTS: COMMENT_TEMPLATES, NEWS: NEWS_TEMPLATES
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = DATA;
+  root.DATA = DATA;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - engine.js
+   State, players, squads, fixtures, tables, transfers, training, injuries. */
+(function (root) {
+  'use strict';
+  var D = root.DATA;
+  var E = {};
+
+  /* ---------- rng ---------- */
+  E.rng = function (seed) {
+    var s = seed >>> 0;
+    return function () {
+      s |= 0; s = (s + 0x6D2B79F5) | 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+  function rint(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  E.clamp = clamp; E.rint = rint; E.pick = pick;
+
+  E.club = function (id) {
+    for (var i = 0; i < D.CLUBS.length; i++) if (D.CLUBS[i].id === id) return D.CLUBS[i];
+    return null;
+  };
+  E.clubsOf = function (region) { return D.CLUBS.filter(function (c) { return c.region === region; }); };
+
+  /* ---------- players ---------- */
+  E.overall = function (pos, a) {
+    var w = D.WEIGHTS[pos] || D.WEIGHTS.CM, s = 0;
+    for (var k in w) s += (a[k] || 50) * w[k];
+    return Math.round(clamp(s, 20, 99));
+  };
+
+  E.makePlayer = function (r, club, opts) {
+    opts = opts || {};
+    var pos = opts.pos || pick(r, ['GK', 'CB', 'CB', 'LB', 'RB', 'DM', 'CM', 'CM', 'CAM', 'LW', 'RW', 'ST', 'ST']);
+    var age = opts.age || rint(r, 17, 34);
+    var regAdj = club.region === 'EUR' ? 5 : 0;
+    var base = opts.overall || clamp(60 + (club.rep - 62) * 0.52 + regAdj + rint(r, -6, 6) - (age < 21 ? 5 : 0) + (age > 31 ? 2 : 0), 40, 90);
+    var attrs = {};
+    D.ATTRS.forEach(function (k) { attrs[k] = clamp(base + rint(r, -9, 9), 25, 97); });
+    // positional flavour
+    if (pos === 'GK') { attrs.defending = clamp(base + rint(r, 4, 10), 25, 97); attrs.shooting = clamp(base - 25, 20, 70); }
+    if (pos === 'ST') { attrs.shooting = clamp(base + rint(r, 5, 12), 25, 97); attrs.defending = clamp(base - 22, 20, 70); }
+    if (pos === 'CB') { attrs.defending = clamp(base + rint(r, 5, 12), 25, 97); attrs.shooting = clamp(base - 20, 20, 70); }
+    if (pos === 'LW' || pos === 'RW') { attrs.speed = clamp(base + rint(r, 4, 12), 25, 97); }
+    if (pos === 'CAM') { attrs.passing = clamp(base + rint(r, 4, 12), 25, 97); }
+    var ov = E.overall(pos, attrs);
+    // hidden potential: young players can become much better, or never get there
+    var pot = ov + (age <= 20 ? rint(r, 3, 24) : age <= 24 ? rint(r, 1, 13) : rint(r, 0, 4));
+    var name = opts.name || (club.region === 'EUR' && r() < 0.75
+      ? pick(r, D.FOREIGN_FIRST) + ' ' + pick(r, D.FOREIGN_LAST)
+      : pick(r, D.FIRST) + ' ' + pick(r, D.LAST));
+    var p = {
+      id: 'p' + Math.floor(r() * 1e9).toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name, pos: pos, age: age, attrs: attrs, overall: ov, potential: clamp(pot, ov, 96),
+      clubId: club.id, form: rint(r, 40, 75), morale: rint(r, 55, 85),
+      fitness: 100, injury: 0, cards: 0, ban: 0, value: 0, wage: 0,
+      goals: 0, assists: 0, apps: 0, motm: 0, ratingSum: 0, seasonGoals: 0, seasonAssists: 0,
+      history: [], isUser: false, trained: 0
+    };
+    p.value = E.playerValue(p);
+    p.wage = Math.round(p.value * 0.0025 / 1000) * 1000 + 3000;
+    return p;
+  };
+
+  E.playerValue = function (p) {
+    var ageF = p.age <= 21 ? 1.9 : p.age <= 25 ? 1.45 : p.age <= 29 ? 1.0 : p.age <= 32 ? 0.55 : 0.25;
+    var q = Math.pow(Math.max(0, p.overall - 45) / 40, 2.6);
+    return Math.max(25000, Math.round(q * ageF * 18000000 / 10000) * 10000);
+  };
+
+  E.makeSquad = function (r, club) {
+    var squad = [];
+    var need = ['GK', 'GK', 'CB', 'CB', 'CB', 'LB', 'LB', 'RB', 'RB', 'DM', 'CM', 'CM', 'CM', 'CAM', 'CAM', 'LW', 'LW', 'RW', 'RW', 'ST', 'ST', 'ST'];
+    need.forEach(function (pos, i) {
+      squad.push(E.makePlayer(r, club, { pos: pos, age: rint(r, 18, 33) }));
+    });
+    for (var i = 0; i < 3; i++) squad.push(E.makePlayer(r, club, { age: rint(r, 17, 20), overall: clamp(56 + (club.rep - 62) * 0.4 - rint(r, 6, 14), 38, 72) }));
+    squad.forEach(function (p) { p.shirt = 0; });
+    var nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
+    squad.forEach(function (p, i) { p.shirt = nums[i] || (26 + i); });
+    return squad;
+  };
+
+  /* ---------- fixtures ---------- */
+  E.roundRobin = function (teams, r) {
+    var t = teams.slice();
+    // shuffle
+    for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; }
+    var n = t.length, rounds = [], half = n / 2;
+    var arr = t.slice();
+    for (var rd = 0; rd < n - 1; rd++) {
+      var pairs = [];
+      for (var k = 0; k < half; k++) {
+        var home = arr[k], away = arr[n - 1 - k];
+        if (rd % 2 === 1) { var tmp = home; home = away; away = tmp; }
+        pairs.push({ home: home.id, away: away.id });
+      }
+      rounds.push(pairs);
+      arr.splice(1, 0, arr.pop());
+    }
+    var second = rounds.map(function (pairs) {
+      return pairs.map(function (m) { return { home: m.away, away: m.home }; });
+    });
+    return rounds.concat(second);
+  };
+
+  E.emptyTable = function (teams) {
+    var t = {};
+    teams.forEach(function (c) { t[c.id] = { id: c.id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
+    return t;
+  };
+
+  E.standings = function (table) {
+    return Object.keys(table).map(function (k) { return table[k]; }).sort(function (a, b) {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      var gd = (b.gf - b.ga) - (a.gf - a.ga);
+      if (gd !== 0) return gd;
+      if (b.gf !== a.gf) return b.gf - a.gf;
+      return a.id < b.id ? -1 : 1;
+    });
+  };
+
+  E.rankOf = function (table, clubId) {
+    var s = E.standings(table);
+    for (var i = 0; i < s.length; i++) if (s[i].id === clubId) return i + 1;
+    return 0;
+  };
+
+  /* ---------- new game ---------- */
+  E.newGame = function (opts) {
+    var seed = opts.seed || (Date.now() % 1000000);
+    var r = E.rng(seed);
+    var st = {
+      version: 2, seed: seed, mode: opts.mode, week: 0, season: 1, date: 'أغسطس',
+      squads: {}, leagues: {}, cups: {}, europe: null,
+      feed: [], news: [], offers: [], scouts: [], inbox: [],
+      stadium: { pitch: 1, medical: 1, gym: 1, academy: 1, shop: 1 },
+      tactics: { formation: '4-3-3', mentality: 'متوازن', pressing: 'متوسط' },
+      history: [], transfers: [], finances: { balance: 0, wageBill: 0, income: 0 },
+      seasonStats: { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 },
+      unlocked: {}, log: []
+    };
+    // squads for every club
+    D.CLUBS.forEach(function (c) { st.squads[c.id] = E.makeSquad(r, c); });
+
+    // leagues
+    ['EGY', 'EUR'].forEach(function (reg) {
+      var teams = E.clubsOf(reg);
+      st.leagues[reg] = {
+        region: reg, teams: teams.map(function (c) { return c.id; }),
+        fixtures: E.roundRobin(teams, r), table: E.emptyTable(teams), results: []
+      };
+    });
+
+    st.clubId = opts.clubId;
+    st.mode = opts.mode;
+    st.user = null;
+
+    if (opts.mode === 'player') {
+      var club = E.club(opts.clubId);
+      var attrs = {};
+      var base = 52;
+      D.ATTRS.forEach(function (k) { attrs[k] = clamp(base + rint(r, -6, 6), 30, 75); });
+      var pos = opts.pos || 'ST';
+      if (pos === 'GK') { attrs.defending = 62; attrs.shooting = 32; }
+      if (pos === 'ST') { attrs.shooting = 64; attrs.defending = 32; }
+      if (pos === 'CB') { attrs.defending = 64; attrs.shooting = 34; }
+      if (pos === 'LW' || pos === 'RW') attrs.speed = 66;
+      if (pos === 'CAM') attrs.passing = 64;
+      var me = {
+        name: opts.name || 'لاعب جديد', pos: pos, age: opts.age || 17,
+        attrs: attrs, overall: E.overall(pos, attrs), potential: rint(r, 78, 95),
+        clubId: opts.clubId, shirt: 0, form: 60, morale: 80, fitness: 100, injury: 0,
+        cards: 0, ban: 0, goals: 0, assists: 0, apps: 0, motm: 0, ratingSum: 0,
+        seasonGoals: 0, seasonAssists: 0, reputation: 12, followers: 1200, wage: 18000,
+        contract: 3, value: 900000, caps: 0, ntGoals: 0, trophies: [], awards: [],
+        trained: 0, isUser: true, history: [], energy: 100
+      };
+      me.shirt = 10;
+      st.user = me;
+      st.squads[opts.clubId].push(me);
+      st.squads[opts.clubId].sort(function (a, b) { return b.overall - a.overall; });
+    } else {
+      st.finances.balance = Math.round(E.club(opts.clubId).rep * 420000);
+    }
+
+    st.lineupClub = opts.clubId;
+    st.lineup = E.autoLineup(st, opts.clubId);
+    E.seedFeed(st);
+    E.makeSeasonCups(st, r);
+    return st;
+  };
+
+  E.makeSeasonCups = function (st, r) {
+    // domestic cups: top 16 of each region
+    ['EGY', 'EUR'].forEach(function (reg) {
+      var teams = E.clubsOf(reg).slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16);
+      var ids = teams.map(function (c) { return c.id; });
+      for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
+      st.cups[reg] = { name: D.REGIONS[reg].cup, round: 0, alive: ids, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
+    });
+    // champions cup: top 16 across both regions
+    var all = D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16).map(function (c) { return c.id; });
+    for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = all[i]; all[i] = all[j]; all[j] = x; }
+    st.europe = { name: 'كأس الأبطال', round: 0, alive: all, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
+  };
+
+  /* ---------- lineup ---------- */
+  E.autoLineup = function (st, clubId) {
+    var squad = st.squads[clubId] || [];
+    var form = (st.tactics && st.tactics.formation) || '4-3-3';
+    var slots = D.FORMATIONS[form] || D.FORMATIONS['4-3-3'];
+    var used = {}, out = [];
+    slots.forEach(function (slot) {
+      var pos = slot[0], best = null, bestScore = -1;
+      squad.forEach(function (p) {
+        if (used[p.id] || p.injury > 0 || p.ban > 0) return;
+        var same = p.pos === pos ? 30 : (D.POS_GROUP[p.pos] === D.POS_GROUP[pos] ? 12 : 0);
+        var sc = p.overall + same + p.form * 0.12;
+        if (sc > bestScore) { bestScore = sc; best = p; }
+      });
+      if (best) { used[best.id] = 1; out.push(best.id); }
+    });
+    // player career: you always make the squad when fit
+    if (st.mode === 'player' && st.user && st.user.clubId === clubId && st.user.injury === 0 && st.user.ban === 0) {
+      if (out.indexOf(st.user.id) < 0) {
+        var weakest = -1, wScore = 1e9;
+        out.forEach(function (id, i) {
+          var p = squad.filter(function (x) { return x.id === id; })[0];
+          if (!p || p.isUser) return;
+          if (D.POS_GROUP[p.pos] === D.POS_GROUP[st.user.pos] && p.overall < wScore) { wScore = p.overall; weakest = i; }
+        });
+        if (weakest >= 0) out[weakest] = st.user.id;
+      }
+    }
+    return out;
+  };
+
+  E.lineupPlayers = function (st, clubId) {
+    var lu = (st.lineupClub === clubId && st.lineup) ? st.lineup : E.autoLineup(st, clubId);
+    var squad = st.squads[clubId] || [];
+    var out = lu.map(function (id) { return squad.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
+    if (out.length < 11) {
+      squad.forEach(function (p) { if (out.length < 11 && out.indexOf(p) < 0 && p.injury === 0 && p.ban === 0) out.push(p); });
+    }
+    return out;
+  };
+
+  /* ---------- ratings ---------- */
+  E.teamStrength = function (st, clubId) {
+    var xi = E.lineupPlayers(st, clubId);
+    var g = { GK: [], DEF: [], MID: [], ATT: [] };
+    xi.forEach(function (p) { (g[D.POS_GROUP[p.pos]] || g.MID).push(p.overall * (0.9 + p.form / 500) * (0.92 + p.morale / 800)); });
+    function avg(a, fb) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : fb; }
+    var gk = avg(g.GK, 60), def = avg(g.DEF, 58), mid = avg(g.MID, 58), att = avg(g.ATT, 58);
+    return {
+      gk: gk, def: def, mid: mid, att: att,
+      attack: att * 0.55 + mid * 0.45,
+      defence: def * 0.6 + gk * 0.2 + mid * 0.2,
+      control: mid * 0.7 + def * 0.15 + att * 0.15,
+      overall: Math.round(att * 0.3 + mid * 0.3 + def * 0.28 + gk * 0.12)
+    };
+  };
+
+  /* ---------- week flow ---------- */
+  E.weekFixtures = function (st, region, week) {
+    var lg = st.leagues[region];
+    var round = lg.fixtures[week % lg.fixtures.length];
+    return round || [];
+  };
+
+  E.myNextMatch = function (st) {
+    var lg = st.leagues[E.club(st.clubId).region];
+    var week = st.week;
+    var round = lg.fixtures[week % lg.fixtures.length];
+    var m = round.filter(function (x) { return x.home === st.clubId || x.away === st.clubId; })[0];
+    if (!m) m = round[0];
+    return { home: m.home, away: m.away, week: week };
+  };
+
+  E.applyResult = function (st, region, m, res) {
+    var lg = st.leagues[region];
+    var t = lg.table;
+    var h = t[m.home], a = t[m.away];
+    if (!h || !a) return;
+    h.p++; a.p++;
+    h.gf += res.score[0]; h.ga += res.score[1];
+    a.gf += res.score[1]; a.ga += res.score[0];
+    if (res.score[0] > res.score[1]) { h.w++; a.l++; h.pts += 3; }
+    else if (res.score[0] < res.score[1]) { a.w++; h.l++; a.pts += 3; }
+    else { h.d++; a.d++; h.pts++; a.pts++; }
+    lg.results.push({ week: st.week, home: m.home, away: m.away, score: res.score });
+  };
+
+  E.trainPlayer = function (st, playerId, focus) {
+    var p = E.findPlayer(st, playerId);
+    if (!p) return null;
+    var gym = st.stadium.gym;
+    var gain = 0.9 + gym * 0.35;
+    if (p.age > 30) gain *= 0.5;
+    if (p.overall >= p.potential) gain *= 0.25;
+    var a = p.attrs;
+    var map = { shooting: ['shooting'], passing: ['passing'], speed: ['speed'], dribbling: ['dribbling'], defending: ['defending'], physical: ['physical'] };
+    var keys = map[focus] || D.ATTRS;
+    keys.forEach(function (k) { a[k] = clamp(a[k] + gain * (0.8 + Math.random() * 0.7), 20, Math.min(99, p.potential + 4)); });
+    p.overall = E.overall(p.pos, a);
+    p.trained = (p.trained || 0) + 1;
+    return p;
+  };
+
+  E.findPlayer = function (st, id) {
+    for (var c in st.squads) {
+      var s = st.squads[c];
+      for (var i = 0; i < s.length; i++) if (s[i].id === id) return s[i];
+    }
+    return null;
+  };
+  E.clubOfPlayer = function (st, id) {
+    for (var c in st.squads) if (st.squads[c].some(function (p) { return p.id === id; })) return c;
+    return null;
+  };
+
+  E.injuryChance = function (st) {
+    var med = st.stadium.medical;
+    return clamp(0.055 - med * 0.008, 0.012, 0.06);
+  };
+
+  E.healSquad = function (st, clubId) {
+    (st.squads[clubId] || []).forEach(function (p) {
+      if (p.injury > 0) p.injury = Math.max(0, p.injury - 1);
+      if (p.ban > 0) p.ban = Math.max(0, p.ban - 1);
+      p.fitness = clamp(p.fitness + 8, 0, 100);
+    });
+  };
+
+  /* ---------- feed ---------- */
+  E.seedFeed = function (st) {
+    st.feed = [];
+    var club = E.club(st.clubId);
+    E.pushFeed(st, { type: 'news', author: club.name, handle: '@' + club.id, text: 'الموسم الجديد بيبدأ. كل حاجة ممكنة.', likes: rint(Math.random, 40, 400), comments: [] });
+  };
+
+  E.pushFeed = function (st, post) {
+    post.id = 'f' + Date.now().toString(36) + Math.floor(Math.random() * 1000);
+    post.time = st.week;
+    post.likes = post.likes || 0;
+    post.comments = post.comments || [];
+    st.feed.unshift(post);
+    if (st.feed.length > 60) st.feed.length = 60;
+  };
+
+  E.pushNews = function (st, text, kind) {
+    st.news.unshift({ text: text, kind: kind || 'general', week: st.week });
+    if (st.news.length > 40) st.news.length = 40;
+  };
+
+  E.comment = function (r, kind, n) {
+    var pool = D.COMMENTS[kind] || D.COMMENTS.general;
+    var out = [];
+    for (var i = 0; i < n; i++) out.push({ user: pick(r, D.FIRST) + ' ' + pick(r, D.LAST), text: pick(r, pool), likes: rint(r, 0, 220) });
+    return out;
+  };
+
+  /* ---------- season end ---------- */
+  E.endSeason = function (st) {
+    var out = { awards: [], promoted: null };
+    var lg = st.leagues[E.club(st.clubId).region];
+    var table = E.standings(lg.table);
+    var champ = E.club(table[0].id);
+    out.champion = champ.name;
+    // top scorer
+    var top = null;
+    Object.keys(st.squads).forEach(function (c) {
+      st.squads[c].forEach(function (p) { if (!top || p.seasonGoals > top.seasonGoals) top = p; });
+    });
+    out.topScorer = top ? { name: top.name, goals: top.seasonGoals } : null;
+
+    // growth & ageing
+    Object.keys(st.squads).forEach(function (c) {
+      st.squads[c].forEach(function (p) {
+        var growth = p.age < 21 ? rint(Math.random, 1, 5) : p.age < 25 ? rint(Math.random, 0, 3) : p.age < 30 ? rint(Math.random, -1, 1) : rint(Math.random, -3, 0);
+        if (p.overall + growth > p.potential) growth = Math.max(0, p.potential - p.overall);
+        D.ATTRS.forEach(function (k) { p.attrs[k] = clamp(p.attrs[k] + growth, 20, 99); });
+        p.overall = E.overall(p.pos, p.attrs);
+        p.age++;
+        p.seasonGoals = 0; p.seasonAssists = 0;
+        p.form = rint(Math.random, 45, 70);
+        p.value = E.playerValue(p);
+      });
+    });
+    if (st.mode === 'player' && st.user) {
+      var u = st.user;
+      u.age++;
+      var g = u.age < 21 ? rint(Math.random, 2, 5) : u.age < 25 ? rint(Math.random, 1, 4) : u.age < 29 ? rint(Math.random, 0, 2) : rint(Math.random, -2, 0);
+      if (u.overall + g > u.potential) g = Math.max(0, u.potential - u.overall);
+      D.ATTRS.forEach(function (k) { u.attrs[k] = clamp(u.attrs[k] + g, 20, 99); });
+      u.overall = E.overall(u.pos, u.attrs);
+      u.seasonGoals = 0; u.seasonAssists = 0;
+      u.value = E.playerValue(u);
+    }
+    return out;
+  };
+
+  E.newSeason = function (st) {
+    var r = E.rng(st.seed + st.season * 77);
+    st.season++;
+    st.week = 0;
+    ['EGY', 'EUR'].forEach(function (reg) {
+      var lg = st.leagues[reg];
+      var teams = E.clubsOf(reg);
+      lg.fixtures = E.roundRobin(teams, r);
+      lg.table = E.emptyTable(teams);
+      lg.results = [];
+    });
+    E.makeSeasonCups(st, r);
+    st.seasonStats = { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 };
+    st.finances.balance += Math.round(E.club(st.clubId).rep * 90000);
+    st.lineup = E.autoLineup(st, st.clubId);
+  };
+
+  E.advanceWeek = function (st) {
+    st.week++;
+    E.healSquad(st, st.clubId);
+  };
+
+  E.fmtMoney = function (v) {
+    if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + ' مليون';
+    if (Math.abs(v) >= 1e3) return Math.round(v / 1e3) + ' ألف';
+    return Math.round(v).toString();
+  };
+
+  E.save = function (st) {
+    try { localStorage.setItem('korastory.save.v2', JSON.stringify(st)); return true; } catch (e) { return false; }
+  };
+  E.load = function () {
+    try { var raw = localStorage.getItem('korastory.save.v2'); if (!raw) return null; return JSON.parse(raw); } catch (e) { return null; }
+  };
+  E.wipe = function () { try { localStorage.removeItem('korastory.save.v2'); } catch (e) {} };
+
+  root.Engine = E;
+  if (typeof module !== 'undefined' && module.exports) module.exports = E;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - match.js
+   Minute by minute match engine: real stats, ratings, cards, injuries. */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine;
+  var M = {};
+
+  function weighted(r, list) {
+    var total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].w;
+    var x = r() * total;
+    for (i = 0; i < list.length; i++) { x -= list[i].w; if (x <= 0) return list[i].p; }
+    return list[list.length - 1].p;
+  }
+
+  function rolePool(xi, kind) {
+    var out = [];
+    xi.forEach(function (p) {
+      var g = D.POS_GROUP[p.pos];
+      var w = 0;
+      if (kind === 'shot') {
+        if (p.pos === 'ST') w = 5; else if (g === 'ATT') w = 4;
+        else if (p.pos === 'CAM') w = 2.6; else if (g === 'MID') w = 1.2; else if (g === 'DEF') w = 0.3;
+        w *= 0.6 + p.attrs.shooting / 120;
+      } else if (kind === 'assist') {
+        if (p.pos === 'CAM') w = 5; else if (g === 'ATT') w = 4;
+        else if (p.pos === 'LB' || p.pos === 'RB') w = 2.4; else if (g === 'MID') w = 2.8; else if (g === 'DEF') w = 0.8;
+        w *= 0.6 + p.attrs.passing / 120;
+      } else if (kind === 'foul') {
+        if (g === 'DEF') w = 4; else if (p.pos === 'DM') w = 3.4; else if (g === 'MID') w = 2.2; else if (g === 'ATT') w = 1; else w = 0.2;
+      }
+      if (w > 0) out.push({ p: p, w: w });
+    });
+    if (!out.length) out.push({ p: xi[0], w: 1 });
+    return out;
+  }
+
+  M.simulate = function (st, homeId, awayId, opts) {
+    opts = opts || {};
+    var r = E.rng((opts.seed || (Date.now() % 1e6)) + homeId.length * 31 + awayId.length * 17 + (st ? st.week * 7 : 0));
+    var home = E.club(homeId), away = E.club(awayId);
+    var hS = E.teamStrength(st, homeId), aS = E.teamStrength(st, awayId);
+    var hXI = E.lineupPlayers(st, homeId), aXI = E.lineupPlayers(st, awayId);
+    var homeAdv = opts.neutral ? 0 : 3.2;
+    var tac = (st && st.tactics) || { mentality: 'متوازن' };
+    var mentH = opts.mentalityH || tac.mentality, mentA = 'متوازن';
+    var mentMod = { 'دفاعي': { atk: -4, def: 5 }, 'متوازن': { atk: 0, def: 0 }, 'هجومي': { atk: 5, def: -4 } };
+
+    var noise = function () { return (r() - 0.5) * 10; };
+    var hAtk = hS.attack + homeAdv + (mentMod[mentH] ? mentMod[mentH].atk : 0) + noise();
+    var hDef = hS.defence + homeAdv * 0.4 + (mentMod[mentH] ? mentMod[mentH].def : 0) + noise();
+    var aAtk = aS.attack + (mentMod[mentA] ? mentMod[mentA].atk : 0) + noise();
+    var aDef = aS.defence + (mentMod[mentA] ? mentMod[mentA].def : 0) + noise();
+    var hMid = hS.control + homeAdv * 0.5, aMid = aS.control;
+
+    var events = [];
+    var score = [0, 0];
+    var stats = {
+      home: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 0 },
+      away: { shots: 0, on: 0, corners: 0, fouls: 0, offsides: 0, yellow: 0, red: 0, saves: 0, xg: 0, poss: 0 }
+    };
+    var ratings = {}, pstats = {};
+    function initXI(xi, side) {
+      xi.forEach(function (p) {
+        ratings[p.id] = 6.4 + (r() - 0.5) * 0.3;
+        pstats[p.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, yellow: 0, red: 0, side: side, name: p.name, pos: p.pos, rating: 6.5 };
+      });
+    }
+    initXI(hXI, 'home'); initXI(aXI, 'away');
+
+    function ev(min, type, side, data) {
+      var e = { min: min, type: type, side: side };
+      for (var k in data) e[k] = data[k];
+      events.push(e);
+      return e;
+    }
+
+    var possH = 50;
+    var totalMins = 90 + (r() < 0.5 ? 0 : 1 + Math.floor(r() * 4));
+    var possAcc = 0, possCount = 0;
+
+    for (var min = 1; min <= totalMins; min++) {
+      var midDiff = (hMid - aMid) / 100;
+      var pHome = 0.5 + midDiff * 0.55;
+      var isHome = r() < pHome;
+      possAcc += isHome ? 1 : 0; possCount++;
+
+      // shots
+      var atk = isHome ? hAtk : aAtk, def = isHome ? aDef : hDef;
+      var xi = isHome ? hXI : aXI, oppXI = isHome ? aXI : hXI;
+      var side = isHome ? 'home' : 'away';
+      var stx = stats[side], ostx = stats[isHome ? 'away' : 'home'];
+      var pShot = E.clamp(0.128 * Math.exp((atk - def) / 32), 0.05, 0.28);
+      if (r() < pShot) {
+        var shooter = weighted(r, rolePool(xi, 'shot'));
+        var assister = weighted(r, rolePool(xi.filter(function (p) { return p.id !== shooter.id; }), 'assist'));
+        stx.shots++; pstats[shooter.id].shots++;
+        var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + (r() - 0.5) * 0.25, 0.06, 0.72);
+        stx.xg += Math.round(quality * 100) / 100;
+        if (r() < quality + 0.12) {
+          stx.on++;
+          var gk = oppXI.filter(function (p) { return p.pos === 'GK'; })[0] || oppXI[0];
+          var goalP = E.clamp(0.34 - (gk.overall - 70) * 0.005 + (shooter.attrs.shooting - 70) * 0.003, 0.14, 0.62);
+          if (r() < goalP) {
+            score[isHome ? 0 : 1]++;
+            pstats[shooter.id].goals++;
+            if (pstats[assister.id]) pstats[assister.id].assists++;
+            ratings[shooter.id] += 1.05; if (pstats[assister.id]) ratings[assister.id] += 0.5;
+            ev(min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister.id, assist: assister.name, score: score.slice() });
+          } else {
+            ostx.saves++; if (pstats[gk.id]) { pstats[gk.id].saves++; ratings[gk.id] += 0.16; }
+            ratings[shooter.id] += 0.08;
+            ev(min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name });
+          }
+        } else {
+          ratings[shooter.id] -= 0.06;
+          ev(min, 'miss', side, { playerId: shooter.id, player: shooter.name });
+        }
+      }
+
+      // corners
+      if (r() < 0.055) { stx.corners++; ev(min, 'corner', side, {}); }
+      // fouls / cards
+      if (r() < 0.115) {
+        stx.fouls++;
+        var fouler = weighted(r, rolePool(xi, 'foul'));
+        if (r() < 0.135) {
+          stx.yellow++; pstats[fouler.id].yellow++;
+          ratings[fouler.id] -= 0.25;
+          ev(min, 'yellow', side, { playerId: fouler.id, player: fouler.name });
+        } else if (r() < 0.012) {
+          stx.red++; pstats[fouler.id].red++;
+          ratings[fouler.id] -= 1.4;
+          ev(min, 'red', side, { playerId: fouler.id, player: fouler.name });
+        }
+      }
+      // offsides
+      if (r() < 0.022) {
+        stx.offsides++;
+        var off = weighted(r, rolePool(xi, 'shot'));
+        ev(min, 'offside', side, { playerId: off.id, player: off.name });
+      }
+    }
+
+    stats.home.poss = Math.round(possAcc / Math.max(1, possCount) * 100);
+    stats.away.poss = 100 - stats.home.poss;
+
+    // injuries during the match
+    var injChance = st ? E.injuryChance(st) : 0.04;
+    [hXI, aXI].forEach(function (xi) {
+      if (r() < injChance) {
+        var p = xi[Math.floor(r() * xi.length)];
+        var weeks = E.rint(r, 1, 6);
+        if (st) { var real = E.findPlayer(st, p.id); if (real) { real.injury = weeks; } }
+        ev(E.rint(r, 20, 85), 'injury', xi === hXI ? 'home' : 'away', { playerId: p.id, player: p.name, weeks: weeks });
+      }
+    });
+
+    // final ratings
+    var best = null;
+    Object.keys(ratings).forEach(function (id) {
+      var p = E.findPlayer(st, id);
+      var rating = E.clamp(ratings[id], 3.2, 10);
+      if (score[0] > score[1] && pstats[id].side === 'home') rating += 0.25;
+      if (score[1] > score[0] && pstats[id].side === 'away') rating += 0.25;
+      if (score[0] < score[1] && pstats[id].side === 'home') rating -= 0.2;
+      if (score[1] < score[0] && pstats[id].side === 'away') rating -= 0.2;
+      rating = Math.round(E.clamp(rating, 3.2, 10) * 10) / 10;
+      pstats[id].rating = rating;
+      if (pstats[id].goals > 0) rating += pstats[id].goals * 0.15;
+      if (!best || rating > best.rating) best = { id: id, rating: rating, name: pstats[id].name, goals: pstats[id].goals, side: pstats[id].side };
+    });
+    // prefer a scorer for MOTM when close
+    var scorers = Object.keys(pstats).filter(function (id) { return pstats[id].goals > 0; });
+    if (scorers.length) {
+      var topScorer = scorers.sort(function (a, b) { return pstats[b].goals - pstats[a].goals; })[0];
+      if (pstats[topScorer].goals >= 2) best = { id: topScorer, rating: pstats[topScorer].rating, name: pstats[topScorer].name, goals: pstats[topScorer].goals, side: pstats[topScorer].side };
+    }
+
+    // apply to squad records
+    if (st) {
+      Object.keys(pstats).forEach(function (id) {
+        var p = E.findPlayer(st, id);
+        if (!p) return;
+        p.apps++; p.ratingSum += pstats[id].rating;
+        p.goals += pstats[id].goals; p.seasonGoals += pstats[id].goals;
+        p.assists += pstats[id].assists; p.seasonAssists += pstats[id].assists;
+        if (pstats[id].yellow) { p.cards += pstats[id].yellow; if (p.cards >= 3) { p.ban = 1; p.cards = 0; } }
+        if (pstats[id].red) p.ban = 2;
+        p.form = E.clamp(p.form + (pstats[id].rating - 6.5) * 6 + (r() - 0.5) * 4, 10, 99);
+        if (best && best.id === id) p.motm++;
+        p.fitness = E.clamp(p.fitness - E.rint(r, 8, 18), 0, 100);
+      });
+    }
+
+    return {
+      home: homeId, away: awayId, homeName: home.name, awayName: away.name,
+      score: score, stats: stats, events: events, ratings: pstats, motm: best,
+      week: st ? st.week : 0, neutral: !!opts.neutral
+    };
+  };
+
+  M.penalties = function (r, a, b) {
+    var x = 0, y = 0;
+    for (var i = 0; i < 5; i++) { if (r() < 0.72 + a / 500) x++; if (r() < 0.72 + b / 500) y++; }
+    while (x === y) { if (r() < 0.72) x++; if (r() < 0.72) y++; }
+    return [x, y];
+  };
+
+  /* text for the ticker */
+  M.line = function (e, st) {
+    var name = e.player || '';
+    switch (e.type) {
+      case 'goal': return 'جول! ' + name + (e.assist ? ' بصناعة ' + e.assist : '') + ' — ' + e.score[0] + '-' + e.score[1];
+      case 'save': return 'تصدي! ' + (e.gk || 'الحارس') + ' يمنع ' + name;
+      case 'miss': return name + ' يسدد بعيد';
+      case 'corner': return 'ركنية';
+      case 'yellow': return 'كارت أصفر لـ' + name;
+      case 'red': return 'كارت أحمر! ' + name + ' خارج الملعب';
+      case 'offside': return 'أوفسايد على ' + name;
+      case 'injury': return 'إصابة: ' + name + ' مش قادر يكمل';
+      default: return '';
+    }
+  };
+
+  root.Match = M;
+  if (typeof module !== 'undefined' && module.exports) module.exports = M;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - season.js
+   Week flow, cups, social reactions, scouts, offers, transfers. */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine, M = root.Match;
+  var S = {};
+
+  S.CUP_WEEKS = { EGY: [5, 11, 17, 23], EUR: [5, 11, 17, 23] };
+  S.EUR_WEEKS = [8, 14, 20, 26];
+
+  S.leagueWeek = function (st) {
+    var reg = E.club(st.clubId).region;
+    var lg = st.leagues[reg];
+    var idx = st.week % lg.fixtures.length;
+    return lg.fixtures[idx] || [];
+  };
+
+  S.myLeagueFixture = function (st) {
+    var round = S.leagueWeek(st);
+    for (var i = 0; i < round.length; i++) if (round[i].home === st.clubId || round[i].away === st.clubId) return round[i];
+    return null;
+  };
+
+  S.myCupTie = function (st, compKey) {
+    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    if (!comp || comp.winner) return null;
+    if (comp.round >= comp.roundNames.length) return null;
+    var ties = S.cupTies(st, compKey);
+    for (var i = 0; i < ties.length; i++) if (ties[i].home === st.clubId || ties[i].away === st.clubId) return ties[i];
+    return null;
+  };
+
+  S.cupTies = function (st, compKey) {
+    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    if (!comp) return [];
+    if (comp.currentRound === comp.round && comp.ties) return comp.ties;
+    var r = E.rng(st.seed + comp.round * 991 + st.season * 31 + compKey.length);
+    var alive = comp.alive.slice();
+    for (var i = alive.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = alive[i]; alive[i] = alive[j]; alive[j] = x; }
+    var ties = [];
+    for (var k = 0; k + 1 < alive.length; k += 2) ties.push({ home: alive[k], away: alive[k + 1], played: false, score: null, pens: null });
+    comp.ties = ties;
+    comp.currentRound = comp.round;
+    return ties;
+  };
+
+  S.resolveCupTie = function (st, compKey, tie, result) {
+    tie.played = true;
+    tie.score = result.score.slice();
+    var winner;
+    if (result.score[0] === result.score[1]) {
+      var r = E.rng((st.seed + tie.home.length * 7 + st.week) >>> 0);
+      var pens = M.penalties(r, 0, 0);
+      tie.pens = pens;
+      winner = pens[0] > pens[1] ? tie.home : tie.away;
+    } else winner = result.score[0] > result.score[1] ? tie.home : tie.away;
+    tie.winner = winner;
+    return winner;
+  };
+
+  S.playCupRound = function (st, compKey) {
+    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    if (!comp || comp.winner) return;
+    if (comp.lastPlayedWeek === st.week) return;
+    comp.lastPlayedWeek = st.week;
+    S.finishCupRound(st, compKey);
+  };
+
+  S.finishCupRound = function (st, compKey) {
+    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    if (!comp || !comp.ties) return;
+    var alive = [], r = E.rng((st.seed + st.week * 13 + comp.round) >>> 0);
+    comp.ties.forEach(function (tie) {
+      if (!tie.played) {
+        var res = M.simulate(st, tie.home, tie.away, { neutral: true, seed: r() * 1e6 });
+        tie.played = true; tie.score = res.score.slice();
+        if (res.score[0] === res.score[1]) {
+          var pens = M.penalties(r, 0, 0);
+          tie.pens = pens;
+          tie.winner = pens[0] > pens[1] ? tie.home : tie.away;
+        } else tie.winner = res.score[0] > res.score[1] ? tie.home : tie.away;
+      }
+      alive.push(tie.winner);
+    });
+    comp.rounds.push({ name: comp.roundNames[comp.round], ties: comp.ties.slice() });
+    comp.alive = alive;
+    comp.round++;
+    comp.ties = null;
+    comp.currentRound = -1;
+    if (alive.length === 1) {
+      comp.winner = alive[0];
+      comp.rounds.push({ name: 'البطل', ties: [], champion: alive[0] });
+    }
+  };
+
+  /* ---------------- match result handling ---------------- */
+  S.afterMatch = function (st, compKey, homeId, awayId, res) {
+    var r = E.rng((st.seed + st.week * 37 + res.score[0] * 11 + res.score[1]) >>> 0);
+    var myClub = st.clubId;
+    var isHome = homeId === myClub;
+    var myGoals = isHome ? res.score[0] : res.score[1];
+    var oppGoals = isHome ? res.score[1] : res.score[0];
+    var won = myGoals > oppGoals, drew = myGoals === oppGoals;
+
+    st.seasonStats.apps++;
+    if (won) st.seasonStats.wins++; else if (drew) st.seasonStats.draws++; else st.seasonStats.losses++;
+
+    var myMotm = res.motm && res.motm.side === (isHome ? 'home' : 'away');
+    if (myMotm) st.seasonStats.motm++;
+
+    // player career bookkeeping
+    var u = st.user;
+    if (u) {
+      var mine = res.ratings[u.id];
+      if (mine) {
+        u.apps++; u.ratingSum += mine.rating;
+        u.goals += mine.goals; u.seasonGoals += mine.goals;
+        u.assists += mine.assists; u.seasonAssists += mine.assists;
+        u.form = E.clamp(u.form + (mine.rating - 6.5) * 8, 10, 99);
+        if (mine.goals) st.seasonStats.goals += mine.goals;
+        if (mine.assists) st.seasonStats.assists += mine.assists;
+        if (res.motm && res.motm.id === u.id) u.motm++;
+        u.reputation = E.clamp(u.reputation + (mine.rating - 6.6) * 1.6 + mine.goals * 2.2 + mine.assists * 1.2, 1, 100);
+        u.followers = Math.round(u.followers * (1 + (mine.rating - 6.5) * 0.012 + mine.goals * 0.03));
+        u.value = E.playerValue(u);
+      }
+      // scout interest
+      var scoutP = 0.06 + (mine && mine.rating > 7.2 ? 0.22 : 0) + (mine && mine.goals >= 2 ? 0.18 : 0) + u.reputation / 400;
+      if (r() < scoutP) {
+        var suitors = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 6 && c.id !== myClub; });
+        if (suitors.length) {
+          var sc = suitors[Math.floor(r() * suitors.length)];
+          st.scouts.unshift({ clubId: sc.id, week: st.week, text: 'كشاف من ' + sc.name + ' كان في المدرجات بيتفرج عليك', seen: false });
+          E.pushNews(st, 'كشاف من ' + sc.name + ' يراقب ' + u.name, 'scout');
+        }
+      }
+      // offer after strong run
+      if (u.reputation > 35 && r() < 0.12 + u.reputation / 500) {
+        var buyer = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 4 && c.id !== myClub; });
+        if (buyer.length) {
+          var b = buyer[Math.floor(r() * buyer.length)];
+          st.offers.unshift({
+            id: 'o' + Date.now().toString(36) + Math.floor(r() * 999),
+            clubId: b.id, fee: Math.round(u.value * (1.1 + r() * 0.8)),
+            wage: Math.round(u.wage * (1.4 + r() * 1.2)), week: st.week
+          });
+          E.pushNews(st, b.name + ' يقدم عرض رسمي لضم ' + u.name, 'transfer');
+        }
+      }
+    }
+
+    // social posts
+    S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
+
+    // news
+    var oppName = E.club(isHome ? awayId : homeId).name;
+    if (won) E.pushNews(st, E.club(myClub).name + ' يفوز على ' + oppName + ' ' + myGoals + '-' + oppGoals, 'result');
+    else if (drew) E.pushNews(st, 'تعادل ' + myGoals + '-' + oppGoals + ' مع ' + oppName, 'result');
+    else E.pushNews(st, E.club(myClub).name + ' يخسر من ' + oppName + ' ' + oppGoals + '-' + myGoals, 'result');
+
+    // injuries from the match already applied in engine; heal a bit
+    st.lastResult = { compKey: compKey, home: homeId, away: awayId, res: res };
+    return res;
+  };
+
+  S.socialAfter = function (st, res, ctx, r) {
+    var u = st.user;
+    var club = E.club(st.clubId);
+    var mine = u ? res.ratings[u.id] : null;
+    var n = 3 + Math.floor(r() * 4);
+
+    if (mine && mine.goals >= 3) {
+      E.pushFeed(st, {
+        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
+        text: 'هاتريك! ' + u.name + ' عمل حاجة مش طبيعية النهاردة 🤯',
+        likes: 1200 + Math.floor(r() * 4000), comments: E.comment(r, 'hat_trick', 8)
+      });
+      E.pushFeed(st, {
+        type: 'news', author: 'كورة اليوم', handle: '@koraToday',
+        text: 'رسمياً: ' + u.name + ' أول لاعب في ' + club.name + ' يسجل هاتريك الموسم ده',
+        likes: 800 + Math.floor(r() * 2000), comments: E.comment(r, 'hat_trick', 4)
+      });
+      u.followers = Math.round(u.followers * 1.08);
+    } else if (mine && mine.goals >= 1) {
+      E.pushFeed(st, {
+        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
+        text: 'هدف ' + u.name + ' النهاردة! 🔥',
+        likes: 400 + Math.floor(r() * 1500), comments: E.comment(r, 'goal', 5)
+      });
+    } else if (ctx.won) {
+      E.pushFeed(st, {
+        type: 'post', author: club.name, handle: '@' + club.id,
+        text: 'تلات نقاط في البيت. شغل تمام.',
+        likes: 300 + Math.floor(r() * 900), comments: E.comment(r, 'win', n)
+      });
+    } else if (!ctx.won && !ctx.drew) {
+      E.pushFeed(st, {
+        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
+        text: 'مش عارف أقول إيه. أداء بيضايق.',
+        likes: 200 + Math.floor(r() * 600), comments: E.comment(r, 'loss', n)
+      });
+    } else {
+      E.pushFeed(st, {
+        type: 'post', author: club.name, handle: '@' + club.id,
+        text: 'تعادل ' + ctx.myGoals + '-' + ctx.oppGoals + '. مكملين.',
+        likes: 150 + Math.floor(r() * 500), comments: E.comment(r, 'draw', n)
+      });
+    }
+    if (mine && mine.red) {
+      E.pushFeed(st, { type: 'post', author: 'تحليل كورة', handle: '@analysis', text: 'الكارت الأحمر غيّر الماتش بالكامل', likes: 300, comments: E.comment(r, 'red', 4) });
+    }
+    if (ctx.myMotm && u) {
+      E.pushFeed(st, { type: 'post', author: 'رجل الماتش', handle: '@motm', text: u.name + ' رجل الماتش بجدارة', likes: 600 + Math.floor(r() * 1200), comments: E.comment(r, 'motm', 5) });
+    }
+  };
+
+  /* ---------------- week ---------------- */
+  S.simulateOtherLeagueMatches = function (st, region, exceptTie) {
+    var round = E.weekFixtures(st, region, st.week);
+    var r = E.rng((st.seed + st.week * 71 + region.length * 13) >>> 0);
+    round.forEach(function (m) {
+      if (st.clubId === m.home || st.clubId === m.away) return;
+      var res = M.simulate(st, m.home, m.away, { seed: r() * 1e6 });
+      E.applyResult(st, region, m, res);
+    });
+  };
+
+  S.endWeek = function (st) {
+    var reg = E.club(st.clubId).region;
+    S.simulateOtherLeagueMatches(st, reg, null);
+    var other = reg === 'EGY' ? 'EUR' : 'EGY';
+    S.simulateOtherLeagueMatches(st, other, null);
+
+    // cups on schedule
+    ['EGY', 'EUR'].forEach(function (k) {
+      if (S.CUP_WEEKS[k].indexOf(st.week) >= 0) S.playCupRound(st, k);
+    });
+    if (S.EUR_WEEKS.indexOf(st.week) >= 0) S.playCupRound(st, 'europe');
+
+    st.trainingUsed = 0;
+    E.healSquad(st, st.clubId);
+    st.week++;
+
+    // training regen / form drift
+    (st.squads[st.clubId] || []).forEach(function (p) {
+      p.form = E.clamp(p.form + (Math.random() - 0.5) * 6, 10, 99);
+    });
+
+    if (st.week >= st.leagues[reg].fixtures.length) return 'season_end';
+    return 'ok';
+  };
+
+  /* ---------------- transfers ---------------- */
+  S.marketList = function (st, limit) {
+    var out = [];
+    Object.keys(st.squads).forEach(function (cid) {
+      if (cid === st.clubId) return;
+      st.squads[cid].forEach(function (p) { out.push(p); });
+    });
+    out.sort(function (a, b) { return b.overall - a.overall; });
+    return out.slice(0, limit || 40);
+  };
+
+  S.buyPlayer = function (st, playerId) {
+    var p = E.findPlayer(st, playerId);
+    if (!p) return { ok: false, msg: 'اللاعب مش موجود' };
+    var from = E.clubOfPlayer(st, playerId);
+    var price = Math.round(p.value * 1.25);
+    if (st.finances.balance < price) return { ok: false, msg: 'الميزانية مش كافية' };
+    st.finances.balance -= price;
+    st.squads[from] = st.squads[from].filter(function (x) { return x.id !== playerId; });
+    p.clubId = st.clubId;
+    st.squads[st.clubId].push(p);
+    st.transfers.unshift({ week: st.week, type: 'in', player: p.name, from: from, to: st.clubId, fee: price });
+    E.pushNews(st, E.club(st.clubId).name + ' يتعاقد مع ' + p.name + ' مقابل ' + E.fmtMoney(price), 'transfer');
+    return { ok: true, msg: 'تم التعاقد مع ' + p.name };
+  };
+
+  S.sellPlayer = function (st, playerId) {
+    var p = E.findPlayer(st, playerId);
+    if (!p || p.clubId !== st.clubId) return { ok: false, msg: 'اللاعب مش في فريقك' };
+    var r = E.rng((st.seed + st.week * 3 + playerId.length) >>> 0);
+    var buyers = D.CLUBS.filter(function (c) { return c.id !== st.clubId && c.rep >= E.club(st.clubId).rep - 15; });
+    var b = buyers[Math.floor(r() * buyers.length)];
+    var fee = Math.round(p.value * (0.85 + r() * 0.4));
+    st.squads[st.clubId] = st.squads[st.clubId].filter(function (x) { return x.id !== playerId; });
+    p.clubId = b.id;
+    st.squads[b.id].push(p);
+    st.finances.balance += fee;
+    st.transfers.unshift({ week: st.week, type: 'out', player: p.name, from: st.clubId, to: b.id, fee: fee });
+    E.pushNews(st, b.name + ' يضم ' + p.name + ' من ' + E.club(st.clubId).name, 'transfer');
+    return { ok: true, msg: 'اتبيع لـ' + b.name + ' بـ' + E.fmtMoney(fee) };
+  };
+
+  S.acceptOffer = function (st, offerId) {
+    var o = st.offers.filter(function (x) { return x.id === offerId; })[0];
+    if (!o || !st.user) return { ok: false, msg: 'العرض مش موجود' };
+    var u = st.user;
+    var oldClub = u.clubId;
+    st.squads[oldClub] = st.squads[oldClub].filter(function (x) { return x.id !== u.id; });
+    u.clubId = o.clubId;
+    u.wage = o.wage;
+    u.contract = 4;
+    u.reputation = E.clamp(u.reputation + 8, 1, 100);
+    st.squads[o.clubId].push(u);
+    st.squads[o.clubId].sort(function (a, b) { return b.overall - a.overall; });
+    st.clubId = o.clubId;
+    st.lineupClub = o.clubId;
+    st.lineup = E.autoLineup(st, o.clubId);
+    st.offers = [];
+    st.transfers.unshift({ week: st.week, type: 'move', player: u.name, from: oldClub, to: o.clubId, fee: o.fee });
+    E.pushNews(st, 'رسمياً: ' + u.name + ' ينتقل إلى ' + E.club(o.clubId).name, 'transfer');
+    E.pushFeed(st, { type: 'news', author: 'سوق الانتقالات', handle: '@transfers', text: u.name + ' في ' + E.club(o.clubId).name + ' رسمياً. صفقة كبيرة.', likes: 3000, comments: E.comment(E.rng(st.seed + st.week), 'transfer', 6) });
+    return { ok: true, msg: 'انتقلت إلى ' + E.club(o.clubId).name };
+  };
+
+  /* ---------------- stadium ---------------- */
+  S.upgradeCost = function (st, key) {
+    var lvl = st.stadium[key] || 1;
+    return Math.round(400000 * Math.pow(1.8, lvl - 1));
+  };
+
+  S.upgradeStadium = function (st, key) {
+    var cost = S.upgradeCost(st, key);
+    if (st.finances.balance < cost) return { ok: false, msg: 'الميزانية مش كافية' };
+    st.finances.balance -= cost;
+    st.stadium[key] = (st.stadium[key] || 1) + 1;
+    return { ok: true, msg: 'تم التطوير' };
+  };
+
+  S.stadiumLabel = {
+    pitch: { name: 'الملعب', effect: 'جمهور أكبر ودخل أعلى' },
+    medical: { name: 'المركز الطبي', effect: 'إصابات أقل وشفاء أسرع' },
+    gym: { name: 'الجيم', effect: 'تطور أسرع في التدريب' },
+    academy: { name: 'الأكاديمية', effect: 'مواهب صغيرة أفضل' },
+    shop: { name: 'متجر النادي', effect: 'دخل إضافي كل أسبوع' }
+  };
+
+  root.Season = S;
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - pitch.js
+   2D animated match view: figures running on a pitch, ball, goals, cards. */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine, M = root.Match;
+
+  var PITCH_L = 105, PITCH_W = 68;
+
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h /= 6;
+    }
+    return [h, s, l];
+  }
+  function hsl2rgb(h, s, l) {
+    if (s === 0) { var v = Math.round(l * 255); return [v, v, v]; }
+    function hue2rgb(p, q, t) {
+      if (t < 0) t += 1; if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    return [Math.round(hue2rgb(p, q, h + 1 / 3) * 255), Math.round(hue2rgb(p, q, h) * 255), Math.round(hue2rgb(p, q, h - 1 / 3) * 255)];
+  }
+  function lighten(hex, amt) {
+    var hx = (hex || '#2f8f5f').replace('#', '');
+    if (hx.length === 3) hx = hx[0] + hx[0] + hx[1] + hx[1] + hx[2] + hx[2];
+    var r = parseInt(hx.slice(0, 2), 16), g = parseInt(hx.slice(2, 4), 16), b = parseInt(hx.slice(4, 6), 16);
+    var hsl = rgb2hsl(r, g, b);
+    var h = hsl[0], sat = Math.max(0.5, hsl[1]), lum = Math.max(0.44, Math.min(0.62, hsl[2] + amt));
+    var out = hsl2rgb(h, sat, lum);
+    return 'rgb(' + out[0] + ',' + out[1] + ',' + out[2] + ')';
+  }
+
+  function PitchView(canvas, opts) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.opts = opts || {};
+    this.sim = null;
+    this.minute = 0;
+    this.speed = 1;
+    this.playing = false;
+    this.raf = null;
+    this.last = 0;
+    this.events = [];
+    this.fired = {};
+    this.action = null;
+    this.ticker = '';
+    this.tickerT = 0;
+    this.celebration = 0;
+    this.score = [0, 0];
+    this.onTick = null;
+    this.onFinish = null;
+    this.onEvent = null;
+    this.players = [];
+    this.ball = { x: PITCH_L / 2, y: PITCH_W / 2, inFlight: false, tx: 0, ty: 0, t: 0, owner: null, z: 0 };
+    this.poss = 'home';
+    this.carrier = null;
+    this.passTimer = 1.5;
+    this.shake = 0;
+    this.camX = PITCH_L / 2;
+    this.camY = PITCH_W / 2;
+    this.resize();
+  }
+
+  PitchView.prototype.resize = function () {
+    var c = this.canvas, dpr = Math.min(2.5, window.devicePixelRatio || 1);
+    var r = c.getBoundingClientRect();
+    this.W = Math.max(280, r.width || 360);
+    this.H = Math.max(160, r.height || 240);
+    c.width = Math.round(this.W * dpr); c.height = Math.round(this.H * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  PitchView.prototype.load = function (sim) {
+    var self = this;
+    this.sim = sim;
+    this.minute = 0;
+    this.score = [0, 0];
+    this.events = (sim.events || []).slice().sort(function (a, b) { return a.min - b.min; });
+    this.fired = {};
+    this.action = null;
+    this.celebration = 0;
+    this.players = [];
+    this.ticker = 'بداية الماتش';
+    this.tickerT = 2.5;
+
+    var homeClub = E.club(sim.home), awayClub = E.club(sim.away);
+    var st = this.opts.state;
+    var slots = D.FORMATIONS[(this.opts.formation || '4-3-3')] || D.FORMATIONS['4-3-3'];
+    var hxi = E.lineupPlayers(st, sim.home), axi = E.lineupPlayers(st, sim.away);
+
+    function addTeam(xi, side, club) {
+      var dir = side === 'home' ? 1 : -1;
+      for (var i = 0; i < 11; i++) {
+        var slot = slots[i] || ['CM', 0, 0];
+        var p = xi[i];
+        var bx = side === 'home' ? 52.5 - 30 - slot[2] * 0.9 : 52.5 + 30 + slot[2] * 0.9;
+        var by = PITCH_W / 2 + slot[1] * 1.15;
+        self.players.push({
+          side: side, dir: dir, idx: i, pos: p ? p.pos : slot[0], name: p ? p.name : '',
+          x: bx, y: by, bx: bx, by: by, vx: 0, vy: 0, phase: Math.random() * 6.28,
+          speedMag: 0, color: lighten(club.c1, 0), color2: lighten(club.c2, 0.18), number: p ? p.shirt : i + 1,
+          isGK: (p ? p.pos : slot[0]) === 'GK', celebrating: 0, down: 0, flash: 0
+        });
+      }
+    }
+    addTeam(hxi, 'home', homeClub);
+    addTeam(axi, 'away', awayClub);
+
+    this.poss = 'home';
+    this.carrier = this.players.filter(function (p) { return p.side === 'home' && p.pos === 'ST'; })[0] || this.players[9];
+    this.ball.owner = this.carrier;
+    this.ball.x = this.carrier.x; this.ball.y = this.carrier.y;
+    this.passTimer = 1.2;
+    this.camX = this.ball.x;
+  };
+
+  PitchView.prototype.setSpeed = function (s) { this.speed = s; };
+
+  PitchView.prototype.start = function () {
+    if (this.playing) return;
+    this.playing = true;
+    this.last = performance.now();
+    var self = this;
+    function frame(now) {
+      if (!self.playing) return;
+      var dt = Math.max(0, Math.min(0.05, (now - self.last) / 1000));
+      self.last = now;
+      self.update(dt);
+      self.draw();
+      self.raf = requestAnimationFrame(frame);
+    }
+    this.raf = requestAnimationFrame(frame);
+  };
+
+  PitchView.prototype.stop = function () {
+    this.playing = false;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = null;
+  };
+
+  PitchView.prototype.skip = function () {
+    this.minute = 90;
+    this.score = this.sim.score.slice();
+    this.stop();
+    this.draw();
+    if (this.onTick) this.onTick(90, this.score);
+    if (this.onFinish) this.onFinish(this.sim);
+  };
+
+  PitchView.prototype.setTicker = function (t) { this.ticker = t; this.tickerT = 3; };
+
+  /* ---------------- update ---------------- */
+  PitchView.prototype.update = function (dt) {
+    if (!this.sim) return;
+    var minPerSec = 90 / 78;
+    var step = dt * this.speed * minPerSec;
+
+    if (this.tickerT > 0) this.tickerT -= dt;
+    if (this.celebration > 0) this.celebration -= dt;
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.5);
+
+    this.minute = Math.min(90, this.minute + (this.action ? step * 0.2 : step));
+
+    for (var i = 0; i < this.events.length; i++) {
+      var e = this.events[i], key = e.min + ':' + i;
+      if (!this.fired[key] && this.minute >= e.min) {
+        this.fired[key] = true;
+        this.playEvent(e);
+        if (this.onEvent) this.onEvent(e);
+      }
+    }
+
+    this.movePlayers(dt);
+    this.moveBall(dt);
+    this.camera(dt);
+
+    if (this.onTick) this.onTick(this.minute, this.score);
+
+    if (this.minute >= 90 && !this.action) {
+      this.stop();
+      if (this.onFinish) this.onFinish(this.sim);
+    }
+  };
+
+  PitchView.prototype.camera = function (dt) {
+    var k = Math.min(1, dt * 3.2);
+    this.camX += (this.ball.x - this.camX) * k;
+    this.camY += ((PITCH_W / 2 + (this.ball.y - PITCH_W / 2) * 0.35) - this.camY) * k;
+  };
+
+  PitchView.prototype.playEvent = function (e) {
+    var side = e.side;
+    var team = this.players.filter(function (p) { return p.side === side; });
+    var scorer = team.filter(function (p) { return p.name === e.player; })[0] || team[8];
+    this.setTicker(M.line(e, this.opts.state));
+
+    if (e.type === 'goal') {
+      this.action = { type: 'goal', t: 0, dur: 4.4, side: side, scorer: scorer };
+      this.score = e.score.slice();
+      this.shake = 1;
+      this.poss = side;
+      this.ball.owner = scorer;
+      var goalX = side === 'home' ? PITCH_L - 7 : 7;
+      scorer.x = goalX; scorer.y = PITCH_W / 2 + (Math.random() - 0.5) * 10;
+      this.ball.x = scorer.x; this.ball.y = scorer.y; this.ball.z = 0;
+    } else if (e.type === 'save' || e.type === 'miss') {
+      this.action = { type: 'shot', t: 0, dur: 2.0, side: side, scorer: scorer };
+      this.poss = side;
+      var gx = side === 'home' ? PITCH_L - 9 : 9;
+      this.ball.owner = null;
+      this.ball.inFlight = true; this.ball.t = 0;
+      this.ball.x = gx + (side === 'home' ? -13 : 13);
+      this.ball.y = PITCH_W / 2 + (Math.random() - 0.5) * 12;
+      this.ball.tx = gx; this.ball.ty = PITCH_W / 2 + (Math.random() - 0.5) * 6;
+    } else if (e.type === 'corner') {
+      this.action = { type: 'corner', t: 0, dur: 1.4, side: side };
+      this.poss = side;
+    } else if (e.type === 'yellow' || e.type === 'red') {
+      this.action = { type: 'card', t: 0, dur: 2.2, side: side, card: e.type };
+      var p = team.filter(function (x) { return x.name === e.player; })[0];
+      if (p) { p.flash = 2; if (e.type === 'red') p.down = 1; }
+    } else if (e.type === 'injury') {
+      this.action = { type: 'injury', t: 0, dur: 2, side: side };
+    } else if (e.type === 'offside') {
+      this.action = { type: 'offside', t: 0, dur: 1.3, side: side };
+    }
+  };
+
+  PitchView.prototype.movePlayers = function (dt) {
+    var self = this, ball = this.ball, act = this.action;
+
+    if (act) {
+      act.t += dt * this.speed;
+      if (act.t >= act.dur) {
+        if (act.type === 'goal') {
+          this.celebration = 1.4;
+          this.players.forEach(function (p) { p.celebrating = 0; });
+          this.poss = act.side === 'home' ? 'away' : 'home';
+          var ko = this.players.filter(function (p) { return p.side === self.poss; });
+          this.carrier = ko[7] || ko[0];
+          this.ball.owner = this.carrier;
+          this.ball.x = PITCH_L / 2; this.ball.y = PITCH_W / 2;
+          this.passTimer = 1.4;
+        }
+        this.action = null;
+      }
+    }
+
+    // choose the carrier's run
+    if (!act && this.carrier && !this.celebration) {
+      var c = this.carrier;
+      var goalX = c.side === 'home' ? PITCH_L - 8 : 8;
+      c.tx = goalX;
+      c.ty = E.clamp(c.y + Math.sin(performance.now() / 900 + c.phase) * 6, 6, PITCH_W - 6);
+    }
+
+    this.players.forEach(function (p) {
+      if (p.flash > 0) p.flash -= dt;
+      if (p.down) { p.vx *= 0.9; p.vy *= 0.9; p.x += p.vx * dt * 4; p.y += p.vy * dt * 4; p.speedMag = 0; return; }
+      var tx = p.bx, ty = p.by;
+      var pullX = (ball.x - PITCH_L / 2) * (p.isGK ? 0.04 : 0.30);
+      var pullY = (ball.y - PITCH_W / 2) * (p.isGK ? 0.06 : 0.40);
+      tx += pullX; ty += pullY;
+
+      if (p.isGK) {
+        tx = p.side === 'home' ? 4.5 : PITCH_L - 4.5;
+        ty = PITCH_W / 2 + (ball.y - PITCH_W / 2) * 0.30;
+      } else if (p === self.carrier && !act) {
+        // carrier drives at goal (target set above)
+      } else if (p.side === self.poss && !act) {
+        tx += p.dir * (p.pos === 'ST' ? 14 : 9);
+        ty += (ball.y - ty) * 0.25;
+      } else if (p.side !== self.poss && !act) {
+        var d = Math.hypot(ball.x - p.bx, ball.y - p.by);
+        if (d < 30) { tx = ball.x - p.dir * 3.2; ty = ball.y + (p.by - ball.y) * 0.25; }
+      }
+
+      var t = performance.now() / 1000;
+      tx += Math.sin(t * 0.8 + p.phase) * 2.4;
+      ty += Math.cos(t * 0.62 + p.phase * 1.7) * 2.0;
+
+      if (p.celebrating > 0) { p.celebrating -= dt; tx = p.x + Math.sin(t * 9 + p.phase) * 1.6; ty = p.y + Math.cos(t * 9 + p.phase) * 1.6; }
+
+      var ax = (tx - p.x) * 11, ay = (ty - p.y) * 11;
+      p.vx = (p.vx + ax * dt) * 0.84;
+      p.vy = (p.vy + ay * dt) * 0.84;
+      var maxV = p.isGK ? 4.5 : 9;
+      var sp = Math.hypot(p.vx, p.vy);
+      if (sp > maxV) { p.vx = p.vx / sp * maxV; p.vy = p.vy / sp * maxV; }
+      p.x += p.vx * dt * 6;
+      p.y += p.vy * dt * 6;
+      p.x = E.clamp(p.x, 1.5, PITCH_L - 1.5);
+      p.y = E.clamp(p.y, 1.5, PITCH_W - 1.5);
+      p.speedMag = Math.hypot(p.vx, p.vy);
+    });
+
+    if (this.celebration > 0) {
+      var lastGoal = null;
+      for (var i = this.events.length - 1; i >= 0; i--) if (this.events[i].type === 'goal') { lastGoal = this.events[i]; break; }
+      if (lastGoal) {
+        var sc = this.players.filter(function (p) { return p.side === lastGoal.side && p.name === lastGoal.player; })[0];
+        if (sc) this.players.forEach(function (p) {
+          if (p.side === lastGoal.side && !p.isGK) {
+            p.x += (sc.x - p.x) * 0.05; p.y += (sc.y - p.y) * 0.05;
+            p.celebrating = 0.3;
+          }
+        });
+      }
+    }
+  };
+
+  PitchView.prototype.moveBall = function (dt) {
+    var b = this.ball, self = this;
+
+    if (this.action && this.action.type === 'goal') {
+      var sc = this.action.scorer;
+      b.x = sc.x + sc.dir * 1.3; b.y = sc.y; b.z = 0;
+      return;
+    }
+    if (this.action) return;
+
+    if (b.inFlight) {
+      b.t += dt * this.speed;
+      var k = Math.min(1, dt * 14);
+      b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k;
+      b.z = Math.sin(Math.min(1, b.t * 2) * Math.PI) * 0.5;
+      if (Math.hypot(b.tx - b.x, b.ty - b.y) < 1.5) { b.inFlight = false; b.z = 0; }
+      return;
+    }
+
+    // possession play
+    this.passTimer -= dt * this.speed;
+    if (this.passTimer <= 0) {
+      this.passTimer = 1.0 + Math.random() * 1.6;
+      var mates = this.players.filter(function (p) { return p.side === self.poss && !p.isGK && !p.down; });
+      // prefer a teammate further up the pitch
+      var carrier = this.carrier;
+      if (carrier) {
+        mates.sort(function (a, b2) { return (b2.dir * b2.x) - (a.dir * a.x); });
+      }
+      var target = mates[Math.floor(Math.random() * Math.min(5, mates.length))] || mates[0];
+      var intercepted = Math.random() < 0.22;
+      if (intercepted) {
+        var opp = this.players.filter(function (p) { return p.side !== self.poss && !p.isGK; });
+        target = opp[Math.floor(Math.random() * opp.length)];
+        this.poss = this.poss === 'home' ? 'away' : 'home';
+        this.setTicker(this.poss === 'home' ? 'استحواذ ' + this.sim.homeName : 'استحواذ ' + this.sim.awayName);
+        this.tickerT = 1.2;
+      }
+      if (target) {
+        this.carrier = target;
+        b.owner = target;
+        b.inFlight = true; b.t = 0;
+        b.tx = target.x + target.dir * 1.2; b.ty = target.y;
+      }
+    }
+
+    var c = this.carrier;
+    if (c) {
+      var kk = Math.min(1, dt * 18);
+      b.x += ((c.x + c.dir * 1.0) - b.x) * kk;
+      b.y += ((c.y + Math.sin(performance.now() / 320 + c.phase) * 0.9) - b.y) * kk;
+      // reached the box: take a shot (visual only, engine decides real goals)
+      if ((c.side === 'home' && c.x > PITCH_L - 20) || (c.side === 'away' && c.x < 20)) {
+        if (Math.random() < 0.02) {
+          b.owner = null;
+          b.inFlight = true; b.t = 0;
+          b.tx = c.side === 'home' ? PITCH_L : 0;
+          b.ty = PITCH_W / 2 + (Math.random() - 0.5) * 8;
+          this.poss = c.side === 'home' ? 'away' : 'home';
+          var gk = this.players.filter(function (p) { return p.side === self.poss && p.isGK; })[0];
+          if (gk) { this.carrier = gk; b.owner = gk; }
+          this.passTimer = 1.6;
+        }
+      }
+    }
+  };
+
+  /* ---------------- draw ---------------- */
+  PitchView.prototype.draw = function () {
+    var ctx = this.ctx, W = this.W, H = this.H;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+
+    var viewH = 56;
+    var viewW = Math.min(PITCH_L + 6, viewH * (W / H));
+    var scale = Math.min(W / viewW, H / viewH);
+    var camX = E.clamp(this.camX, viewW / 2, PITCH_L - viewW / 2);
+    var camY = E.clamp(this.camY, viewH / 2, PITCH_W - viewH / 2);
+
+    ctx.fillStyle = '#0d2b1c';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.translate(W / 2, H / 2);
+    if (this.shake > 0) ctx.translate((Math.random() - 0.5) * 7 * this.shake, (Math.random() - 0.5) * 7 * this.shake);
+    ctx.scale(scale, scale);
+    ctx.translate(-camX, -camY);
+
+    // grass + stripes
+    var g = ctx.createLinearGradient(0, -20, 0, PITCH_W + 20);
+    g.addColorStop(0, '#2b7d4a'); g.addColorStop(0.5, '#2f8a51'); g.addColorStop(1, '#256b41');
+    ctx.fillStyle = g;
+    ctx.fillRect(-40, -30, PITCH_L + 80, PITCH_W + 60);
+    for (var s = 0; s < 16; s++) {
+      if (s % 2) continue;
+      ctx.fillStyle = 'rgba(255,255,255,0.045)';
+      ctx.fillRect(-40 + s * (PITCH_L + 80) / 16, -30, (PITCH_L + 80) / 16, PITCH_W + 60);
+    }
+
+    // pitch markings
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 0.25;
+    ctx.strokeRect(0, 0, PITCH_L, PITCH_W);
+    ctx.beginPath(); ctx.moveTo(PITCH_L / 2, 0); ctx.lineTo(PITCH_L / 2, PITCH_W); ctx.stroke();
+    ctx.beginPath(); ctx.arc(PITCH_L / 2, PITCH_W / 2, 9.15, 0, 6.2832); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.beginPath(); ctx.arc(PITCH_L / 2, PITCH_W / 2, 0.45, 0, 6.2832); ctx.fill();
+    [[0, 1], [PITCH_L, -1]].forEach(function (b) {
+      var x = b[0], d = b[1];
+      ctx.strokeRect(x, PITCH_W / 2 - 20.16, d * 16.5, 40.32);
+      ctx.strokeRect(x, PITCH_W / 2 - 9.16, d * 5.5, 18.32);
+      ctx.beginPath(); ctx.arc(x + d * 11, PITCH_W / 2, 0.4, 0, 6.28); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + d * 11, PITCH_W / 2, 9.15, d > 0 ? -1.2 : Math.PI - 1.9, d > 0 ? 1.2 : Math.PI + 1.9); ctx.stroke();
+    });
+
+    // goals with net
+    [[0, 1], [PITCH_L, -1]].forEach(function (b) {
+      var x = b[0], d = b[1];
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.fillRect(d > 0 ? -2.2 : x, PITCH_W / 2 - 3.66, 2.2, 7.32);
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 0.16;
+      for (var i = 0; i <= 6; i++) {
+        var yy = PITCH_W / 2 - 3.66 + i * 7.32 / 6;
+        ctx.beginPath(); ctx.moveTo(d > 0 ? -2.2 : x, yy); ctx.lineTo(d > 0 ? 0 : x + 2.2, yy); ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.moveTo(d > 0 ? -2.2 : x + 2.2, PITCH_W / 2 - 3.66);
+      ctx.lineTo(d > 0 ? -2.2 : x + 2.2, PITCH_W / 2 + 3.66);
+      ctx.stroke();
+    });
+
+    var self = this;
+    this.players.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (p) { self.drawPlayer(ctx, p); });
+    this.drawBall(ctx);
+
+    ctx.restore();
+    this.drawHud(ctx, W, H);
+  };
+
+  PitchView.prototype.drawPlayer = function (ctx, p) {
+    var x = p.x, y = p.y;
+    var running = Math.min(1, p.speedMag / 6);
+    var t = performance.now() / 1000;
+    var bob = Math.abs(Math.sin(t * 9 + p.phase)) * 0.10 * running;
+    var legSwing = Math.sin(t * 9 + p.phase) * (0.35 + running * 0.85);
+    var HGT = 2.55;
+
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.30)';
+    ctx.beginPath(); ctx.ellipse(x, y + 0.2, 0.85, 0.4, 0, 0, 6.28); ctx.fill();
+
+    if (p.down) {
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(x, y, 1.4, 0.65, 0, 0, 6.28); ctx.fill();
+    }
+
+    // legs
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 0.28; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 0.18, y - 0.05); ctx.lineTo(x - 0.36 - legSwing * 0.3, y + 0.02);
+    ctx.moveTo(x + 0.18, y - 0.05); ctx.lineTo(x + 0.36 + legSwing * 0.3, y + 0.02);
+    ctx.stroke();
+
+    // torso
+    var top = y - HGT * 0.78 + bob;
+    ctx.fillStyle = p.flash > 0 && Math.floor(p.flash * 6) % 2 ? '#ffdd55' : p.color;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - 0.55, top, 1.1, HGT * 0.62, 0.32); else ctx.rect(x - 0.55, top, 1.1, HGT * 0.62);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.09; ctx.stroke();
+    // shoulder stripe in second colour
+    ctx.fillStyle = p.color2; ctx.globalAlpha = 0.95;
+    ctx.fillRect(x - 0.55, top + 0.10, 1.1, 0.2);
+    ctx.globalAlpha = 1;
+
+    // arms
+    var armSwing = p.celebrating > 0 ? 0 : legSwing * 0.8;
+    ctx.strokeStyle = p.color; ctx.lineWidth = 0.2;
+    ctx.beginPath();
+    if (p.celebrating > 0) {
+      ctx.moveTo(x - 0.42, top + 0.15); ctx.lineTo(x - 0.85, top - 0.55);
+      ctx.moveTo(x + 0.42, top + 0.15); ctx.lineTo(x + 0.85, top - 0.55);
+    } else {
+      ctx.moveTo(x - 0.42, top + 0.15); ctx.lineTo(x - 0.62, top + 0.75 + armSwing * 0.18);
+      ctx.moveTo(x + 0.42, top + 0.15); ctx.lineTo(x + 0.62, top + 0.75 - armSwing * 0.18);
+    }
+    ctx.stroke();
+
+    // head
+    ctx.fillStyle = '#d09465';
+    ctx.beginPath(); ctx.arc(x, top - 0.3, 0.42, 0, 6.28); ctx.fill();
+    ctx.fillStyle = 'rgba(24,16,10,0.9)';
+    ctx.beginPath(); ctx.arc(x, top - 0.36, 0.39, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+
+    // carrier ring
+    if (p === this.carrier && !this.action) {
+      ctx.strokeStyle = 'rgba(255,225,120,0.95)'; ctx.lineWidth = 0.14;
+      ctx.beginPath(); ctx.ellipse(x, y + 0.16, 1.0, 0.5, 0, 0, 6.28); ctx.stroke();
+    }
+  };
+
+  PitchView.prototype.drawBall = function (ctx) {
+    var b = this.ball;
+    ctx.fillStyle = 'rgba(0,0,0,0.32)';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y + 0.3, 0.38, 0.18, 0, 0, 6.28); ctx.fill();
+    var z = b.z || 0;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(b.x, b.y - 0.32 - z, 0.36, 0, 6.28); ctx.fill();
+    ctx.fillStyle = 'rgba(25,25,25,0.9)';
+    ctx.beginPath(); ctx.arc(b.x, b.y - 0.32 - z, 0.14, 0, 6.28); ctx.fill();
+  };
+
+  PitchView.prototype.drawHud = function (ctx, W, H) {
+    var sim = this.sim;
+    if (!sim) return;
+    var poss = sim.stats.home.poss;
+    ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(0, 0, W, 4);
+    ctx.fillStyle = '#ffd75e'; ctx.fillRect(0, 0, W * poss / 100, 4);
+
+    if (this.tickerT > 0 && this.ticker) {
+      ctx.fillStyle = 'rgba(8,18,13,0.82)';
+      ctx.fillRect(8, H - 40, W - 16, 32);
+      ctx.fillStyle = '#eafff0';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(this.ticker, W - 18, H - 19);
+      ctx.textAlign = 'start';
+    }
+
+    if (this.action && this.action.type === 'goal') {
+      ctx.fillStyle = 'rgba(0,0,0,' + Math.min(0.55, this.action.t * 0.4) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffd75e';
+      ctx.font = '800 46px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('جووول!', W / 2, H / 2);
+      ctx.fillStyle = '#fff';
+      ctx.font = '600 16px system-ui, sans-serif';
+      ctx.fillText(this.action.scorer ? this.action.scorer.name : '', W / 2, H / 2 + 30);
+      ctx.textAlign = 'start';
+    }
+    if (this.action && this.action.type === 'card') {
+      ctx.fillStyle = this.action.card === 'red' ? '#e33' : '#ffd75e';
+      ctx.fillRect(W / 2 - 12, H / 2 - 28, 24, 34);
+    }
+    if (this.action && (this.action.type === 'offside' || this.action.type === 'injury')) {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, H / 2 - 20, W, 40);
+      ctx.fillStyle = this.action.type === 'injury' ? '#ff9d9d' : '#fff';
+      ctx.font = '700 19px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(this.action.type === 'injury' ? 'إصابة' : 'أوفسايد', W / 2, H / 2 + 7);
+      ctx.textAlign = 'start';
+    }
+  };
+
+  root.PitchView = PitchView;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - ui.js
+   Screens, navigation, match flow. */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine, M = root.Match, S = root.Season;
+  var UI = {};
+  root.UI = UI;
+
+  UI.st = null;
+  UI.screen = 'boot';
+  UI.params = {};
+  UI.view = null;
+  UI.pending = null;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  UI.esc = esc;
+  UI.fmt = E.fmtMoney;
+
+  UI.toast = function (msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'show';
+    clearTimeout(UI._toastT);
+    UI._toastT = setTimeout(function () { t.className = ''; }, 2200);
+  };
+
+  UI.go = function (screen, params) {
+    if (UI.view) { UI.view.stop(); UI.view = null; }
+    UI.screen = screen;
+    UI.params = params || {};
+    UI.render();
+    window.scrollTo(0, 0);
+  };
+
+  UI.render = function () {
+    var app = document.getElementById('app');
+    var fn = UI.screens[UI.screen];
+    if (!fn) fn = UI.screens.hub;
+    app.innerHTML = fn();
+    UI.afterRender();
+  };
+
+  UI.afterRender = function () {
+    var c = document.getElementById('pitch-canvas');
+    if (c && UI.pending) UI.mountPitch(c);
+    var inp = document.getElementById('name-input');
+    if (inp && UI._nameDraft) inp.value = UI._nameDraft;
+  };
+
+  /* ---------------- shared bits ---------------- */
+  UI.clubBadge = function (club, size) {
+    var s = size || 44;
+    return '<div class="crest" style="width:' + s + 'px;height:' + s + 'px;background:' + club.c1 + ';border-color:' + club.c2 + '">' +
+      '<span style="color:' + club.c2 + '">' + esc(club.short.slice(0, 3)) + '</span></div>';
+  };
+
+  UI.topbar = function (title, back) {
+    var st = UI.st;
+    var club = E.club(st.clubId);
+    return '<div class="topbar">' +
+      (back ? '<button class="icon-btn" data-act="back">‹</button>' : '') +
+      UI.clubBadge(club, 34) +
+      '<div class="tb-main"><div class="tb-title">' + esc(title || club.name) + '</div>' +
+      '<div class="tb-sub">موسم ' + st.season + ' · أسبوع ' + (st.week + 1) + '</div></div>' +
+      '<div class="tb-right"><span class="pill">' + (st.mode === 'player' ? 'لاعب' : 'مدرب') + '</span></div>' +
+      '</div>';
+  };
+
+  UI.nav = function (active) {
+    var items = [
+      ['hub', 'الرئيسية', '⌂'],
+      ['squad', 'الفريق', '⛹'],
+      ['table', 'الجدول', '▤'],
+      ['social', 'السوشيال', '💬'],
+      ['more', 'المزيد', '☰']
+    ];
+    return '<nav class="nav">' + items.map(function (it) {
+      return '<button class="nav-item' + (active === it[0] ? ' on' : '') + '" data-act="go" data-screen="' + it[0] + '"><span>' + it[2] + '</span>' + it[1] + '</button>';
+    }).join('') + '</nav>';
+  };
+
+  UI.statBar = function (label, a, b, suffix) {
+    var total = (a + b) || 1;
+    var pa = Math.round(a / total * 100);
+    return '<div class="statbar">' +
+      '<div class="sb-top"><b class="sb-h">' + a + (suffix || '') + '</b><span class="sb-label">' + esc(label) + '</span><b class="sb-aw">' + b + (suffix || '') + '</b></div>' +
+      '<div class="sb-track"><div class="sb-fill-home" style="width:' + pa + '%"></div><div class="sb-fill-away" style="width:' + (100 - pa) + '%"></div></div>' +
+      '</div>';
+  };
+
+  /* ---------------- screens ---------------- */
+  UI.screens = {};
+
+  UI.screens.boot = function () {
+    var st = E.load();
+    return '<div class="boot">' +
+      '<div class="logo">حكاية كورة</div>' +
+      '<p class="tag">لعبة كورة RPG — مسيرة لاعب ومسيرة مدرب</p>' +
+      (st ? '<button class="btn big" data-act="resume">متابعة المسيرة</button>' : '') +
+      '<button class="btn ' + (st ? 'ghost' : 'big') + '" data-act="new">' + (st ? 'لعبة جديدة' : 'ابدأ اللعب') + '</button>' +
+      '<div class="fine">بياناتك محفوظة على جهازك</div>' +
+      '</div>' + UI.nav('');
+  };
+
+  UI._draft = { mode: 'player', pos: 'ST', clubId: 'ceramica', name: '' };
+
+  UI.screens.newgame = function () {
+    var d = UI._draft;
+    var clubs = D.CLUBS.filter(function (c) { return c.region === 'EGY'; }).slice().sort(function (a, b) { return a.rep - b.rep; });
+    var posList = ['ST', 'LW', 'RW', 'CAM', 'CM', 'DM', 'CB', 'LB', 'RB', 'GK'];
+    return '<div class="screen">' +
+      '<h1 class="h1">مسيرة جديدة</h1>' +
+      '<div class="seg">' +
+      '<button class="seg-btn' + (d.mode === 'player' ? ' on' : '') + '" data-act="mode" data-mode="player">مسيرة لاعب</button>' +
+      '<button class="seg-btn' + (d.mode === 'manager' ? ' on' : '') + '" data-act="mode" data-mode="manager">مسيرة مدرب</button>' +
+      '</div>' +
+      (d.mode === 'player'
+        ? '<label class="lbl">اسمك في الملعب</label><input id="name-input" class="input" maxlength="18" placeholder="اكتب اسمك" value="' + esc(d.name) + '" data-act="name">' +
+          '<label class="lbl">مركزك</label><div class="chips">' + posList.map(function (p) {
+            return '<button class="chip' + (d.pos === p ? ' on' : '') + '" data-act="pos" data-pos="' + p + '">' + D.POS_AR[p] + '</button>';
+          }).join('') + '</div>'
+        : '<p class="muted">هتختار نادي من الدوري المصري وتبدأ من تحت. الميزانية بتزيد مع نتايجك.</p>') +
+      '<label class="lbl">النادي</label>' +
+      '<div class="club-grid">' + clubs.map(function (c) {
+        return '<button class="club-opt' + (d.clubId === c.id ? ' on' : '') + '" data-act="club" data-club="' + c.id + '">' +
+          UI.clubBadge(c, 30) + '<span>' + esc(c.name) + '</span><small>قوة ' + c.rep + '</small></button>';
+      }).join('') + '</div>' +
+      '<button class="btn big" data-act="start">ابدأ المسيرة</button>' +
+      '</div>' + UI.nav('');
+  };
+
+  UI.screens.hub = function () {
+    var st = UI.st;
+    var club = E.club(st.clubId);
+    var next = S.myLeagueFixture(st);
+    var opp = next ? E.club(next.home === st.clubId ? next.away : next.home) : null;
+    var cupTie = (S.CUP_WEEKS[club.region].indexOf(st.week) >= 0) ? S.myCupTie(st, club.region) : null;
+    var eurTie = (S.EUR_WEEKS.indexOf(st.week) >= 0) ? S.myCupTie(st, 'europe') : null;
+    var rank = E.rankOf(st.leagues[club.region].table, st.clubId);
+    var u = st.user;
+    var html = UI.topbar() +
+      '<div class="screen">';
+
+    if (u) {
+      html += '<div class="hero card">' +
+        '<div class="hero-top"><div><div class="hero-name">' + esc(u.name) + '</div>' +
+        '<div class="muted small">' + D.POS_AR[u.pos] + ' · ' + u.age + ' سنة · رقم ' + u.shirt + '</div></div>' +
+        '<div class="ovr"><b>' + u.overall + '</b><small>OVR</small></div></div>' +
+        '<div class="hero-stats">' +
+        '<div><b>' + u.seasonGoals + '</b><small>أهداف</small></div>' +
+        '<div><b>' + u.seasonAssists + '</b><small>صناعة</small></div>' +
+        '<div><b>' + (u.apps ? (u.ratingSum / u.apps).toFixed(1) : '—') + '</b><small>تقييم</small></div>' +
+        '<div><b>' + E.fmtMoney(u.followers) + '</b><small>متابع</small></div>' +
+        '</div>' +
+        '<div class="hero-foot">' + (u.injury > 0 ? '<span class="tag-red">مصاب ' + u.injury + ' أسبوع</span>' : u.ban > 0 ? '<span class="tag-red">موقوف</span>' : '<span class="tag-green">جاهز</span>') +
+        '<span class="muted small">قيمة سوقية ' + E.fmtMoney(u.value) + '</span></div>' +
+        '</div>';
+    } else {
+      html += '<div class="hero card"><div class="hero-top"><div><div class="hero-name">' + esc(club.name) + '</div>' +
+        '<div class="muted small">' + D.REGIONS[club.region].name + ' · المركز ' + rank + '</div></div>' +
+        '<div class="ovr"><b>' + E.teamStrength(st, st.clubId).overall + '</b><small>قوة</small></div></div>' +
+        '<div class="hero-stats">' +
+        '<div><b>' + E.fmtMoney(st.finances.balance) + '</b><small>ميزانية</small></div>' +
+        '<div><b>' + st.seasonStats.wins + '</b><small>فوز</small></div>' +
+        '<div><b>' + st.seasonStats.draws + '</b><small>تعادل</small></div>' +
+        '<div><b>' + st.seasonStats.losses + '</b><small>خسارة</small></div>' +
+        '</div></div>';
+    }
+
+    html += '<div class="card matchcard">' +
+      '<div class="mc-head">الماتش الجاي' + (next ? ' · ' + D.REGIONS[club.region].name : '') + '</div>' +
+      (opp ? '<div class="mc-body">' + UI.clubBadge(club, 40) + '<div class="mc-vs">' +
+        '<div class="vs">' + esc(club.short) + ' <span>×</span> ' + esc(opp.short) + '</div>' +
+        '<div class="muted small">' + (next.home === st.clubId ? 'على أرضك' : 'بره الأرض') + ' · أسبوع ' + (st.week + 1) + '</div></div>' + UI.clubBadge(opp, 40) + '</div>' : '<div class="muted">مفيش ماتشات</div>') +
+      '<button class="btn big" data-act="prematch" data-comp="league">العب الماتش</button>' +
+      '</div>';
+
+    if (cupTie || eurTie) {
+      var tie = cupTie || eurTie;
+      var compKey = cupTie ? club.region : 'europe';
+      var compName = cupTie ? st.cups[club.region].name : st.europe.name;
+      var oppId = tie.home === st.clubId ? tie.away : tie.home;
+      html += '<div class="card matchcard cup">' +
+        '<div class="mc-head">' + compName + ' · ' + ((cupTie ? st.cups[club.region] : st.europe).roundNames[(cupTie ? st.cups[club.region] : st.europe).round]) + '</div>' +
+        '<div class="mc-body">' + UI.clubBadge(club, 36) + '<div class="mc-vs"><div class="vs">' + esc(club.short) + ' <span>×</span> ' + esc(E.club(oppId).short) + '</div><div class="muted small">ماتش خروج المغلوب</div></div>' + UI.clubBadge(E.club(oppId), 36) + '</div>' +
+        '<button class="btn" data-act="prematch" data-comp="' + compKey + '">العب ماتش الكأس</button>' +
+        '</div>';
+    }
+
+    var tiles = [
+      ['squad', 'الفريق', 'التشكيلة والتطوير', '⛹'],
+      ['table', 'الجدول', 'الترتيب والنتائج', '▤'],
+      ['training', 'التدريب', 'طوّر لاعبينك', '🏋'],
+      ['transfers', 'الانتقالات', 'بيع واشتري', '⇄'],
+      ['stadium', 'الاستاد', 'تطوير المنشآت', '🏟'],
+      ['social', 'السوشيال', 'متابعين وكومنتات', '💬'],
+      ['bot', 'ضد البوت', 'ماتش ودي', '🎮'],
+      ['profile', 'ملفي', 'الأرقام والجوائز', '📊']
+    ];
+    html += '<div class="tiles">' + tiles.map(function (t) {
+      return '<button class="tile" data-act="go" data-screen="' + t[0] + '"><span class="ti">' + t[3] + '</span><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
+    }).join('') + '</div>';
+
+    if (st.scouts.length && !st.scouts[0].seen) {
+      html += '<div class="card notice"><b>كشافة في المدرجات</b><div class="muted small">' + esc(st.scouts[0].text) + '</div></div>';
+    }
+    html += '<button class="btn ghost wide" data-act="save">حفظ اللعبة</button>';
+    html += '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  UI.screens.squad = function () {
+    var st = UI.st;
+    var squad = st.squads[st.clubId].slice().sort(function (a, b) { return b.overall - a.overall; });
+    var lineup = E.lineupPlayers(st, st.clubId).map(function (p) { return p.id; });
+    var html = UI.topbar('الفريق', true) + '<div class="screen">' +
+      '<div class="row between"><h2 class="h2">القائمة (' + squad.length + ')</h2>' +
+      '<div class="muted small">التشكيل: ' + st.tactics.formation + '</div></div>' +
+      '<div class="list">';
+    squad.forEach(function (p) {
+      var inXI = lineup.indexOf(p.id) >= 0;
+      html += '<div class="prow' + (inXI ? ' xi' : '') + '" data-act="player" data-id="' + p.id + '">' +
+        '<div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
+        '<div class="pinfo"><b>' + esc(p.name) + (p.isUser ? ' <span class="you">أنت</span>' : '') + '</b>' +
+        '<small>' + p.age + ' سنة · فورمة ' + Math.round(p.form) + (p.injury ? ' · مصاب ' + p.injury + 'أ' : '') + (p.ban ? ' · موقوف' : '') + '</small></div>' +
+        '<div class="povr">' + p.overall + '</div></div>';
+    });
+    html += '</div></div>' + UI.nav('squad');
+    return html;
+  };
+
+  UI.screens.player = function () {
+    var st = UI.st, p = E.findPlayer(st, UI.params.id);
+    if (!p) return UI.screens.squad();
+    var attrs = D.ATTRS.map(function (k) {
+      return '<div class="attr"><span>' + D.ATTR_AR[k] + '</span><div class="atrack"><div style="width:' + p.attrs[k] + '%"></div></div><b>' + Math.round(p.attrs[k]) + '</b></div>';
+    }).join('');
+    var showPot = p.isUser || p.age <= 21 ? (p.isUser ? 'مخفي' : '؟') : p.potential;
+    return UI.topbar(p.name, true) + '<div class="screen">' +
+      '<div class="card">' +
+      '<div class="row between"><div><b class="big-name">' + esc(p.name) + '</b><div class="muted small">' + D.POS_AR[p.pos] + ' · ' + p.age + ' سنة</div></div>' +
+      '<div class="ovr big"><b>' + p.overall + '</b><small>OVR</small></div></div>' +
+      '<div class="meta-grid">' +
+      '<div><small>قيمة</small><b>' + E.fmtMoney(p.value) + '</b></div>' +
+      '<div><small>راتب</small><b>' + E.fmtMoney(p.wage) + '</b></div>' +
+      '<div><small>فورمة</small><b>' + Math.round(p.form) + '</b></div>' +
+      '<div><small>إمكانية</small><b>' + showPot + '</b></div>' +
+      '</div></div>' +
+      '<div class="card"><h3 class="h3">المهارات</h3>' + attrs + '</div>' +
+      '<div class="card"><h3 class="h3">الموسم</h3><div class="meta-grid">' +
+      '<div><small>مباريات</small><b>' + p.apps + '</b></div>' +
+      '<div><small>أهداف</small><b>' + p.seasonGoals + '</b></div>' +
+      '<div><small>صناعة</small><b>' + p.seasonAssists + '</b></div>' +
+      '<div><small>رجل الماتش</small><b>' + p.motm + '</b></div></div></div>' +
+      '<button class="btn" data-act="train" data-id="' + p.id + '">درّب اللاعب</button>' +
+      (p.clubId === st.clubId && !p.isUser ? '<button class="btn ghost" data-act="sell" data-id="' + p.id + '">بيع اللاعب</button>' : '') +
+      '</div>' + UI.nav('squad');
+  };
+
+  UI.screens.prematch = function () {
+    var st = UI.st;
+    var comp = UI.params.comp || 'league';
+    var home, away, neutral = false;
+    if (comp === 'league') { var fx = S.myLeagueFixture(st); home = fx.home; away = fx.away; }
+    else { var tie = S.myCupTie(st, comp); if (!tie) return UI.screens.hub(); home = tie.home; away = tie.away; neutral = true; }
+    var xi = E.lineupPlayers(st, st.clubId);
+    var oppId = home === st.clubId ? away : home;
+    var myS = E.teamStrength(st, st.clubId), opS = E.teamStrength(st, oppId);
+    var html = UI.topbar('قبل الماتش', true) + '<div class="screen">' +
+      '<div class="card matchup">' +
+      '<div class="mu-team">' + UI.clubBadge(E.club(home), 46) + '<b>' + esc(E.club(home).short) + '</b><small>' + myS.overall + '</small></div>' +
+      '<div class="mu-mid">VS</div>' +
+      '<div class="mu-team">' + UI.clubBadge(E.club(away), 46) + '<b>' + esc(E.club(away).short) + '</b><small>' + opS.overall + '</small></div>' +
+      '</div>' +
+      '<div class="card"><h3 class="h3">التشكيل</h3><div class="chips">' +
+      Object.keys(D.FORMATIONS).map(function (f) { return '<button class="chip' + (st.tactics.formation === f ? ' on' : '') + '" data-act="formation" data-f="' + f + '">' + f + '</button>'; }).join('') +
+      '</div><div class="chips">' +
+      ['دفاعي', 'متوازن', 'هجومي'].map(function (m) { return '<button class="chip' + (st.tactics.mentality === m ? ' on' : '') + '" data-act="mentality" data-m="' + m + '">' + m + '</button>'; }).join('') +
+      '</div></div>' +
+      '<div class="card"><h3 class="h3">الـ11 الأساسي</h3><div class="xi-list">' +
+      xi.map(function (p) { return '<div class="xi-item"><span class="num">' + p.shirt + '</span>' + esc(p.name) + '<span class="pos-tag">' + D.POS_AR[p.pos].slice(0, 4) + '</span><b>' + p.overall + '</b></div>'; }).join('') +
+      '</div></div>' +
+      '<button class="btn big" data-act="kickoff" data-comp="' + comp + '" data-home="' + home + '" data-away="' + away + '" data-neutral="' + (neutral ? 1 : 0) + '">ابدأ الماتش</button>' +
+      '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  UI.screens.live = function () {
+    var st = UI.st, m = UI.pending;
+    if (!m) return UI.screens.hub();
+    return '<div class="live">' +
+      '<div class="live-top">' +
+      '<div class="lt-team">' + UI.clubBadge(E.club(m.home), 30) + '<b>' + esc(E.club(m.home).short) + '</b></div>' +
+      '<div class="lt-mid"><div class="live-score" id="live-score">0 - 0</div><div class="live-clock" id="live-clock">0\'</div></div>' +
+      '<div class="lt-team">' + UI.clubBadge(E.club(m.away), 30) + '<b>' + esc(E.club(m.away).short) + '</b></div>' +
+      '</div>' +
+      '<canvas id="pitch-canvas" class="pitch"></canvas>' +
+      '<div class="live-controls">' +
+      '<button class="ctl" data-act="pause" id="pause-btn">إيقاف</button>' +
+      '<button class="ctl" data-act="speed" data-s="1">1x</button>' +
+      '<button class="ctl" data-act="speed" data-s="2">2x</button>' +
+      '<button class="ctl" data-act="speed" data-s="4">4x</button>' +
+      '<button class="ctl" data-act="skip">إنهاء سريع</button>' +
+      '</div>' +
+      '<div class="live-hint muted small">الكاميرا بتتابع الكورة. تقدر تسرّع أو تخلص الماتش فوراً.</div>' +
+      '</div>';
+  };
+
+  UI.mountPitch = function (canvas) {
+    var m = UI.pending;
+    var st = UI.st;
+    var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation });
+    UI.view = view;
+    view.load(m.sim);
+    view.onTick = function (minute, score) {
+      var el = document.getElementById('live-score');
+      if (el) el.textContent = score[0] + ' - ' + score[1];
+      var cl = document.getElementById('live-clock');
+      if (cl) cl.textContent = Math.floor(minute) + "'";
+    };
+    view.onFinish = function () { UI.showResult(); };
+    view.start();
+  };
+
+  UI.showResult = function () {
+    UI.go('result');
+  };
+
+  UI.screens.result = function () {
+    var m = UI.pending;
+    if (!m) return UI.screens.hub();
+    var sim = m.sim, st = UI.st;
+    var h = sim.stats.home, a = sim.stats.away;
+    var homeClub = E.club(sim.home), awayClub = E.club(sim.away);
+    var rows = [
+      ['استحواذ', h.poss, a.poss, '%'],
+      ['تسديدات', h.shots, a.shots, ''],
+      ['على المرمى', h.on, a.on, ''],
+      ['ركنيات', h.corners, a.corners, ''],
+      ['أخطاء', h.fouls, a.fouls, ''],
+      ['أوفسايد', h.offsides, a.offsides, ''],
+      ['أصفر', h.yellow, a.yellow, ''],
+      ['أحمر', h.red, a.red, '']
+    ];
+    var mySide = sim.home === st.clubId ? 'home' : 'away';
+    var ratings = Object.keys(sim.ratings).map(function (id) { return sim.ratings[id]; })
+      .filter(function (p) { return p.side === mySide; }).sort(function (x, y) { return y.rating - x.rating; }).slice(0, 6);
+    var goals = sim.events.filter(function (e) { return e.type === 'goal'; });
+    return UI.topbar('النتيجة', false) + '<div class="screen">' +
+      '<div class="card scorecard">' +
+      '<div class="sc-row"><div class="sc-team">' + UI.clubBadge(homeClub, 38) + '<span>' + esc(homeClub.short) + '</span></div>' +
+      '<div class="sc-num">' + sim.score[0] + ' - ' + sim.score[1] + '</div>' +
+      '<div class="sc-team">' + UI.clubBadge(awayClub, 38) + '<span>' + esc(awayClub.short) + '</span></div></div>' +
+      (sim.motm ? '<div class="motm">⭐ رجل الماتش: <b>' + esc(sim.motm.name) + '</b> (' + sim.motm.rating.toFixed(1) + ')</div>' : '') +
+      '</div>' +
+      '<div class="card"><h3 class="h3">الإحصائيات</h3>' + rows.map(function (r) { return UI.statBar(r[0], r[1], r[2], r[3]); }).join('') + '</div>' +
+      (goals.length ? '<div class="card"><h3 class="h3">الأهداف</h3>' + goals.map(function (g) {
+        return '<div class="goal-row"><span class="min">' + g.min + "'</span>" + esc(g.player) + (g.assist ? ' <small class="muted">(' + esc(g.assist) + ')</small>' : '') + '</div>';
+      }).join('') + '</div>' : '') +
+      '<div class="card"><h3 class="h3">تقييماتك</h3>' + ratings.map(function (p) {
+        return '<div class="rate-row"><span>' + esc(p.name) + '</span><b class="' + (p.rating >= 7.5 ? 'good' : p.rating < 6 ? 'bad' : '') + '">' + p.rating.toFixed(1) + '</b></div>';
+      }).join('') + '</div>' +
+      '<button class="btn big" data-act="finish-match">كمّل</button>' +
+      '</div>' + UI.nav('hub');
+  };
+
+  /* ---------------- actions ---------------- */
+  UI.actions = {};
+
+  UI.actions.go = function (el) { UI.go(el.dataset.screen); };
+  UI.actions.back = function () { UI.go('hub'); };
+  UI.actions.new = function () { UI._draft = { mode: 'player', pos: 'ST', clubId: 'ceramica', name: '' }; UI.go('newgame'); };
+  UI.actions.resume = function () {
+    var st = E.load();
+    if (!st) return UI.toast('مفيش حفظ');
+    UI.st = st;
+    UI.go('hub');
+  };
+  UI.actions.mode = function (el) { UI._draft.mode = el.dataset.mode; UI.render(); };
+  UI.actions.pos = function (el) { UI._draft.pos = el.dataset.pos; UI.render(); };
+  UI.actions.club = function (el) { UI._draft.clubId = el.dataset.club; UI.render(); };
+  UI.actions.name = function () {};
+  UI.actions.start = function () {
+    var d = UI._draft;
+    var nameInput = document.getElementById('name-input');
+    if (nameInput) d.name = nameInput.value.trim();
+    if (d.mode === 'player' && !d.name) return UI.toast('اكتب اسمك الأول');
+    UI.st = E.newGame({ mode: d.mode, name: d.name || 'المدرب', pos: d.pos, clubId: d.clubId });
+    E.save(UI.st);
+    UI.go('hub');
+  };
+  UI.actions.save = function () { E.save(UI.st); UI.toast('تم الحفظ على الجهاز'); };
+  UI.actions.prematch = function (el) { UI.go('prematch', { comp: el.dataset.comp }); };
+  UI.actions.formation = function (el) {
+    UI.st.tactics.formation = el.dataset.f;
+    UI.st.lineup = E.autoLineup(UI.st, UI.st.clubId);
+    UI.st.lineupClub = UI.st.clubId;
+    UI.render();
+  };
+  UI.actions.mentality = function (el) { UI.st.tactics.mentality = el.dataset.m; UI.render(); };
+  UI.actions.player = function (el) { UI.go('player', { id: el.dataset.id }); };
+
+  UI.actions.kickoff = function (el) {
+    var st = UI.st;
+    var home = el.dataset.home, away = el.dataset.away, neutral = el.dataset.neutral === '1';
+    var sim = M.simulate(st, home, away, { neutral: neutral, seed: Math.floor(Math.random() * 1e6), mentalityH: st.tactics.mentality });
+    UI.pending = { comp: el.dataset.comp, home: home, away: away, sim: sim };
+    UI.go('live');
+  };
+
+  UI.actions.pause = function () {
+    if (!UI.view) return;
+    if (UI.view.playing) { UI.view.stop(); document.getElementById('pause-btn').textContent = 'تشغيل'; }
+    else { UI.view.start(); document.getElementById('pause-btn').textContent = 'إيقاف'; }
+  };
+  UI.actions.speed = function (el) {
+    if (!UI.view) return;
+    UI.view.setSpeed(parseFloat(el.dataset.s));
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act="speed"]'), function (b) { b.classList.toggle('on', b === el); });
+  };
+  UI.actions.skip = function () { if (UI.view) UI.view.skip(); };
+
+  UI.actions['finish-match'] = function () {
+    var st = UI.st, m = UI.pending;
+    if (!m) return UI.go('hub');
+    var comp = m.comp, sim = m.sim;
+    if (comp === 'friendly') {
+      UI.pending = null;
+      E.save(st);
+      return UI.go('hub');
+    }
+    if (comp === 'league') {
+      E.applyResult(st, E.club(st.clubId).region, { home: m.home, away: m.away }, sim);
+    } else {
+      var tie = S.myCupTie(st, comp);
+      if (tie) {
+        S.resolveCupTie(st, comp, tie, sim);
+        S.playCupRound(st, comp);
+      }
+    }
+    S.afterMatch(st, comp, m.home, m.away, sim);
+    var status = S.endWeek(st);
+    UI.pending = null;
+    E.save(st);
+    if (status === 'season_end') { st.lastSeason = E.endSeason(st); E.save(st); return UI.go('seasonend'); }
+    UI.go('hub');
+    setTimeout(function () { UI.toast('الأسبوع خلص. شوف السوشيال والأخبار'); }, 300);
+  };
+
+  /* ---------------- boot ---------------- */
+  UI.boot = function () {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!el) return;
+      var act = el.dataset.act;
+      if (act === 'name') return;
+      var fn = UI.actions[act];
+      if (fn) { e.preventDefault(); fn(el, e); }
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'name-input') UI._draft.name = e.target.value;
+    });
+    UI.render();
+  };
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('DOMContentLoaded', UI.boot);
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - ui2.js
+   Table, cups, transfers, training, social, stadium, profile, bot, season end. */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine, M = root.Match, S = root.Season;
+  var UI = root.UI;
+  var esc = UI.esc;
+
+  /* ---------------- table ---------------- */
+  UI.screens.table = function () {
+    var st = UI.st;
+    var reg = E.club(st.clubId).region;
+    var lg = st.leagues[reg];
+    var rows = E.standings(lg.table);
+    var html = UI.topbar('الجدول', true) + '<div class="screen">' +
+      '<div class="seg small">' +
+      '<button class="seg-btn on">' + D.REGIONS[reg].name + '</button>' +
+      '<button class="seg-btn" data-act="switchleague" data-reg="' + (reg === 'EGY' ? 'EUR' : 'EGY') + '">' + D.REGIONS[reg === 'EGY' ? 'EUR' : 'EGY'].name + '</button>' +
+      '</div>' +
+      '<div class="card nopad"><table class="tbl"><thead><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>ن</th></tr></thead><tbody>';
+    rows.forEach(function (r, i) {
+      var c = E.club(r.id);
+      html += '<tr class="' + (r.id === st.clubId ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="tn">' + esc(c.short) + '</td>' +
+        '<td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    var last = lg.results.filter(function (x) { return x.week === st.week - 1; });
+    if (last.length) {
+      html += '<div class="card"><h3 class="h3">نتائج الأسبوع</h3>' + last.map(function (x) {
+        return '<div class="res-row"><span>' + esc(E.club(x.home).short) + '</span><b>' + x.score[0] + '-' + x.score[1] + '</b><span>' + esc(E.club(x.away).short) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>' + UI.nav('table');
+    return html;
+  };
+
+  /* ---------------- cup ---------------- */
+  UI.screens.cup = function () {
+    var st = UI.st;
+    var reg = E.club(st.clubId).region;
+    function comp(key) {
+      var c = key === 'europe' ? st.europe : st.cups[key];
+      if (!c) return '';
+      var h = '<div class="card"><h3 class="h3">' + esc(c.name) + (c.winner ? ' · البطل: ' + esc(E.club(c.winner).short) : '') + '</h3>';
+      if (c.ties) {
+        h += '<div class="muted small">' + c.roundNames[c.round] + '</div>';
+        c.ties.forEach(function (t) {
+          h += '<div class="res-row"><span>' + esc(E.club(t.home).short) + '</span><b>' + (t.played ? t.score[0] + '-' + t.score[1] + (t.pens ? ' (' + t.pens[0] + '-' + t.pens[1] + ')' : '') : '×') + '</b><span>' + esc(E.club(t.away).short) + '</span></div>';
+        });
+      }
+      c.rounds.forEach(function (rd) {
+        h += '<div class="muted small roundname">' + esc(rd.name) + '</div>';
+        rd.ties.forEach(function (t) {
+          h += '<div class="res-row"><span>' + esc(E.club(t.home).short) + '</span><b>' + t.score[0] + '-' + t.score[1] + '</b><span>' + esc(E.club(t.away).short) + '</span></div>';
+        });
+      });
+      h += '</div>';
+      return h;
+    }
+    return UI.topbar('الكؤوس', true) + '<div class="screen">' + comp(reg) + comp('europe') + '</div>' + UI.nav('table');
+  };
+
+  /* ---------------- transfers ---------------- */
+  UI.screens.transfers = function () {
+    var st = UI.st;
+    var html = UI.topbar('الانتقالات', true) + '<div class="screen">';
+    if (st.mode === 'manager') {
+      html += '<div class="card"><div class="row between"><b>الميزانية</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div></div>';
+      var market = S.marketList(st, 24);
+      html += '<div class="card nopad"><h3 class="h3 pad">السوق</h3><div class="list">';
+      market.forEach(function (p) {
+        var price = Math.round(p.value * 1.25);
+        html += '<div class="prow"><div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
+          '<div class="pinfo"><b>' + esc(p.name) + '</b><small>' + esc(E.club(p.clubId).short) + ' · ' + p.age + ' سنة · ' + E.fmtMoney(price) + '</small></div>' +
+          '<div class="povr">' + p.overall + '</div>' +
+          '<button class="mini" data-act="buy" data-id="' + p.id + '">تعاقد</button></div>';
+      });
+      html += '</div></div>';
+    } else {
+      var u = st.user;
+      html += '<div class="card"><h3 class="h3">عروض ليك</h3>';
+      if (!st.offers.length) html += '<div class="muted">مفيش عروض حالياً. العب كويس والكشافة هييجوا.</div>';
+      st.offers.forEach(function (o) {
+        var c = E.club(o.clubId);
+        html += '<div class="offer"><div class="row between"><b>' + esc(c.name) + '</b><span class="pill">قوة ' + c.rep + '</span></div>' +
+          '<div class="muted small">عرض ' + E.fmtMoney(o.fee) + ' · راتب ' + E.fmtMoney(o.wage) + '</div>' +
+          '<div class="row gap"><button class="btn small" data-act="accept-offer" data-id="' + o.id + '">اقبل</button>' +
+          '<button class="btn ghost small" data-act="decline-offer" data-id="' + o.id + '">ارفض</button></div></div>';
+      });
+      html += '</div>';
+      html += '<div class="card"><h3 class="h3">الكشافة</h3>';
+      if (!st.scouts.length) html += '<div class="muted">لسه محدش بيتفرج عليك.</div>';
+      st.scouts.slice(0, 8).forEach(function (s) {
+        html += '<div class="scout-row"><span>' + esc(E.club(s.clubId).name) + '</span><small class="muted">أسبوع ' + (s.week + 1) + '</small></div>';
+      });
+      html += '</div>';
+    }
+    html += '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- training ---------------- */
+  UI.screens.training = function () {
+    var st = UI.st;
+    var squad = st.squads[st.clubId].slice().sort(function (a, b) { return b.overall - a.overall; });
+    var used = st.trainingUsed || 0;
+    var html = UI.topbar('التدريب', true) + '<div class="screen">' +
+      '<div class="card"><div class="row between"><b>حصص الأسبوع</b><b>' + (3 - used) + ' / 3</b></div>' +
+      '<div class="muted small">الجيم مستوى ' + st.stadium.gym + ' — كل ما تطوره التطور يبقى أسرع</div></div>' +
+      '<div class="list">';
+    squad.slice(0, 16).forEach(function (p) {
+      html += '<div class="prow"><div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
+        '<div class="pinfo"><b>' + esc(p.name) + '</b><small>OVR ' + p.overall + ' · إمكانية ' + (p.isUser || p.age <= 21 ? '؟' : p.potential) + '</small></div>' +
+        '<button class="mini" data-act="trainsession" data-id="' + p.id + '"' + (used >= 3 ? ' disabled' : '') + '>درّب</button></div>';
+    });
+    html += '</div></div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- social ---------------- */
+  UI.screens.social = function () {
+    var st = UI.st;
+    var u = st.user;
+    var html = UI.topbar('السوشيال', true) + '<div class="screen">' +
+      '<div class="card row between"><div><b>' + (u ? E.fmtMoney(u.followers) : '—') + '</b><div class="muted small">متابع</div></div>' +
+      '<div><b>' + st.feed.length + '</b><div class="muted small">بوستات</div></div>' +
+      '<div><b>' + st.news.length + '</b><div class="muted small">أخبار</div></div></div>';
+    st.feed.slice(0, 20).forEach(function (post) {
+      html += '<div class="card post"><div class="post-head"><b>' + esc(post.author) + '</b><small class="muted">' + esc(post.handle) + '</small></div>' +
+        '<div class="post-text">' + esc(post.text) + '</div>' +
+        '<div class="post-foot">❤ ' + post.likes + ' · 💬 ' + post.comments.length + '</div>';
+      if (post.comments.length) {
+        html += '<div class="comments">' + post.comments.slice(0, 4).map(function (c) {
+          return '<div class="comment"><b>' + esc(c.user) + '</b> ' + esc(c.text) + '</div>';
+        }).join('') + '</div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>' + UI.nav('social');
+    return html;
+  };
+
+  /* ---------------- stadium ---------------- */
+  UI.screens.stadium = function () {
+    var st = UI.st;
+    var keys = Object.keys(S.stadiumLabel);
+    var html = UI.topbar('الاستاد', true) + '<div class="screen">' +
+      '<div class="card row between"><b>الميزانية</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div>';
+    keys.forEach(function (k) {
+      var lv = st.stadium[k] || 1;
+      var cost = S.upgradeCost(st, k);
+      html += '<div class="card"><div class="row between"><b>' + S.stadiumLabel[k].name + '</b><span class="pill">مستوى ' + lv + '</span></div>' +
+        '<div class="muted small">' + S.stadiumLabel[k].effect + '</div>' +
+        '<div class="bar"><div style="width:' + Math.min(100, lv * 12) + '%"></div></div>' +
+        '<button class="btn small" data-act="upgrade" data-k="' + k + '">تطوير · ' + E.fmtMoney(cost) + '</button></div>';
+    });
+    html += '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- more ---------------- */
+  UI.screens.more = function () {
+    var st = UI.st;
+    var items = [['cup', 'الكؤوس', 'كأس مصر وكأس الأبطال'], ['news', 'الأخبار', 'آخر أخبارك وناديك'], ['profile', 'ملفي', 'الأرقام والجوائز'], ['bot', 'ضد البوت', 'ماتش ودي'], ['transfers', 'الانتقالات', 'السوق والعروض'], ['stadium', 'الاستاد', 'المنشآت']];
+    var html = UI.topbar('المزيد', true) + '<div class="screen">' +
+      '<div class="tiles">' + items.map(function (t) {
+        return '<button class="tile" data-act="go" data-screen="' + t[0] + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
+      }).join('') + '</div>' +
+      '<div class="card"><h3 class="h3">الحفظ</h3>' +
+      '<div class="muted small">اللعبة بتحفظ نفسها بعد كل ماتش. تقدر تحفظ يدوياً كمان.</div>' +
+      '<button class="btn" data-act="save">حفظ</button>' +
+      '<button class="btn ghost" data-act="reset">مسح اللعبة والبدء من جديد</button></div>' +
+      '</div>' + UI.nav('more');
+    return html;
+  };
+
+  UI.screens.news = function () {
+    var st = UI.st;
+    return UI.topbar('الأخبار', true) + '<div class="screen"><div class="card">' +
+      (st.news.length ? st.news.map(function (n) {
+        return '<div class="news-row"><span class="dot"></span><div><div>' + esc(n.text) + '</div><small class="muted">أسبوع ' + (n.week + 1) + '</small></div></div>';
+      }).join('') : '<div class="muted">مفيش أخبار لسه.</div>') +
+      '</div></div>' + UI.nav('more');
+  };
+
+  /* ---------------- profile ---------------- */
+  UI.screens.profile = function () {
+    var st = UI.st, u = st.user;
+    var html = UI.topbar('ملفي', true) + '<div class="screen">';
+    if (u) {
+      html += '<div class="card"><div class="row between"><div><b class="big-name">' + esc(u.name) + '</b>' +
+        '<div class="muted small">' + D.POS_AR[u.pos] + ' · ' + u.age + ' سنة · ' + esc(E.club(u.clubId).name) + '</div></div>' +
+        '<div class="ovr big"><b>' + u.overall + '</b><small>OVR</small></div></div>' +
+        '<div class="meta-grid">' +
+        '<div><small>مباريات</small><b>' + u.apps + '</b></div>' +
+        '<div><small>أهداف</small><b>' + u.goals + '</b></div>' +
+        '<div><small>صناعة</small><b>' + u.assists + '</b></div>' +
+        '<div><small>رجل ماتش</small><b>' + u.motm + '</b></div>' +
+        '<div><small>متابعين</small><b>' + E.fmtMoney(u.followers) + '</b></div>' +
+        '<div><small>سمعة</small><b>' + Math.round(u.reputation) + '</b></div>' +
+        '<div><small>راتب</small><b>' + E.fmtMoney(u.wage) + '</b></div>' +
+        '<div><small>عقد</small><b>' + u.contract + ' سنة</b></div>' +
+        '</div></div>';
+      html += '<div class="card"><h3 class="h3">الإنجازات</h3>' + (u.trophies.length ? u.trophies.map(function (t) { return '<div class="ach">🏆 ' + esc(t) + '</div>'; }).join('') : '<div class="muted">لسه مفيش بطولات.</div>') + '</div>';
+    } else {
+      html += '<div class="card"><h3 class="h3">سجل المدرب</h3><div class="meta-grid">' +
+        '<div><small>موسم</small><b>' + st.season + '</b></div>' +
+        '<div><small>فوز</small><b>' + st.seasonStats.wins + '</b></div>' +
+        '<div><small>تعادل</small><b>' + st.seasonStats.draws + '</b></div>' +
+        '<div><small>خسارة</small><b>' + st.seasonStats.losses + '</b></div></div></div>';
+    }
+    html += '<div class="card"><h3 class="h3">سجل الانتقالات</h3>' +
+      (st.transfers.length ? st.transfers.slice(0, 10).map(function (t) {
+        return '<div class="res-row"><span>' + esc(t.player) + '</span><b>' + E.fmtMoney(t.fee) + '</b><span>' + esc(E.club(t.to).short) + '</span></div>';
+      }).join('') : '<div class="muted">مفيش انتقالات.</div>') + '</div>';
+    html += '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- bot ---------------- */
+  UI.screens.bot = function () {
+    var st = UI.st;
+    var others = D.CLUBS.filter(function (c) { return c.id !== st.clubId; });
+    var html = UI.topbar('ضد البوت', true) + '<div class="screen">' +
+      '<div class="card"><div class="muted small">اختار فريق وتقدر تلعب ماتش ودي بأي مستوى. النتيجة مش بتأثر على الدوري.</div></div>' +
+      '<div class="club-grid">' + others.slice(0, 18).map(function (c) {
+        return '<button class="club-opt" data-act="botmatch" data-club="' + c.id + '">' + UI.clubBadge(c, 26) + '<span>' + esc(c.short) + '</span><small>' + c.rep + '</small></button>';
+      }).join('') + '</div></div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- season end ---------------- */
+  UI.screens.seasonend = function () {
+    var st = UI.st;
+    var res = st.lastSeason || {};
+    var html = UI.topbar('نهاية الموسم', false) + '<div class="screen">' +
+      '<div class="card"><h1 class="h1">موسم ' + st.season + ' خلص</h1>' +
+      (res.champion ? '<div class="muted">بطل الدوري: <b>' + esc(res.champion) + '</b></div>' : '') +
+      (res.topScorer ? '<div class="muted">هداف الدوري: <b>' + esc(res.topScorer.name) + '</b> (' + res.topScorer.goals + ')</div>' : '') +
+      '</div>' +
+      '<div class="card"><h3 class="h3">حصادك</h3><div class="meta-grid">' +
+      '<div><small>أهداف</small><b>' + st.seasonStats.goals + '</b></div>' +
+      '<div><small>صناعة</small><b>' + st.seasonStats.assists + '</b></div>' +
+      '<div><small>فوز</small><b>' + st.seasonStats.wins + '</b></div>' +
+      '<div><small>رجل ماتش</small><b>' + st.seasonStats.motm + '</b></div></div></div>' +
+      '<button class="btn big" data-act="newseason">الموسم الجديد</button>' +
+      '</div>' + UI.nav('hub');
+    return html;
+  };
+
+  /* ---------------- actions ---------------- */
+  UI.actions.switchleague = function (el) {
+    UI.params.reg = el.dataset.reg;
+    var st = UI.st;
+    var reg = UI.params.reg || E.club(st.clubId).region;
+    var lg = st.leagues[reg];
+    var rows = E.standings(lg.table);
+    var html = UI.topbar(D.REGIONS[reg].name, true) + '<div class="screen">' +
+      '<div class="seg small"><button class="seg-btn" data-act="switchleague" data-reg="' + (reg === 'EGY' ? 'EUR' : 'EGY') + '">' + D.REGIONS[reg === 'EGY' ? 'EUR' : 'EGY'].name + '</button>' +
+      '<button class="seg-btn on">' + D.REGIONS[reg].name + '</button></div>' +
+      '<div class="card nopad"><table class="tbl"><thead><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>ن</th></tr></thead><tbody>' +
+      rows.map(function (r, i) {
+        return '<tr class="' + (r.id === st.clubId ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="tn">' + esc(E.club(r.id).short) + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>';
+      }).join('') + '</tbody></table></div></div>' + UI.nav('table');
+    document.getElementById('app').innerHTML = html;
+  };
+  UI.actions.cup = function () { UI.go('cup'); };
+  UI.actions.buy = function (el) {
+    var r = S.buyPlayer(UI.st, el.dataset.id);
+    UI.toast(r.msg);
+    if (r.ok) { E.save(UI.st); UI.render(); }
+  };
+  UI.actions.sell = function (el) {
+    var r = S.sellPlayer(UI.st, el.dataset.id);
+    UI.toast(r.msg);
+    if (r.ok) { E.save(UI.st); UI.go('squad'); }
+  };
+  UI.actions.acceptOffer = function (el) {
+    var r = S.acceptOffer(UI.st, el.dataset.id);
+    UI.toast(r.msg);
+    if (r.ok) { E.save(UI.st); UI.go('hub'); }
+  };
+  UI.actions['decline-offer'] = function (el) {
+    UI.st.offers = UI.st.offers.filter(function (o) { return o.id !== el.dataset.id; });
+    E.save(UI.st); UI.render();
+  };
+  UI.actions.trainsession = function (el) {
+    var st = UI.st;
+    st.trainingUsed = st.trainingUsed || 0;
+    if (st.trainingUsed >= 3) return UI.toast('خلصت حصص الأسبوع');
+    var p = E.findPlayer(st, el.dataset.id);
+    if (!p) return;
+    var focus = p.pos === 'GK' ? 'defending' : (D.POS_GROUP[p.pos] === 'ATT' ? 'shooting' : D.POS_GROUP[p.pos] === 'MID' ? 'passing' : 'defending');
+    var before = p.overall;
+    E.trainPlayer(st, p.id, focus);
+    st.trainingUsed++;
+    E.save(st);
+    UI.toast(p.name + ': ' + before + ' ← ' + p.overall);
+    UI.render();
+  };
+  UI.actions.train = function (el) { UI.go('training'); };
+  UI.actions.upgrade = function (el) {
+    var r = S.upgradeStadium(UI.st, el.dataset.k);
+    UI.toast(r.msg);
+    if (r.ok) { E.save(UI.st); UI.render(); }
+  };
+  UI.actions.reset = function () {
+    if (!confirm('هتمسح اللعبة الحالية وتبدأ من الأول. متأكد؟')) return;
+    E.wipe();
+    UI.st = null;
+    UI.go('boot');
+  };
+  UI.actions.botmatch = function (el) {
+    var st = UI.st;
+    var opp = el.dataset.club;
+    var sim = M.simulate(st, st.clubId, opp, { seed: Math.floor(Math.random() * 1e6) });
+    UI.pending = { comp: 'friendly', home: st.clubId, away: opp, sim: sim };
+    UI.go('live');
+  };
+  UI.actions.newseason = function () {
+    var st = UI.st;
+    E.newSeason(st);
+    st.trainingUsed = 0;
+    E.save(st);
+    UI.go('hub');
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+</body>
+</html>
