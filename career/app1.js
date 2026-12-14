@@ -1247,6 +1247,14 @@
     }
 
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
+    if (st.user) {
+      var uu = st.user;
+      uu.opinion = uu.opinion || { love: 50, hate: 50 };
+      var r0 = res.ratings[uu.id] ? res.ratings[uu.id].rating : 6.5;
+      var swing = (r0 - 6.5) * 4 + (won ? 2 : (drew ? 0 : -2));
+      uu.opinion.love = Math.round(E.clamp(uu.opinion.love + swing, 5, 95));
+      uu.opinion.hate = 100 - uu.opinion.love;
+    }
     st.formLog = st.formLog || [];
     st.formLog.push(won ? 'W' : (drew ? 'D' : 'L'));
     if (st.formLog.length > 5) st.formLog.shift();
