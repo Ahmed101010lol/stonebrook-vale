@@ -898,6 +898,42 @@
       '</div>' + UI.nav('squad');
   };
 
+  UI.screens.nt = function () {
+    var st = UI.st, u = st.user;
+    var code = u ? (u.nationality || st.country) : st.country;
+    var called = u && root.NT.isCalled(st);
+    var squad = root.NT.squadList(st);
+    var html = UI.topbar('المنتخب', true) + '<div class="screen">' +
+      '<div class="card"><div class="row between"><div><b class="big-name">منتخب ' + esc(root.NT.NAMES[code] || code) + '</b>' +
+      '<div class="muted small">قوة المنتخب ' + root.NT.strength(st, code) + '</div></div>' +
+      '<span class="pill">' + (called ? 'مستدعى' : 'مش مستدعى') + '</span></div>' +
+      (u ? '<div class="meta-grid"><div><small>مشاركات</small><b>' + (u.caps || 0) + '</b></div>' +
+        '<div><small>أهداف دولية</small><b>' + (u.ntGoals || 0) + '</b></div>' +
+        '<div><small>مستواك</small><b>' + u.overall + '</b></div>' +
+        '<div><small>سمعة</small><b>' + Math.round(u.reputation) + '</b></div></div>' : '') +
+      (called ? '' : '<div class="muted small" style="margin-top:8px">لما مستواك يعلى وتلعب كويس في ناديك، المدرب هينده عليك.</div>') +
+      '</div>' +
+      '<div class="card"><h3 class="h3">قائمة المنتخب</h3><div class="list">' +
+      squad.slice(0, 18).map(function (p) {
+        var cc = E.club(p.clubId);
+        return '<div class="prow"><div class="pos ' + D.POS_GROUP[p.pos] + '">' + D.POS_AR[p.pos].slice(0, 4) + '</div>' +
+          '<div class="pinfo"><b>' + esc(p.name) + (p.isUser ? ' <span class="you">أنت</span>' : '') + '</b><small>' + esc(cc ? cc.short : '') + '</small></div>' +
+          '<div class="povr">' + p.overall + '</div></div>';
+      }).join('') + '</div></div>';
+    if (st.ntLog && st.ntLog.length) {
+      html += '<div class="card"><h3 class="h3">آخر الماتشات الدولية</h3>' + st.ntLog.slice(0, 6).map(function (m) {
+        return '<div class="res-row"><span>' + esc(root.NT.NAMES[m.code] || m.code) + '</span><b>' + m.score[0] + '-' + m.score[1] + '</b><span>' + esc(root.NT.NAMES[m.opp] || m.opp) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    if (st.ntHistory && st.ntHistory.length) {
+      html += '<div class="card"><h3 class="h3">البطولات</h3>' + st.ntHistory.map(function (t) {
+        return '<div class="res-row"><span>' + esc(t.name) + '</span><b>🏆</b><span>' + esc(t.championName) + '</span></div>';
+      }).join('') + '</div>';
+    }
+    html += '</div>' + UI.nav('more');
+    return html;
+  };
+
   UI.screens.youthresult = function () {
     var st = UI.st, y = UI.params.youth || {};
     var m = y.match || {};
@@ -1055,7 +1091,12 @@
     E.save(st);
     UI.params.youth = res;
     if (res && res.promoted) UI.toast('اترقّيت للفريق الأول!');
-    if (status === 'season_end') { st.lastSeason = E.endSeason(st); E.save(st); return UI.go('seasonend'); }
+    if (status === 'season_end') {
+      st.lastSeason = E.endSeason(st);
+      if (root.NT && st.mode === 'player') { var due = root.NT.due(st); if (due) st.lastSeason.tournament = root.NT.runTournament(st, due); }
+      E.save(st);
+      return UI.go('seasonend');
+    }
     UI.go('youthresult');
   };
   UI.actions.pos = function (el) { UI._draft.pos = el.dataset.pos; UI.render(); };
@@ -1123,7 +1164,12 @@
     var status = S.endWeek(st);
     UI.pending = null;
     E.save(st);
-    if (status === 'season_end') { st.lastSeason = E.endSeason(st); E.save(st); return UI.go('seasonend'); }
+    if (status === 'season_end') {
+      st.lastSeason = E.endSeason(st);
+      if (root.NT && st.mode === 'player') { var due = root.NT.due(st); if (due) st.lastSeason.tournament = root.NT.runTournament(st, due); }
+      E.save(st);
+      return UI.go('seasonend');
+    }
     UI.go('hub');
     setTimeout(function () { UI.toast('الأسبوع خلص. شوف السوشيال والأخبار'); }, 300);
   };
@@ -1283,7 +1329,7 @@
   /* ---------------- more ---------------- */
   UI.screens.more = function () {
     var st = UI.st;
-    var items = [['cup', 'الكؤوس', 'كأس مصر وكأس الأبطال'], ['news', 'الأخبار', 'آخر أخبارك وناديك'], ['profile', 'ملفي', 'الأرقام والجوائز'], ['bot', 'ضد البوت', 'ماتش ودي'], ['transfers', 'الانتقالات', 'السوق والعروض'], ['stadium', 'الاستاد', 'المنشآت']];
+    var items = [['cup', 'الكؤوس', 'كأس مصر وكأس الأبطال'], ['nt', 'المنتخب', 'الاستدعاءات والبطولات'], ['life', 'حياتي', 'فلوس وعربيات وبيت'], ['news', 'الأخبار', 'آخر أخبارك وناديك'], ['profile', 'ملفي', 'الأرقام والجوائز'], ['bot', 'ضد البوت', 'ماتش ودي'], ['transfers', 'الانتقالات', 'السوق والعروض'], ['stadium', 'الاستاد', 'المنشآت']];
     var html = UI.topbar('المزيد', true) + '<div class="screen">' +
       '<div class="tiles">' + items.map(function (t) {
         return '<button class="tile" data-act="go" data-screen="' + t[0] + '"><b>' + t[1] + '</b><small>' + t[2] + '</small></button>';
@@ -1306,6 +1352,35 @@
   };
 
   /* ---------------- profile ---------------- */
+  UI.screens.life = function () {
+    var st = UI.st, u = st.user;
+    if (!u) return UI.topbar('حياتي', true) + '<div class="screen"><div class="card"><div class="muted">حياة اللاعب في مسيرة اللاعب بس.</div></div></div>' + UI.nav('more');
+    var owned = u.assets || [];
+    var html = UI.topbar('حياتي', true) + '<div class="screen">' +
+      '<div class="card"><div class="row between"><div><b class="big-name">' + E.fmtMoney(u.money || 0) + '</b><div class="muted small">فلوسك</div></div>' +
+      '<div style="text-align:left"><b>' + E.fmtMoney(u.wage) + '</b><div class="muted small">راتبك</div></div></div>' +
+      '<div class="muted small" style="margin-top:8px">الراتب بيتقبض كل أسبوع، وفيه مكافآت على الأهداف والفوز ورجل الماتش.</div></div>' +
+      '<div class="card"><h3 class="h3">حاجات تمتلكها</h3>' +
+      (owned.length ? owned.map(function (id) {
+        var a = S.ASSETS.filter(function (x) { return x.id === id; })[0];
+        return a ? '<div class="ach">✅ ' + esc(a.name) + '</div>' : '';
+      }).join('') : '<div class="muted small">لسه مفيش حاجة. ابدأ بشقة.</div>') + '</div>' +
+      '<div class="card"><h3 class="h3">اعمل فلوسك إيه</h3>' +
+      S.ASSETS.map(function (a) {
+        var has = owned.indexOf(a.id) >= 0;
+        return '<div class="offer"><div class="row between"><b>' + esc(a.name) + '</b><span class="pill">' + E.fmtMoney(a.price) + '</span></div>' +
+          '<div class="muted small">' + esc(a.text) + '</div>' +
+          (has ? '<div class="muted small">تملكها بالفعل</div>' : '<button class="btn small" data-act="buyasset" data-id="' + a.id + '">اشتري</button>') + '</div>';
+      }).join('') + '</div></div>' + UI.nav('more');
+    return html;
+  };
+
+  UI.actions.buyasset = function (el) {
+    var r = S.buyAsset(UI.st, el.dataset.id);
+    UI.toast(r.msg);
+    if (r.ok) { E.save(UI.st); UI.render(); }
+  };
+
   UI.screens.profile = function () {
     var st = UI.st, u = st.user;
     var html = UI.topbar('ملفي', true) + '<div class="screen">';
@@ -1359,6 +1434,8 @@
       '<div class="card"><h1 class="h1">موسم ' + st.season + ' خلص</h1>' +
       (res.champion ? '<div class="muted">بطل الدوري: <b>' + esc(res.champion) + '</b></div>' : '') +
       (res.topScorer ? '<div class="muted">هداف الدوري: <b>' + esc(res.topScorer.name) + '</b> (' + res.topScorer.goals + ')</div>' : '') +
+      (res.tournament ? '<div class="muted" style="margin-top:8px">' + esc(res.tournament.name) + ': البطل <b>' + esc(res.tournament.championName) + '</b>' +
+        (res.tournament.champion === res.tournament.myCountry ? ' 🏆' : '') + '</div>' : '') +
       '</div>' +
       '<div class="card"><h3 class="h3">حصادك</h3><div class="meta-grid">' +
       '<div><small>أهداف</small><b>' + st.seasonStats.goals + '</b></div>' +
