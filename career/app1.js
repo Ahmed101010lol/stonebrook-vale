@@ -1215,6 +1215,11 @@
         // match money: win bonus + goal bonus
         var bonus = (won ? 1 : drew ? 0.4 : 0) * u.wage * 0.15 + mine.goals * u.wage * 0.1 + (res.motm && res.motm.id === u.id ? u.wage * 0.2 : 0);
         u.money = (u.money || 0) + Math.round(bonus);
+        st.lastPay = {
+          bonus: Math.round(bonus), wage: Math.round(u.wage), money: Math.round(u.money),
+          goals: mine.goals, rating: Math.round(mine.rating * 10) / 10,
+          result: won ? 'فوز' : (drew ? 'تعادل' : 'خسارة')
+        };
       }
       var scoutP = 0.06 + (mine && mine.rating > 7.2 ? 0.22 : 0) + (mine && mine.goals >= 2 ? 0.18 : 0) + u.reputation / 400;
       if (r() < scoutP) {
