@@ -1,4 +1,4 @@
-const CACHE = 'stonebrook-vale-2-v2';
+const CACHE = 'stonebrook-vale-2-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './app.js', './app.css'];
 
 self.addEventListener('install', (event) => {
