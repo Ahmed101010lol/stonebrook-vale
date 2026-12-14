@@ -1303,6 +1303,7 @@
 
     (st.squads[st.clubId] || []).forEach(function (p) { p.form = E.clamp(p.form + (Math.random() - 0.5) * 6, 10, 99); });
     if (st.user) st.user.money = (st.user.money || 0) + Math.round(st.user.wage / 4);
+    if (st.mode === 'manager') S.weeklyFinances(st);
 
     if (st.week >= st.leagues[myLeague].fixtures.length) return 'season_end';
     return 'ok';
@@ -1377,6 +1378,105 @@
     E.pushNews(st, 'رسمياً: ' + u.name + ' ينتقل إلى ' + E.club(o.clubId).name, 'transfer');
     E.pushFeed(st, { type: 'news', author: 'سوق الانتقالات', handle: '@transfers', text: u.name + ' في ' + E.club(o.clubId).name + ' رسمياً. صفقة كبيرة.', likes: 3000, comments: E.comment(E.rng(st.seed + st.week), 'transfer', 6) });
     return { ok: true, msg: 'انتقلت إلى ' + E.club(o.clubId).name };
+  };
+
+  /* ---------------- transfer requests + agent ---------------- */
+  S.requestTransfer = function (st) {
+    var u = st.user;
+    if (!u) return { ok: false, msg: 'مش في مسيرة لاعب' };
+    var club = E.club(u.clubId);
+    var r = E.rng((st.seed + st.week * 17 + 3) >>> 0);
+    var loyalty = (u.contract || 0) * 0.12;
+    var power = (u.reputation / 100) * 0.7 + (u.overall - club.rep + 60) / 100 * 0.4;
+    var acceptP = E.clamp(0.15 + power - loyalty, 0.05, 0.85);
+    if (r() < acceptP) {
+      u.transferListed = true;
+      var suitors = D.CLUBS.filter(function (c) { return c.id !== u.clubId && c.rep >= club.rep - 4; })
+        .sort(function (a, b) { return b.rep - a.rep; }).slice(0, 12);
+      var n = 0;
+      suitors.forEach(function (c) {
+        if (n >= 3) return;
+        if (r() < 0.45) {
+          st.offers.push({ id: 'o' + Date.now().toString(36) + n, clubId: c.id, fee: Math.round(u.value * (1.0 + r() * 0.7)), wage: Math.round(u.wage * (1.3 + r() * 1.1)), week: st.week });
+          n++;
+        }
+      });
+      E.pushNews(st, u.name + ' يطلب الرحيل و' + club.name + ' يوافق على وضعه في قائمة الانتقالات', 'transfer');
+      return { ok: true, msg: 'النادي وافق. فيه ' + st.offers.length + ' عرض على الطاولة' };
+    }
+    E.pushNews(st, club.name + ' يرفض طلب رحيل ' + u.name, 'transfer');
+    return { ok: false, msg: 'النادي رفض. قالك عقدك معانا لسه.' };
+  };
+
+  S.agentForceMove = function (st) {
+    var u = st.user;
+    if (!u) return { ok: false, msg: 'مش في مسيرة لاعب' };
+    var fee = Math.round((u.wage || 10000) * 6);
+    if ((u.money || 0) < fee) return { ok: false, msg: 'الوكيل عايز ' + E.fmtMoney(fee) + ' ومش معاك' };
+    u.money -= fee;
+    var r = E.rng((st.seed + st.week * 29 + 11) >>> 0);
+    var targets = D.CLUBS.filter(function (c) { return c.rep > E.club(u.clubId).rep + 3; }).sort(function (a, b) { return b.rep - a.rep; });
+    if (!targets.length) return { ok: false, msg: 'مفيش نادي أكبر عايزك دلوقتي' };
+    var t = targets[Math.floor(r() * Math.min(6, targets.length))];
+    st.offers.unshift({ id: 'o' + Date.now().toString(36) + 'a', clubId: t.id, fee: Math.round(u.value * 1.4), wage: Math.round(u.wage * 1.6), week: st.week, forced: true });
+    u.followers = Math.round(u.followers * 0.94);
+    E.pushNews(st, 'وكيل ' + u.name + ' يحرك الأمور: ' + t.name + ' يدخل الخط', 'transfer');
+    return { ok: true, msg: 'الوكيل جاب عرض من ' + t.name };
+  };
+
+  /* ---------------- dressing room ---------------- */
+  S.bustUp = function (st) {
+    if (st.mode !== 'manager') return null;
+    var squad = st.squads[st.clubId] || [];
+    if (!squad.length) return null;
+    var r = E.rng((st.seed + st.week * 53 + 7) >>> 0);
+    var badRun = (st.seasonStats.losses || 0) > (st.seasonStats.wins || 0);
+    if (r() > (badRun ? 0.34 : 0.12)) return null;
+    var unhappy = squad.filter(function (p) { return !p.youth && p.morale < 62; });
+    var p = unhappy.length ? unhappy[Math.floor(r() * unhappy.length)] : squad[Math.floor(r() * squad.length)];
+    var lines = [
+      'أنا مش بقالي دور في الفريق. عايز أعرف أنا هنا ليه.',
+      'النتايج مش ماشية، ولازم حد يقول الحقيقة في وش بعض.',
+      'كل أسبوع على الدكة. أنا محتاج ألعب أو أمشي.',
+      'الخطة مش مناسبة للاعيبة اللي عندنا، وده رأيي.'
+    ];
+    return { playerId: p.id, player: p.name, line: lines[Math.floor(r() * lines.length)] };
+  };
+
+  S.resolveBustUp = function (st, playerId, choice) {
+    var p = E.findPlayer(st, playerId);
+    if (!p) return { msg: 'اللاعب مش موجود' };
+    var r = E.rng((st.seed + st.week * 61 + choice.length) >>> 0);
+    if (choice === 'support') {
+      p.morale = E.clamp(p.morale + 12, 0, 100);
+      (st.squads[st.clubId] || []).forEach(function (x) { x.morale = E.clamp(x.morale + 2, 0, 100); });
+      return { msg: 'اتكلمت معاه بهدوء. الفريق حاسس بالدعم.', morale: p.morale };
+    }
+    if (choice === 'discipline') {
+      p.morale = E.clamp(p.morale - 10, 0, 100);
+      p.form = E.clamp(p.form + 4, 0, 99);
+      (st.squads[st.clubId] || []).forEach(function (x) { x.morale = E.clamp(x.morale - 1, 0, 100); });
+      return { msg: 'عاقبته قدام الفريق. الانضباط عالي بس الجو مش هادي.', morale: p.morale };
+    }
+    if (r() < 0.55) {
+      p.morale = E.clamp(p.morale + 6, 0, 100);
+      return { msg: 'وعدته بدور أكبر في الماتش الجاي. اقتنع.', morale: p.morale };
+    }
+    p.morale = E.clamp(p.morale - 6, 0, 100);
+    return { msg: 'مقتنعش، والموضوع ساب أثر.', morale: p.morale };
+  };
+
+  /* ---------------- finances ---------------- */
+  S.weeklyFinances = function (st) {
+    if (st.mode !== 'manager') return null;
+    var club = E.club(st.clubId);
+    var gate = Math.round(club.cap * 0.7 * (18 + st.stadium.pitch * 6));
+    var shop = st.stadium.shop * 45000;
+    var wageBill = (st.squads[st.clubId] || []).reduce(function (s, p) { return s + (p.wage || 0); }, 0);
+    var net = gate + shop - wageBill;
+    st.finances.balance += net;
+    st.finances.lastWeek = { gate: gate, shop: shop, wages: wageBill, net: net };
+    return st.finances.lastWeek;
   };
 
   /* ---------------- stadium ---------------- */
