@@ -5,7 +5,7 @@
 <title>حكاية كورة</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a1512">
-<meta name="description" content="حكاية كورة: لعبة كورة RPG — مسيرة لاعب ومسيرة مدرب، ماتشات 2D، دوري وكؤوس وانتقالات وسوشيال.">
+<meta name="description" content="حكاية كورة: لعبة كورة RPG — مسيرة لاعب ومسيرة مدرب، 5 دول ودوريين، ماتشات 2D، كؤوس ومنتخبات وانتقالات وسوشيال.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -51,6 +51,11 @@ input{font-family:inherit}
 .pill{background:#1d4033;color:#a9e3c4;font-size:11px;padding:3px 9px;border-radius:20px;white-space:nowrap}
 .crest{border-radius:50%;border:2px solid #fff3;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden}
 .crest span{font-size:9px;font-weight:800;line-height:1}
+.crest-svg{flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.chips.scroll{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scrollbar-width:none}
+.chips.scroll::-webkit-scrollbar{display:none}
+.chips.scroll .chip{white-space:nowrap}
+.matchcard.youth{border-color:#4a6b2f;background:linear-gradient(180deg,#243a1c,#182a16)}
 
 /* layout */
 .screen{padding:12px 12px 24px;display:flex;flex-direction:column;gap:12px}
@@ -239,50 +244,225 @@ input{font-family:inherit}
 <div id="toast"></div>
 <script>
 /* حكاية كورة - data.js
-   Clubs, names, formations and text templates. */
+   Five countries, two divisions each, plus names, formations and text templates. */
 (function (root) {
   'use strict';
 
   var CLUBS = [
-    // ---- Egyptian Premier League (18) ----
-    { id: 'ahly', name: 'الأهلي', short: 'الأهلي', region: 'EGY', rep: 92, c1: '#c8102e', c2: '#ffffff', stadium: 'استاد القاهرة', cap: 75000 },
-    { id: 'zamalek', name: 'الزمالك', short: 'الزمالك', region: 'EGY', rep: 88, c1: '#f2f2f2', c2: '#c8102e', stadium: 'استاد القاهرة', cap: 75000 },
-    { id: 'pyramids', name: 'بيراميدز', short: 'بيراميدز', region: 'EGY', rep: 82, c1: '#1b3a8f', c2: '#f5c518', stadium: 'استاد الدفاع الجوي', cap: 30000 },
-    { id: 'masry', name: 'المصري', short: 'المصري', region: 'EGY', rep: 76, c1: '#0a7a3d', c2: '#ffffff', stadium: 'استاد بورسعيد', cap: 18000 },
-    { id: 'ceramica', name: 'سيراميكا كليوباترا', short: 'سيراميكا', region: 'EGY', rep: 74, c1: '#123a63', c2: '#e8b63a', stadium: 'استاد السويس', cap: 12000 },
-    { id: 'ittihad', name: 'الاتحاد السكندري', short: 'الاتحاد', region: 'EGY', rep: 72, c1: '#0f9b4a', c2: '#ffffff', stadium: 'استاد الإسكندرية', cap: 13000 },
-    { id: 'smouha', name: 'سموحة', short: 'سموحة', region: 'EGY', rep: 71, c1: '#1a5fb4', c2: '#ffffff', stadium: 'استاد الإسكندرية', cap: 13000 },
-    { id: 'farco', name: 'فاركو', short: 'فاركو', region: 'EGY', rep: 69, c1: '#e04a1a', c2: '#111111', stadium: 'استاد بتروسبورت', cap: 8000 },
-    { id: 'enppi', name: 'إنبي', short: 'إنبي', region: 'EGY', rep: 69, c1: '#123a7a', c2: '#e0e0e0', stadium: 'استاد بتروسبورت', cap: 8000 },
-    { id: 'mokawloon', name: 'المقاولون العرب', short: 'المقاولون', region: 'EGY', rep: 68, c1: '#f0c400', c2: '#111111', stadium: 'استاد عثمان أحمد عثمان', cap: 9000 },
-    { id: 'talaia', name: 'طلائع الجيش', short: 'الطلائع', region: 'EGY', rep: 67, c1: '#7a1a1a', c2: '#ffffff', stadium: 'استاد جهاز الرياضة', cap: 7000 },
-    { id: 'bank', name: 'البنك الأهلي', short: 'البنك', region: 'EGY', rep: 66, c1: '#0d5c4a', c2: '#f2d06b', stadium: 'استاد القاهرة', cap: 75000 },
-    { id: 'modern', name: 'مودرن سبورت', short: 'مودرن', region: 'EGY', rep: 66, c1: '#5b2a86', c2: '#ffffff', stadium: 'استاد السلام', cap: 12000 },
-    { id: 'gouna', name: 'الجونة', short: 'الجونة', region: 'EGY', rep: 65, c1: '#0d6b8f', c2: '#f7e04b', stadium: 'استاد الجونة', cap: 6000 },
-    { id: 'zed', name: 'زد', short: 'زد', region: 'EGY', rep: 64, c1: '#1c1c1c', c2: '#e8b63a', stadium: 'استاد القاهرة', cap: 75000 },
-    { id: 'haras', name: 'حرس الحدود', short: 'الحرس', region: 'EGY', rep: 63, c1: '#2f5d2f', c2: '#ffffff', stadium: 'استاد المكس', cap: 5000 },
-    { id: 'petrojet', name: 'بتروجت', short: 'بتروجت', region: 'EGY', rep: 62, c1: '#0b6ea8', c2: '#f5c518', stadium: 'استاد السويس', cap: 8000 },
-    { id: 'aswan', name: 'أسوان', short: 'أسوان', region: 'EGY', rep: 60, c1: '#1c6bb0', c2: '#ffffff', stadium: 'استاد أسوان', cap: 5000 },
-
-    // ---- European elite (12) ----
-    { id: 'barca', name: 'برشلونة', short: 'برشلونة', region: 'EUR', rep: 95, c1: '#a50044', c2: '#004d98', stadium: 'كامب نو', cap: 99000 },
-    { id: 'real', name: 'ريال مدريد', short: 'ريال', region: 'EUR', rep: 96, c1: '#f2f2f2', c2: '#e0b32a', stadium: 'سانتياجو برنابيو', cap: 81000 },
-    { id: 'city', name: 'مانشستر سيتي', short: 'السيتي', region: 'EUR', rep: 95, c1: '#6cabdd', c2: '#1c2c5b', stadium: 'الاتحاد', cap: 53000 },
-    { id: 'liverpool', name: 'ليفربول', short: 'ليفربول', region: 'EUR', rep: 94, c1: '#c8102e', c2: '#00b2a9', stadium: 'أنفيلد', cap: 61000 },
-    { id: 'bayern', name: 'بايرن ميونخ', short: 'بايرن', region: 'EUR', rep: 94, c1: '#dc052d', c2: '#ffffff', stadium: 'أليانز أرينا', cap: 75000 },
-    { id: 'psg', name: 'باريس سان جيرمان', short: 'باريس', region: 'EUR', rep: 93, c1: '#004170', c2: '#da291c', stadium: 'بارك دي برانس', cap: 48000 },
-    { id: 'arsenal', name: 'أرسنال', short: 'أرسنال', region: 'EUR', rep: 92, c1: '#ef0107', c2: '#ffffff', stadium: 'الإمارات', cap: 60000 },
-    { id: 'inter', name: 'إنتر ميلان', short: 'إنتر', region: 'EUR', rep: 90, c1: '#0068a8', c2: '#111111', stadium: 'سان سيرو', cap: 80000 },
-    { id: 'milan', name: 'ميلان', short: 'ميلان', region: 'EUR', rep: 89, c1: '#fb090b', c2: '#111111', stadium: 'سان سيرو', cap: 80000 },
-    { id: 'atletico', name: 'أتلتيكو مدريد', short: 'أتلتيكو', region: 'EUR', rep: 89, c1: '#cb3524', c2: '#ffffff', stadium: 'متروبوليتانو', cap: 68000 },
-    { id: 'chelsea', name: 'تشيلسي', short: 'تشيلسي', region: 'EUR', rep: 88, c1: '#034694', c2: '#ffffff', stadium: 'ستامفورد بريدج', cap: 40000 },
-    { id: 'dortmund', name: 'دورتموند', short: 'دورتموند', region: 'EUR', rep: 87, c1: '#fde100', c2: '#111111', stadium: 'سيجنال إيدونا بارك', cap: 81000 }
+    { id: "ahly", name: "الأهلي", short: "الأهلي", country: "EGY", tier: 1, region: "EGY", rep: 92, c1: "#c8102e", c2: "#ffffff", stadium: "استاد القاهرة", cap: 75000 },
+    { id: "zamalek", name: "الزمالك", short: "الزمالك", country: "EGY", tier: 1, region: "EGY", rep: 88, c1: "#f2f2f2", c2: "#c8102e", stadium: "استاد القاهرة", cap: 75000 },
+    { id: "pyramids", name: "بيراميدز", short: "بيراميدز", country: "EGY", tier: 1, region: "EGY", rep: 83, c1: "#1b3a8f", c2: "#f5c518", stadium: "استاد الدفاع الجوي", cap: 30000 },
+    { id: "masry", name: "المصري", short: "المصري", country: "EGY", tier: 1, region: "EGY", rep: 77, c1: "#0a7a3d", c2: "#ffffff", stadium: "استاد بورسعيد", cap: 18000 },
+    { id: "ceramica", name: "سيراميكا كليوباترا", short: "سيراميكا", country: "EGY", tier: 1, region: "EGY", rep: 75, c1: "#123a63", c2: "#e8b63a", stadium: "استاد السويس", cap: 12000 },
+    { id: "ittihad", name: "الاتحاد السكندري", short: "الاتحاد", country: "EGY", tier: 1, region: "EGY", rep: 73, c1: "#0f9b4a", c2: "#ffffff", stadium: "استاد الإسكندرية", cap: 13000 },
+    { id: "smouha", name: "سموحة", short: "سموحة", country: "EGY", tier: 1, region: "EGY", rep: 72, c1: "#1a5fb4", c2: "#ffffff", stadium: "استاد الإسكندرية", cap: 13000 },
+    { id: "farco", name: "فاركو", short: "فاركو", country: "EGY", tier: 1, region: "EGY", rep: 70, c1: "#e04a1a", c2: "#111111", stadium: "استاد بتروسبورت", cap: 8000 },
+    { id: "enppi", name: "إنبي", short: "إنبي", country: "EGY", tier: 1, region: "EGY", rep: 70, c1: "#123a7a", c2: "#e0e0e0", stadium: "استاد بتروسبورت", cap: 8000 },
+    { id: "mokawloon", name: "المقاولون العرب", short: "المقاولون", country: "EGY", tier: 1, region: "EGY", rep: 69, c1: "#f0c400", c2: "#111111", stadium: "استاد عثمان أحمد عثمان", cap: 9000 },
+    { id: "talaia", name: "طلائع الجيش", short: "الطلائع", country: "EGY", tier: 1, region: "EGY", rep: 68, c1: "#7a1a1a", c2: "#ffffff", stadium: "استاد جهاز الرياضة", cap: 7000 },
+    { id: "bank", name: "البنك الأهلي", short: "البنك", country: "EGY", tier: 1, region: "EGY", rep: 67, c1: "#0d5c4a", c2: "#f2d06b", stadium: "استاد القاهرة", cap: 75000 },
+    { id: "modern", name: "مودرن سبورت", short: "مودرن", country: "EGY", tier: 1, region: "EGY", rep: 67, c1: "#5b2a86", c2: "#ffffff", stadium: "استاد السلام", cap: 12000 },
+    { id: "gouna", name: "الجونة", short: "الجونة", country: "EGY", tier: 1, region: "EGY", rep: 66, c1: "#0d6b8f", c2: "#f7e04b", stadium: "استاد الجونة", cap: 6000 },
+    { id: "zed", name: "زد", short: "زد", country: "EGY", tier: 1, region: "EGY", rep: 65, c1: "#1c1c1c", c2: "#e8b63a", stadium: "استاد القاهرة", cap: 75000 },
+    { id: "haras", name: "حرس الحدود", short: "الحرس", country: "EGY", tier: 1, region: "EGY", rep: 64, c1: "#2f5d2f", c2: "#ffffff", stadium: "استاد المكس", cap: 5000 },
+    { id: "petrojet", name: "بتروجت", short: "بتروجت", country: "EGY", tier: 1, region: "EGY", rep: 63, c1: "#0b6ea8", c2: "#f5c518", stadium: "استاد السويس", cap: 8000 },
+    { id: "aswan", name: "أسوان", short: "أسوان", country: "EGY", tier: 1, region: "EGY", rep: 61, c1: "#1c6bb0", c2: "#ffffff", stadium: "استاد أسوان", cap: 5000 },
+    { id: "cegy201", name: "بلدية المحلة", short: "المحلة", country: "EGY", tier: 2, region: "EGY", rep: 66, c1: "#1f6f43", c2: "#ffffff", stadium: "استاد المحلة", cap: 15000 },
+    { id: "cegy202", name: "الأوليمبي", short: "الأوليمبي", country: "EGY", tier: 2, region: "EGY", rep: 64, c1: "#0f4c81", c2: "#ffffff", stadium: "استاد الإسكندرية", cap: 13000 },
+    { id: "cegy203", name: "الشرقية", short: "الشرقية", country: "EGY", tier: 2, region: "EGY", rep: 63, c1: "#8a6d1f", c2: "#ffffff", stadium: "استاد الشرقية", cap: 8000 },
+    { id: "cegy204", name: "القناة", short: "القناة", country: "EGY", tier: 2, region: "EGY", rep: 62, c1: "#0a6b6b", c2: "#ffffff", stadium: "استاد الإسماعيلية", cap: 10000 },
+    { id: "cegy205", name: "كفر الشيخ", short: "كفر الشيخ", country: "EGY", tier: 2, region: "EGY", rep: 61, c1: "#2c7a3f", c2: "#f2d06b", stadium: "استاد كفر الشيخ", cap: 7000 },
+    { id: "cegy206", name: "دكرنس", short: "دكرنس", country: "EGY", tier: 2, region: "EGY", rep: 60, c1: "#7a2f2f", c2: "#ffffff", stadium: "استاد دكرنس", cap: 5000 },
+    { id: "cegy207", name: "المنصورة", short: "المنصورة", country: "EGY", tier: 2, region: "EGY", rep: 60, c1: "#1c4f8f", c2: "#ffffff", stadium: "استاد المنصورة", cap: 9000 },
+    { id: "cegy208", name: "منتخب السويس", short: "السويس", country: "EGY", tier: 2, region: "EGY", rep: 59, c1: "#b23a1a", c2: "#ffffff", stadium: "استاد السويس", cap: 8000 },
+    { id: "cegy209", name: "جمهورية شبين", short: "شبين", country: "EGY", tier: 2, region: "EGY", rep: 58, c1: "#3f6f2f", c2: "#ffffff", stadium: "استاد شبين", cap: 5000 },
+    { id: "cegy210", name: "بروكسي", short: "بروكسي", country: "EGY", tier: 2, region: "EGY", rep: 57, c1: "#4a3f8f", c2: "#ffffff", stadium: "استاد بروكسي", cap: 4000 },
+    { id: "cegy211", name: "راية", short: "راية", country: "EGY", tier: 2, region: "EGY", rep: 57, c1: "#0f6f5f", c2: "#ffffff", stadium: "استاد القاهرة", cap: 75000 },
+    { id: "cegy212", name: "لافيينا", short: "لافيينا", country: "EGY", tier: 2, region: "EGY", rep: 56, c1: "#8f3f1f", c2: "#ffffff", stadium: "استاد لافيينا", cap: 4000 },
+    { id: "cegy213", name: "سبورتنج", short: "سبورتنج", country: "EGY", tier: 2, region: "EGY", rep: 56, c1: "#1f3f6f", c2: "#ffffff", stadium: "استاد الإسكندرية", cap: 13000 },
+    { id: "cegy214", name: "دمنهور", short: "دمنهور", country: "EGY", tier: 2, region: "EGY", rep: 55, c1: "#6f1f3f", c2: "#ffffff", stadium: "استاد دمنهور", cap: 6000 },
+    { id: "cegy215", name: "شربين", short: "شربين", country: "EGY", tier: 2, region: "EGY", rep: 55, c1: "#2f5f3f", c2: "#ffffff", stadium: "استاد شربين", cap: 4000 },
+    { id: "cegy216", name: "طنطا", short: "طنطا", country: "EGY", tier: 2, region: "EGY", rep: 54, c1: "#1f5f6f", c2: "#ffffff", stadium: "استاد طنطا", cap: 8000 },
+    { id: "cegy217", name: "الحمام", short: "الحمام", country: "EGY", tier: 2, region: "EGY", rep: 53, c1: "#5f5f1f", c2: "#ffffff", stadium: "استاد الحمام", cap: 3000 },
+    { id: "cegy218", name: "المنيا", short: "المنيا", country: "EGY", tier: 2, region: "EGY", rep: 53, c1: "#7f1f1f", c2: "#ffffff", stadium: "استاد المنيا", cap: 7000 },
+    { id: "city", name: "مانشستر سيتي", short: "السيتي", country: "ENG", tier: 1, region: "ENG", rep: 95, c1: "#6cabdd", c2: "#1c2c5b", stadium: "الاتحاد", cap: 53000 },
+    { id: "arsenal", name: "أرسنال", short: "أرسنال", country: "ENG", tier: 1, region: "ENG", rep: 93, c1: "#ef0107", c2: "#ffffff", stadium: "الإمارات", cap: 60000 },
+    { id: "liverpool", name: "ليفربول", short: "ليفربول", country: "ENG", tier: 1, region: "ENG", rep: 94, c1: "#c8102e", c2: "#00b2a9", stadium: "أنفيلد", cap: 61000 },
+    { id: "manutd", name: "مانشستر يونايتد", short: "يونايتد", country: "ENG", tier: 1, region: "ENG", rep: 89, c1: "#da291c", c2: "#fbe122", stadium: "أولد ترافورد", cap: 74000 },
+    { id: "chelsea", name: "تشيلسي", short: "تشيلسي", country: "ENG", tier: 1, region: "ENG", rep: 89, c1: "#034694", c2: "#ffffff", stadium: "ستامفورد بريدج", cap: 40000 },
+    { id: "tottenham", name: "توتنهام", short: "توتنهام", country: "ENG", tier: 1, region: "ENG", rep: 86, c1: "#f2f2f2", c2: "#132257", stadium: "توتنهام هوتسبير", cap: 62000 },
+    { id: "newcastle", name: "نيوكاسل", short: "نيوكاسل", country: "ENG", tier: 1, region: "ENG", rep: 85, c1: "#241f20", c2: "#ffffff", stadium: "سانت جيمس بارك", cap: 52000 },
+    { id: "villa", name: "أستون فيلا", short: "فيلا", country: "ENG", tier: 1, region: "ENG", rep: 84, c1: "#95bfe5", c2: "#670e36", stadium: "فيلا بارك", cap: 42000 },
+    { id: "brighton", name: "برايتون", short: "برايتون", country: "ENG", tier: 1, region: "ENG", rep: 82, c1: "#0057b8", c2: "#ffffff", stadium: "أمكس", cap: 31000 },
+    { id: "westham", name: "وست هام", short: "وست هام", country: "ENG", tier: 1, region: "ENG", rep: 81, c1: "#7a263a", c2: "#1bb1e7", stadium: "لندن", cap: 62000 },
+    { id: "ceng111", name: "كريستال بالاس", short: "بالاس", country: "ENG", tier: 1, region: "ENG", rep: 79, c1: "#1b458f", c2: "#c4122e", stadium: "سيلهرست بارك", cap: 25000 },
+    { id: "ceng112", name: "إيفرتون", short: "إيفرتون", country: "ENG", tier: 1, region: "ENG", rep: 79, c1: "#003399", c2: "#ffffff", stadium: "جوديسون بارك", cap: 39000 },
+    { id: "ceng113", name: "فولهام", short: "فولهام", country: "ENG", tier: 1, region: "ENG", rep: 78, c1: "#ffffff", c2: "#000000", stadium: "كرافن كوتيج", cap: 22000 },
+    { id: "ceng114", name: "برينتفورد", short: "برينتفورد", country: "ENG", tier: 1, region: "ENG", rep: 77, c1: "#e30613", c2: "#ffffff", stadium: "بريانت ماتش", cap: 17000 },
+    { id: "ceng115", name: "نوتنغهام فورست", short: "فورست", country: "ENG", tier: 1, region: "ENG", rep: 77, c1: "#dd0000", c2: "#ffffff", stadium: "سيتي جراوند", cap: 30000 },
+    { id: "ceng116", name: "بورنموث", short: "بورنموث", country: "ENG", tier: 1, region: "ENG", rep: 75, c1: "#da291c", c2: "#000000", stadium: "فيتاليتي", cap: 11000 },
+    { id: "ceng117", name: "ولفرهامبتون", short: "وولفز", country: "ENG", tier: 1, region: "ENG", rep: 76, c1: "#fdb913", c2: "#231f20", stadium: "مولينو", cap: 31000 },
+    { id: "ceng118", name: "ليستر سيتي", short: "ليستر", country: "ENG", tier: 1, region: "ENG", rep: 76, c1: "#003090", c2: "#fdbe11", stadium: "كينج باور", cap: 32000 },
+    { id: "ceng119", name: "ليدز يونايتد", short: "ليدز", country: "ENG", tier: 1, region: "ENG", rep: 75, c1: "#ffffff", c2: "#1d428a", stadium: "إيلاند رود", cap: 37000 },
+    { id: "ceng120", name: "ساوثهامبتون", short: "ساوثهامبتون", country: "ENG", tier: 1, region: "ENG", rep: 73, c1: "#d71920", c2: "#130c0e", stadium: "سانت ماري", cap: 32000 },
+    { id: "ceng201", name: "بيرنلي", short: "بيرنلي", country: "ENG", tier: 2, region: "ENG", rep: 72, c1: "#6c1d45", c2: "#99d6ea", stadium: "تيرف مور", cap: 21000 },
+    { id: "ceng202", name: "شيفيلد يونايتد", short: "شيفيلد", country: "ENG", tier: 2, region: "ENG", rep: 71, c1: "#ee2737", c2: "#000000", stadium: "برامال لين", cap: 32000 },
+    { id: "ceng203", name: "نورويتش سيتي", short: "نورويتش", country: "ENG", tier: 2, region: "ENG", rep: 70, c1: "#fff200", c2: "#00a650", stadium: "كارو رود", cap: 27000 },
+    { id: "ceng204", name: "واتفورد", short: "واتفورد", country: "ENG", tier: 2, region: "ENG", rep: 69, c1: "#fbee23", c2: "#ed2127", stadium: "فيكارج رود", cap: 22000 },
+    { id: "ceng205", name: "ميدلسبره", short: "ميدلسبره", country: "ENG", tier: 2, region: "ENG", rep: 68, c1: "#e21c38", c2: "#ffffff", stadium: "ريفرسايد", cap: 34000 },
+    { id: "ceng206", name: "كوفنتري", short: "كوفنتري", country: "ENG", tier: 2, region: "ENG", rep: 67, c1: "#6bc4e8", c2: "#0b1c3d", stadium: "كوفنتري أرينا", cap: 32000 },
+    { id: "ceng207", name: "ستوك سيتي", short: "ستوك", country: "ENG", tier: 2, region: "ENG", rep: 66, c1: "#e03a3e", c2: "#ffffff", stadium: "بيت365", cap: 30000 },
+    { id: "ceng208", name: "سوانزي", short: "سوانزي", country: "ENG", tier: 2, region: "ENG", rep: 65, c1: "#ffffff", c2: "#000000", stadium: "ليبرتي", cap: 21000 },
+    { id: "ceng209", name: "كارديف سيتي", short: "كارديف", country: "ENG", tier: 2, region: "ENG", rep: 65, c1: "#0070b5", c2: "#ffffff", stadium: "كارديف سيتي", cap: 33000 },
+    { id: "ceng210", name: "بريستون", short: "بريستون", country: "ENG", tier: 2, region: "ENG", rep: 64, c1: "#ffffff", c2: "#1b3a6b", stadium: "ديب ديل", cap: 23000 },
+    { id: "ceng211", name: "ميلوول", short: "ميلوول", country: "ENG", tier: 2, region: "ENG", rep: 63, c1: "#001e5e", c2: "#ffffff", stadium: "ذا دين", cap: 20000 },
+    { id: "ceng212", name: "هال سيتي", short: "هال", country: "ENG", tier: 2, region: "ENG", rep: 63, c1: "#f5a12d", c2: "#000000", stadium: "إم كيه إم", cap: 25000 },
+    { id: "ceng213", name: "بلاكبيرن", short: "بلاكبيرن", country: "ENG", tier: 2, region: "ENG", rep: 62, c1: "#009ee0", c2: "#ffffff", stadium: "إيوود بارك", cap: 31000 },
+    { id: "ceng214", name: "بريستول سيتي", short: "بريستول", country: "ENG", tier: 2, region: "ENG", rep: 62, c1: "#e31b23", c2: "#ffffff", stadium: "أشتون جيت", cap: 27000 },
+    { id: "ceng215", name: "ريدينغ", short: "ريدينغ", country: "ENG", tier: 2, region: "ENG", rep: 61, c1: "#004494", c2: "#ffffff", stadium: "سيليكت كار", cap: 24000 },
+    { id: "ceng216", name: "ديربي كاونتي", short: "ديربي", country: "ENG", tier: 2, region: "ENG", rep: 61, c1: "#ffffff", c2: "#000000", stadium: "برايد بارك", cap: 33000 },
+    { id: "ceng217", name: "بورتسموث", short: "بورتسموث", country: "ENG", tier: 2, region: "ENG", rep: 60, c1: "#001489", c2: "#ffffff", stadium: "فراتون بارك", cap: 20000 },
+    { id: "ceng218", name: "إيبسويتش", short: "إيبسويتش", country: "ENG", tier: 2, region: "ENG", rep: 60, c1: "#3a64a3", c2: "#ffffff", stadium: "بورتمان رود", cap: 30000 },
+    { id: "ceng219", name: "بليموث", short: "بليموث", country: "ENG", tier: 2, region: "ENG", rep: 58, c1: "#00563b", c2: "#ffffff", stadium: "هوم بارك", cap: 17000 },
+    { id: "ceng220", name: "روثرهام", short: "روثرهام", country: "ENG", tier: 2, region: "ENG", rep: 57, c1: "#e30613", c2: "#ffffff", stadium: "نيويورك", cap: 12000 },
+    { id: "real", name: "ريال مدريد", short: "ريال", country: "ESP", tier: 1, region: "ESP", rep: 96, c1: "#f2f2f2", c2: "#e0b32a", stadium: "سانتياجو برنابيو", cap: 81000 },
+    { id: "barca", name: "برشلونة", short: "برشلونة", country: "ESP", tier: 1, region: "ESP", rep: 95, c1: "#a50044", c2: "#004d98", stadium: "كامب نو", cap: 99000 },
+    { id: "atletico", name: "أتلتيكو مدريد", short: "أتلتيكو", country: "ESP", tier: 1, region: "ESP", rep: 89, c1: "#cb3524", c2: "#ffffff", stadium: "متروبوليتانو", cap: 68000 },
+    { id: "bilbao", name: "أتلتيك بلباو", short: "بلباو", country: "ESP", tier: 1, region: "ESP", rep: 84, c1: "#ee2523", c2: "#ffffff", stadium: "سان ماميس", cap: 53000 },
+    { id: "sociedad", name: "ريال سوسيداد", short: "سوسيداد", country: "ESP", tier: 1, region: "ESP", rep: 83, c1: "#0067b1", c2: "#ffffff", stadium: "أنويتا", cap: 39000 },
+    { id: "villarreal", name: "فياريال", short: "فياريال", country: "ESP", tier: 1, region: "ESP", rep: 83, c1: "#ffe667", c2: "#005187", stadium: "لا سيراميكا", cap: 23000 },
+    { id: "betis", name: "ريال بيتيس", short: "بيتيس", country: "ESP", tier: 1, region: "ESP", rep: 82, c1: "#00954c", c2: "#ffffff", stadium: "بينيتو فيامارين", cap: 60000 },
+    { id: "sevilla", name: "إشبيلية", short: "إشبيلية", country: "ESP", tier: 1, region: "ESP", rep: 82, c1: "#ffffff", c2: "#d81920", stadium: "رامون سانشيز بيزخوان", cap: 43000 },
+    { id: "valencia", name: "فالنسيا", short: "فالنسيا", country: "ESP", tier: 1, region: "ESP", rep: 81, c1: "#ffffff", c2: "#f18e00", stadium: "ميستايا", cap: 49000 },
+    { id: "girona", name: "جيرونا", short: "جيرونا", country: "ESP", tier: 1, region: "ESP", rep: 78, c1: "#cd2534", c2: "#ffffff", stadium: "مونتيليفي", cap: 14000 },
+    { id: "cesp111", name: "سيلتا فيجو", short: "سيلتا", country: "ESP", tier: 1, region: "ESP", rep: 77, c1: "#8ac3ee", c2: "#ffffff", stadium: "بالايدوس", cap: 29000 },
+    { id: "cesp112", name: "أوساسونا", short: "أوساسونا", country: "ESP", tier: 1, region: "ESP", rep: 76, c1: "#d91a21", c2: "#0a346f", stadium: "ال سادار", cap: 23000 },
+    { id: "cesp113", name: "رايو فاييكانو", short: "رايو", country: "ESP", tier: 1, region: "ESP", rep: 75, c1: "#ffffff", c2: "#e53027", stadium: "فاليكاس", cap: 14000 },
+    { id: "cesp114", name: "مايوركا", short: "مايوركا", country: "ESP", tier: 1, region: "ESP", rep: 75, c1: "#e20613", c2: "#000000", stadium: "سون مواش", cap: 23000 },
+    { id: "cesp115", name: "خيتافي", short: "خيتافي", country: "ESP", tier: 1, region: "ESP", rep: 74, c1: "#005999", c2: "#ffffff", stadium: "كولسيوم", cap: 17000 },
+    { id: "cesp116", name: "ألافيس", short: "ألافيس", country: "ESP", tier: 1, region: "ESP", rep: 73, c1: "#0761af", c2: "#ffffff", stadium: "مينديزوروزا", cap: 19000 },
+    { id: "cesp117", name: "إسبانيول", short: "إسبانيول", country: "ESP", tier: 1, region: "ESP", rep: 73, c1: "#0072bc", c2: "#ffffff", stadium: "كورنيا", cap: 40000 },
+    { id: "cesp118", name: "لاس بالماس", short: "لاس بالماس", country: "ESP", tier: 1, region: "ESP", rep: 71, c1: "#ffe400", c2: "#0055a5", stadium: "جران كاناريا", cap: 32000 },
+    { id: "cesp119", name: "ليغانيس", short: "ليغانيس", country: "ESP", tier: 1, region: "ESP", rep: 70, c1: "#005ca9", c2: "#ffffff", stadium: "بوتاركي", cap: 12000 },
+    { id: "cesp120", name: "بلد الوليد", short: "بلد الوليد", country: "ESP", tier: 1, region: "ESP", rep: 69, c1: "#921131", c2: "#ffffff", stadium: "خوسيه زوريا", cap: 27000 },
+    { id: "cesp201", name: "راسينغ سانتاندير", short: "راسينغ", country: "ESP", tier: 2, region: "ESP", rep: 67, c1: "#ffffff", c2: "#00843d", stadium: "ال ساردينيرو", cap: 22000 },
+    { id: "cesp202", name: "ريال سرقسطة", short: "سرقسطة", country: "ESP", tier: 2, region: "ESP", rep: 67, c1: "#ffffff", c2: "#004a9c", stadium: "لا روماريدا", cap: 33000 },
+    { id: "cesp203", name: "سبورتنغ خيخون", short: "خيخون", country: "ESP", tier: 2, region: "ESP", rep: 66, c1: "#ffffff", c2: "#e2231a", stadium: "ال مولينون", cap: 30000 },
+    { id: "cesp204", name: "ديبورتيفو", short: "ديبورتيفو", country: "ESP", tier: 2, region: "ESP", rep: 65, c1: "#0b5aa5", c2: "#ffffff", stadium: "ريازور", cap: 32000 },
+    { id: "cesp205", name: "ليفانتي", short: "ليفانتي", country: "ESP", tier: 2, region: "ESP", rep: 64, c1: "#004b9b", c2: "#b4053a", stadium: "سيوتات دي فالنسيا", cap: 26000 },
+    { id: "cesp206", name: "ألميريا", short: "ألميريا", country: "ESP", tier: 2, region: "ESP", rep: 64, c1: "#e30613", c2: "#ffffff", stadium: "الألعاب المتوسطية", cap: 15000 },
+    { id: "cesp207", name: "غرناطة", short: "غرناطة", country: "ESP", tier: 2, region: "ESP", rep: 63, c1: "#c4122e", c2: "#ffffff", stadium: "لوس كارمينيس", cap: 19000 },
+    { id: "cesp208", name: "قادش", short: "قادش", country: "ESP", tier: 2, region: "ESP", rep: 63, c1: "#ffd700", c2: "#0033a0", stadium: "نويفو ميراندييا", cap: 20000 },
+    { id: "cesp209", name: "هويسكا", short: "هويسكا", country: "ESP", tier: 2, region: "ESP", rep: 61, c1: "#004a9c", c2: "#ffffff", stadium: "ال الكوراس", cap: 7600 },
+    { id: "cesp210", name: "تينيريفي", short: "تينيريفي", country: "ESP", tier: 2, region: "ESP", rep: 61, c1: "#0055a5", c2: "#ffffff", stadium: "هيليودورو", cap: 22000 },
+    { id: "cesp211", name: "إيبار", short: "إيبار", country: "ESP", tier: 2, region: "ESP", rep: 60, c1: "#004a9c", c2: "#e30613", stadium: "إيبوروا", cap: 7000 },
+    { id: "cesp212", name: "مالقا", short: "مالقا", country: "ESP", tier: 2, region: "ESP", rep: 60, c1: "#0055a5", c2: "#ffffff", stadium: "لا روزاليدا", cap: 30000 },
+    { id: "cesp213", name: "ألباسيتي", short: "ألباسيتي", country: "ESP", tier: 2, region: "ESP", rep: 58, c1: "#ffffff", c2: "#0033a0", stadium: "كارلوس بلمونتي", cap: 17000 },
+    { id: "cesp214", name: "بورغوس", short: "بورغوس", country: "ESP", tier: 2, region: "ESP", rep: 58, c1: "#ffffff", c2: "#000000", stadium: "ال بلانتير", cap: 12000 },
+    { id: "cesp215", name: "كارتاخينا", short: "كارتاخينا", country: "ESP", tier: 2, region: "ESP", rep: 57, c1: "#000000", c2: "#ffffff", stadium: "كارتاجونوفا", cap: 15000 },
+    { id: "cesp216", name: "إلتشي", short: "إلتشي", country: "ESP", tier: 2, region: "ESP", rep: 57, c1: "#ffffff", c2: "#007a33", stadium: "مارتينيز فاليرو", cap: 31000 },
+    { id: "cesp217", name: "أندورا", short: "أندورا", country: "ESP", tier: 2, region: "ESP", rep: 56, c1: "#ffd700", c2: "#0033a0", stadium: "إستادي ناسيونال", cap: 5000 },
+    { id: "cesp218", name: "ميرانديس", short: "ميرانديس", country: "ESP", tier: 2, region: "ESP", rep: 55, c1: "#e30613", c2: "#000000", stadium: "أندوفا", cap: 6000 },
+    { id: "cesp219", name: "ريال أوفييدو", short: "أوفييدو", country: "ESP", tier: 2, region: "ESP", rep: 55, c1: "#0055a5", c2: "#ffffff", stadium: "كارلوس تارتيري", cap: 30000 },
+    { id: "cesp220", name: "كاستيون", short: "كاستيون", country: "ESP", tier: 2, region: "ESP", rep: 54, c1: "#000000", c2: "#ffffff", stadium: "كاستاليا", cap: 15000 },
+    { id: "inter", name: "إنتر ميلان", short: "إنتر", country: "ITA", tier: 1, region: "ITA", rep: 92, c1: "#0068a8", c2: "#111111", stadium: "سان سيرو", cap: 80000 },
+    { id: "milan", name: "ميلان", short: "ميلان", country: "ITA", tier: 1, region: "ITA", rep: 90, c1: "#fb090b", c2: "#111111", stadium: "سان سيرو", cap: 80000 },
+    { id: "juve", name: "يوفنتوس", short: "يوفنتوس", country: "ITA", tier: 1, region: "ITA", rep: 90, c1: "#ffffff", c2: "#111111", stadium: "أليانز", cap: 41000 },
+    { id: "napoli", name: "نابولي", short: "نابولي", country: "ITA", tier: 1, region: "ITA", rep: 89, c1: "#12a0d7", c2: "#ffffff", stadium: "دييجو مارادونا", cap: 54000 },
+    { id: "roma", name: "روما", short: "روما", country: "ITA", tier: 1, region: "ITA", rep: 86, c1: "#8e1f2f", c2: "#f0bc42", stadium: "الأولمبي", cap: 70000 },
+    { id: "lazio", name: "لاتسيو", short: "لاتسيو", country: "ITA", tier: 1, region: "ITA", rep: 85, c1: "#87d8f7", c2: "#ffffff", stadium: "الأولمبي", cap: 70000 },
+    { id: "atalanta", name: "أتالانتا", short: "أتالانتا", country: "ITA", tier: 1, region: "ITA", rep: 85, c1: "#1e71b8", c2: "#000000", stadium: "جيويس", cap: 25000 },
+    { id: "fiorentina", name: "فيورنتينا", short: "فيورنتينا", country: "ITA", tier: 1, region: "ITA", rep: 82, c1: "#592c82", c2: "#ffffff", stadium: "أرتميو فرانكي", cap: 43000 },
+    { id: "cita109", name: "بولونيا", short: "بولونيا", country: "ITA", tier: 1, region: "ITA", rep: 80, c1: "#a21c26", c2: "#1a2f5a", stadium: "ريناتو دال آرا", cap: 38000 },
+    { id: "cita110", name: "تورينو", short: "تورينو", country: "ITA", tier: 1, region: "ITA", rep: 78, c1: "#8a1e03", c2: "#ffffff", stadium: "الأولمبي الكبير", cap: 28000 },
+    { id: "cita111", name: "أودينيزي", short: "أودينيزي", country: "ITA", tier: 1, region: "ITA", rep: 77, c1: "#000000", c2: "#ffffff", stadium: "داتشيا أرينا", cap: 25000 },
+    { id: "cita112", name: "جنوى", short: "جنوى", country: "ITA", tier: 1, region: "ITA", rep: 75, c1: "#a81c2b", c2: "#1c3f94", stadium: "لويجي فيراريس", cap: 36000 },
+    { id: "cita113", name: "ليتشي", short: "ليتشي", country: "ITA", tier: 1, region: "ITA", rep: 73, c1: "#ffe400", c2: "#d2001e", stadium: "فيا ديل ماري", cap: 31000 },
+    { id: "cita114", name: "كالياري", short: "كالياري", country: "ITA", tier: 1, region: "ITA", rep: 73, c1: "#b1192b", c2: "#1c3f94", stadium: "أونيبول", cap: 16000 },
+    { id: "cita115", name: "إمبولي", short: "إمبولي", country: "ITA", tier: 1, region: "ITA", rep: 72, c1: "#00579c", c2: "#ffffff", stadium: "كاستيلاني", cap: 16000 },
+    { id: "cita116", name: "هيلاس فيرونا", short: "فيرونا", country: "ITA", tier: 1, region: "ITA", rep: 72, c1: "#ffe400", c2: "#1c3f94", stadium: "بينتيغودي", cap: 39000 },
+    { id: "cita117", name: "مونزا", short: "مونزا", country: "ITA", tier: 1, region: "ITA", rep: 70, c1: "#e30613", c2: "#ffffff", stadium: "بريانتيو", cap: 18000 },
+    { id: "cita118", name: "كومو", short: "كومو", country: "ITA", tier: 1, region: "ITA", rep: 70, c1: "#0055a5", c2: "#ffffff", stadium: "سينيغاليا", cap: 13000 },
+    { id: "cita119", name: "بارما", short: "بارما", country: "ITA", tier: 1, region: "ITA", rep: 69, c1: "#ffe400", c2: "#1c3f94", stadium: "إنيو تارديني", cap: 22000 },
+    { id: "cita120", name: "فينيسيا", short: "فينيسيا", country: "ITA", tier: 1, region: "ITA", rep: 68, c1: "#000000", c2: "#f58220", stadium: "بينزو", cap: 11000 },
+    { id: "cita201", name: "سامبدوريا", short: "سامبدوريا", country: "ITA", tier: 2, region: "ITA", rep: 66, c1: "#0055a5", c2: "#ffffff", stadium: "لويجي فيراريس", cap: 36000 },
+    { id: "cita202", name: "ساليرنيتانا", short: "ساليرنو", country: "ITA", tier: 2, region: "ITA", rep: 65, c1: "#6b1c2b", c2: "#ffffff", stadium: "أريتشي", cap: 37000 },
+    { id: "cita203", name: "سبيزيا", short: "سبيزيا", country: "ITA", tier: 2, region: "ITA", rep: 63, c1: "#ffffff", c2: "#000000", stadium: "ألبرتو بيكو", cap: 10000 },
+    { id: "cita204", name: "باري", short: "باري", country: "ITA", tier: 2, region: "ITA", rep: 62, c1: "#ffffff", c2: "#d2001e", stadium: "سان نيكولا", cap: 58000 },
+    { id: "cita205", name: "بريشيا", short: "بريشيا", country: "ITA", tier: 2, region: "ITA", rep: 62, c1: "#0055a5", c2: "#ffffff", stadium: "ماريو ريغامونتي", cap: 16000 },
+    { id: "cita206", name: "باليرمو", short: "باليرمو", country: "ITA", tier: 2, region: "ITA", rep: 61, c1: "#e8a0b4", c2: "#000000", stadium: "رينزو باربيرا", cap: 36000 },
+    { id: "cita207", name: "كاتانيا", short: "كاتانيا", country: "ITA", tier: 2, region: "ITA", rep: 60, c1: "#1c6bb0", c2: "#e30613", stadium: "أنجيلو ماسيمينو", cap: 23000 },
+    { id: "cita208", name: "كروتوني", short: "كروتوني", country: "ITA", tier: 2, region: "ITA", rep: 59, c1: "#e30613", c2: "#1c3f94", stadium: "إزيو شييدا", cap: 16000 },
+    { id: "cita209", name: "بيسكارا", short: "بيسكارا", country: "ITA", tier: 2, region: "ITA", rep: 59, c1: "#0055a5", c2: "#ffffff", stadium: "أدرياتيكو", cap: 20000 },
+    { id: "cita210", name: "سبال", short: "سبال", country: "ITA", tier: 2, region: "ITA", rep: 58, c1: "#0055a5", c2: "#ffffff", stadium: "باولو مازا", cap: 16000 },
+    { id: "cita211", name: "تشيزينا", short: "تشيزينا", country: "ITA", tier: 2, region: "ITA", rep: 57, c1: "#ffffff", c2: "#000000", stadium: "مانوزي", cap: 23000 },
+    { id: "cita212", name: "أسكولي", short: "أسكولي", country: "ITA", tier: 2, region: "ITA", rep: 57, c1: "#000000", c2: "#ffffff", stadium: "ديل دوكا", cap: 20000 },
+    { id: "cita213", name: "ريجينا", short: "ريجينا", country: "ITA", tier: 2, region: "ITA", rep: 56, c1: "#6b1c2b", c2: "#ffffff", stadium: "غرانيلو", cap: 27000 },
+    { id: "cita214", name: "كوزنسا", short: "كوزنسا", country: "ITA", tier: 2, region: "ITA", rep: 56, c1: "#e30613", c2: "#1c3f94", stadium: "سان فيتو", cap: 20000 },
+    { id: "cita215", name: "مودينا", short: "مودينا", country: "ITA", tier: 2, region: "ITA", rep: 55, c1: "#ffe400", c2: "#1c3f94", stadium: "ألبرتو براليا", cap: 21000 },
+    { id: "cita216", name: "فروزينوني", short: "فروزينوني", country: "ITA", tier: 2, region: "ITA", rep: 55, c1: "#ffe400", c2: "#1c3f94", stadium: "ستيرلينو", cap: 16000 },
+    { id: "cita217", name: "بيروجيا", short: "بيروجيا", country: "ITA", tier: 2, region: "ITA", rep: 54, c1: "#e30613", c2: "#ffffff", stadium: "ريناتو كوري", cap: 23000 },
+    { id: "cita218", name: "تيرنانا", short: "تيرنانا", country: "ITA", tier: 2, region: "ITA", rep: 54, c1: "#007a33", c2: "#ffffff", stadium: "ليبراتي", cap: 20000 },
+    { id: "cita219", name: "كريمونيزي", short: "كريمونيزي", country: "ITA", tier: 2, region: "ITA", rep: 53, c1: "#8a1e1e", c2: "#ffffff", stadium: "زيني", cap: 20000 },
+    { id: "cita220", name: "بادوفا", short: "بادوفا", country: "ITA", tier: 2, region: "ITA", rep: 53, c1: "#e30613", c2: "#ffffff", stadium: "يوجانيو", cap: 32000 },
+    { id: "psg", name: "باريس سان جيرمان", short: "باريس", country: "FRA", tier: 1, region: "FRA", rep: 94, c1: "#004170", c2: "#da291c", stadium: "بارك دي برانس", cap: 48000 },
+    { id: "marseille", name: "مارسيليا", short: "مارسيليا", country: "FRA", tier: 1, region: "FRA", rep: 85, c1: "#ffffff", c2: "#2faee0", stadium: "فيلودروم", cap: 67000 },
+    { id: "monaco", name: "موناكو", short: "موناكو", country: "FRA", tier: 1, region: "FRA", rep: 84, c1: "#e63946", c2: "#ffffff", stadium: "لويس الثاني", cap: 18000 },
+    { id: "lille", name: "ليل", short: "ليل", country: "FRA", tier: 1, region: "FRA", rep: 82, c1: "#e30613", c2: "#1c3f94", stadium: "بيير موروا", cap: 50000 },
+    { id: "lyon", name: "ليون", short: "ليون", country: "FRA", tier: 1, region: "FRA", rep: 81, c1: "#ffffff", c2: "#1c3f94", stadium: "غروباما", cap: 59000 },
+    { id: "nice", name: "نيس", short: "نيس", country: "FRA", tier: 1, region: "FRA", rep: 79, c1: "#e30613", c2: "#000000", stadium: "أليانز ريفييرا", cap: 35000 },
+    { id: "lens", name: "لانس", short: "لانس", country: "FRA", tier: 1, region: "FRA", rep: 78, c1: "#ffe400", c2: "#e30613", stadium: "بولايرت", cap: 38000 },
+    { id: "rennes", name: "رين", short: "رين", country: "FRA", tier: 1, region: "FRA", rep: 78, c1: "#e30613", c2: "#000000", stadium: "رواز بارك", cap: 29000 },
+    { id: "cfra109", name: "ستراسبورغ", short: "ستراسبورغ", country: "FRA", tier: 1, region: "FRA", rep: 75, c1: "#0055a5", c2: "#ffffff", stadium: "لا مينو", cap: 29000 },
+    { id: "cfra110", name: "تولوز", short: "تولوز", country: "FRA", tier: 1, region: "FRA", rep: 74, c1: "#5b2a86", c2: "#ffffff", stadium: "تولوز", cap: 33000 },
+    { id: "cfra111", name: "مونبلييه", short: "مونبلييه", country: "FRA", tier: 1, region: "FRA", rep: 73, c1: "#0055a5", c2: "#f58220", stadium: "لا موسون", cap: 32000 },
+    { id: "cfra112", name: "نانت", short: "نانت", country: "FRA", tier: 1, region: "FRA", rep: 73, c1: "#ffe400", c2: "#007a33", stadium: "لا بوجوار", cap: 37000 },
+    { id: "cfra113", name: "بريست", short: "بريست", country: "FRA", tier: 1, region: "FRA", rep: 72, c1: "#e30613", c2: "#ffffff", stadium: "فرانسيس لو بلي", cap: 15000 },
+    { id: "cfra114", name: "رينس", short: "رينس", country: "FRA", tier: 1, region: "FRA", rep: 71, c1: "#e30613", c2: "#ffffff", stadium: "أوغست دولون", cap: 21000 },
+    { id: "cfra115", name: "سانت إتيان", short: "سانت إتيان", country: "FRA", tier: 1, region: "FRA", rep: 70, c1: "#007a33", c2: "#ffffff", stadium: "جوفروا جيشار", cap: 41000 },
+    { id: "cfra116", name: "أوكسير", short: "أوكسير", country: "FRA", tier: 1, region: "FRA", rep: 69, c1: "#0055a5", c2: "#ffffff", stadium: "أبي ديشامب", cap: 21000 },
+    { id: "cfra117", name: "أنجيه", short: "أنجيه", country: "FRA", tier: 1, region: "FRA", rep: 68, c1: "#000000", c2: "#ffffff", stadium: "ريموند كوبا", cap: 18000 },
+    { id: "cfra118", name: "لوهافر", short: "لوهافر", country: "FRA", tier: 1, region: "FRA", rep: 68, c1: "#87c6e8", c2: "#1c3f94", stadium: "أوشيان", cap: 25000 },
+    { id: "cfra201", name: "بوردو", short: "بوردو", country: "FRA", tier: 2, region: "FRA", rep: 66, c1: "#1c3f94", c2: "#ffffff", stadium: "ماتمور أتلانتيك", cap: 42000 },
+    { id: "cfra202", name: "ميتز", short: "ميتز", country: "FRA", tier: 2, region: "FRA", rep: 65, c1: "#6b1c2b", c2: "#ffffff", stadium: "سان سيمفوريان", cap: 30000 },
+    { id: "cfra203", name: "لوريان", short: "لوريان", country: "FRA", tier: 2, region: "FRA", rep: 64, c1: "#f58220", c2: "#000000", stadium: "موستوار", cap: 18000 },
+    { id: "cfra204", name: "كليرمون", short: "كليرمون", country: "FRA", tier: 2, region: "FRA", rep: 63, c1: "#e30613", c2: "#1c3f94", stadium: "غابرييل مونبيد", cap: 12000 },
+    { id: "cfra205", name: "باستيا", short: "باستيا", country: "FRA", tier: 2, region: "FRA", rep: 62, c1: "#0055a5", c2: "#ffffff", stadium: "أرماند سيزار", cap: 16000 },
+    { id: "cfra206", name: "كاين", short: "كاين", country: "FRA", tier: 2, region: "FRA", rep: 61, c1: "#e30613", c2: "#1c3f94", stadium: "ميشيل دورنانو", cap: 21000 },
+    { id: "cfra207", name: "غانغان", short: "غانغان", country: "FRA", tier: 2, region: "FRA", rep: 60, c1: "#e30613", c2: "#000000", stadium: "رودورو", cap: 18000 },
+    { id: "cfra208", name: "أميان", short: "أميان", country: "FRA", tier: 2, region: "FRA", rep: 60, c1: "#ffffff", c2: "#000000", stadium: "لا ليكورن", cap: 12000 },
+    { id: "cfra209", name: "تروا", short: "تروا", country: "FRA", tier: 2, region: "FRA", rep: 59, c1: "#0055a5", c2: "#ffffff", stadium: "أوب", cap: 20000 },
+    { id: "cfra210", name: "غرونوبل", short: "غرونوبل", country: "FRA", tier: 2, region: "FRA", rep: 58, c1: "#0055a5", c2: "#ffffff", stadium: "بارك دي سبور", cap: 20000 },
+    { id: "cfra211", name: "أجاكسيو", short: "أجاكسيو", country: "FRA", tier: 2, region: "FRA", rep: 58, c1: "#ffffff", c2: "#e30613", stadium: "فرانسوا كوتي", cap: 10000 },
+    { id: "cfra212", name: "ديجون", short: "ديجون", country: "FRA", tier: 2, region: "FRA", rep: 57, c1: "#e30613", c2: "#ffffff", stadium: "غاستون جيرار", cap: 16000 },
+    { id: "cfra213", name: "باريس إف سي", short: "باريس إف سي", country: "FRA", tier: 2, region: "FRA", rep: 56, c1: "#0055a5", c2: "#ffffff", stadium: "شارليتي", cap: 20000 },
+    { id: "cfra214", name: "روديز", short: "روديز", country: "FRA", tier: 2, region: "FRA", rep: 55, c1: "#e30613", c2: "#000000", stadium: "بول لينيون", cap: 6000 },
+    { id: "cfra215", name: "بولوني", short: "بولوني", country: "FRA", tier: 2, region: "FRA", rep: 55, c1: "#e30613", c2: "#ffffff", stadium: "ليبراسيون", cap: 15000 },
+    { id: "cfra216", name: "مارتيغ", short: "مارتيغ", country: "FRA", tier: 2, region: "FRA", rep: 54, c1: "#0055a5", c2: "#ffffff", stadium: "فرانسيس توركان", cap: 9000 },
+    { id: "cfra217", name: "أنيسي", short: "أنيسي", country: "FRA", tier: 2, region: "FRA", rep: 53, c1: "#e30613", c2: "#ffffff", stadium: "بارك دي سبور", cap: 15000 },
+    { id: "cfra218", name: "لافال", short: "لافال", country: "FRA", tier: 2, region: "FRA", rep: 53, c1: "#f58220", c2: "#000000", stadium: "فرانسيس لو باس", cap: 18000 }
   ];
 
-  var REGIONS = {
-    EGY: { name: 'الدوري المصري', cup: 'كأس مصر', country: 'مصر' },
-    EUR: { name: 'الدوري الأوروبي', cup: 'كأس أوروبا', country: 'أوروبا' }
-  };
+  var LEAGUES = [
+    { id: "EGY1", country: "EGY", tier: 1, name: "الدوري المصري", size: 18 },
+    { id: "EGY2", country: "EGY", tier: 2, name: "دوري المحترفين", size: 18 },
+    { id: "ENG1", country: "ENG", tier: 1, name: "الدوري الإنجليزي", size: 20 },
+    { id: "ENG2", country: "ENG", tier: 2, name: "التشامبيونشيب", size: 20 },
+    { id: "ESP1", country: "ESP", tier: 1, name: "الدوري الإسباني", size: 20 },
+    { id: "ESP2", country: "ESP", tier: 2, name: "الدرجة الثانية", size: 20 },
+    { id: "ITA1", country: "ITA", tier: 1, name: "الدوري الإيطالي", size: 20 },
+    { id: "ITA2", country: "ITA", tier: 2, name: "الدرجة الثانية", size: 20 },
+    { id: "FRA1", country: "FRA", tier: 1, name: "الدوري الفرنسي", size: 18 },
+    { id: "FRA2", country: "FRA", tier: 2, name: "الدرجة الثانية", size: 18 }
+  ];
+
+  var COUNTRIES = [
+    { code: "EGY", name: "مصر", flag: "🇪🇬", tiers: ["EGY1", "EGY2"] },
+    { code: "ENG", name: "إنجلترا", flag: "🏴", tiers: ["ENG1", "ENG2"] },
+    { code: "ESP", name: "إسبانيا", flag: "🇪🇸", tiers: ["ESP1", "ESP2"] },
+    { code: "ITA", name: "إيطاليا", flag: "🇮🇹", tiers: ["ITA1", "ITA2"] },
+    { code: "FRA", name: "فرنسا", flag: "🇫🇷", tiers: ["FRA1", "FRA2"] }
+  ];
 
   var POSITIONS = ['GK', 'CB', 'LB', 'RB', 'DM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
   var POS_AR = { GK: 'حارس', CB: 'قلب دفاع', LB: 'ظهير أيسر', RB: 'ظهير أيمن', DM: 'وسط مدافع', CM: 'وسط ملعب', CAM: 'صانع ألعاب', LW: 'جناح أيسر', RW: 'جناح أيمن', ST: 'مهاجم' };
@@ -341,8 +521,11 @@ input{font-family:inherit}
     record: ['{player} يدخل تاريخ {club}', 'رقم جديد باسم {player}']
   };
 
+
+
   var DATA = {
-    CLUBS: CLUBS, REGIONS: REGIONS, POSITIONS: POSITIONS, POS_AR: POS_AR, POS_GROUP: POS_GROUP,
+    CLUBS: CLUBS, LEAGUES: LEAGUES, COUNTRIES: COUNTRIES,
+    POSITIONS: POSITIONS, POS_AR: POS_AR, POS_GROUP: POS_GROUP,
     ATTRS: ATTRS, ATTR_AR: ATTR_AR, WEIGHTS: WEIGHTS, FORMATIONS: FORMATIONS,
     FIRST: FIRST, LAST: LAST, FOREIGN_FIRST: FOREIGN_FIRST, FOREIGN_LAST: FOREIGN_LAST,
     COMMENTS: COMMENT_TEMPLATES, NEWS: NEWS_TEMPLATES
@@ -352,7 +535,7 @@ input{font-family:inherit}
   root.DATA = DATA;
 })(typeof window !== 'undefined' ? window : globalThis);
 /* حكاية كورة - engine.js
-   State, players, squads, fixtures, tables, transfers, training, injuries. */
+   State, players, squads, leagues, fixtures, tables, transfers, training, injuries. */
 (function (root) {
   'use strict';
   var D = root.DATA;
@@ -377,7 +560,17 @@ input{font-family:inherit}
     for (var i = 0; i < D.CLUBS.length; i++) if (D.CLUBS[i].id === id) return D.CLUBS[i];
     return null;
   };
-  E.clubsOf = function (region) { return D.CLUBS.filter(function (c) { return c.region === region; }); };
+  E.country = function (code) {
+    for (var i = 0; i < D.COUNTRIES.length; i++) if (D.COUNTRIES[i].code === code) return D.COUNTRIES[i];
+    return null;
+  };
+  E.leagueInfo = function (id) {
+    for (var i = 0; i < D.LEAGUES.length; i++) if (D.LEAGUES[i].id === id) return D.LEAGUES[i];
+    return null;
+  };
+  E.clubsOf = function (code) { return D.CLUBS.filter(function (c) { return c.country === code; }); };
+  E.clubsIn = function (leagueId) { return D.CLUBS.filter(function (c) { return (c.country + c.tier) === leagueId; }); };
+  E.leagueOfClub = function (clubId) { var c = E.club(clubId); return c ? c.country + c.tier : 'EGY1'; };
 
   /* ---------- players ---------- */
   E.overall = function (pos, a) {
@@ -390,20 +583,18 @@ input{font-family:inherit}
     opts = opts || {};
     var pos = opts.pos || pick(r, ['GK', 'CB', 'CB', 'LB', 'RB', 'DM', 'CM', 'CM', 'CAM', 'LW', 'RW', 'ST', 'ST']);
     var age = opts.age || rint(r, 17, 34);
-    var regAdj = club.region === 'EUR' ? 5 : 0;
+    var regAdj = club.country === 'EGY' ? 0 : 5;
     var base = opts.overall || clamp(60 + (club.rep - 62) * 0.52 + regAdj + rint(r, -6, 6) - (age < 21 ? 5 : 0) + (age > 31 ? 2 : 0), 40, 90);
     var attrs = {};
     D.ATTRS.forEach(function (k) { attrs[k] = clamp(base + rint(r, -9, 9), 25, 97); });
-    // positional flavour
     if (pos === 'GK') { attrs.defending = clamp(base + rint(r, 4, 10), 25, 97); attrs.shooting = clamp(base - 25, 20, 70); }
     if (pos === 'ST') { attrs.shooting = clamp(base + rint(r, 5, 12), 25, 97); attrs.defending = clamp(base - 22, 20, 70); }
     if (pos === 'CB') { attrs.defending = clamp(base + rint(r, 5, 12), 25, 97); attrs.shooting = clamp(base - 20, 20, 70); }
     if (pos === 'LW' || pos === 'RW') { attrs.speed = clamp(base + rint(r, 4, 12), 25, 97); }
     if (pos === 'CAM') { attrs.passing = clamp(base + rint(r, 4, 12), 25, 97); }
     var ov = E.overall(pos, attrs);
-    // hidden potential: young players can become much better, or never get there
     var pot = ov + (age <= 20 ? rint(r, 3, 24) : age <= 24 ? rint(r, 1, 13) : rint(r, 0, 4));
-    var name = opts.name || (club.region === 'EUR' && r() < 0.75
+    var name = opts.name || (club.country !== 'EGY' && r() < 0.8
       ? pick(r, D.FOREIGN_FIRST) + ' ' + pick(r, D.FOREIGN_LAST)
       : pick(r, D.FIRST) + ' ' + pick(r, D.LAST));
     var p = {
@@ -428,23 +619,27 @@ input{font-family:inherit}
   E.makeSquad = function (r, club) {
     var squad = [];
     var need = ['GK', 'GK', 'CB', 'CB', 'CB', 'LB', 'LB', 'RB', 'RB', 'DM', 'CM', 'CM', 'CM', 'CAM', 'CAM', 'LW', 'LW', 'RW', 'RW', 'ST', 'ST', 'ST'];
-    need.forEach(function (pos, i) {
-      squad.push(E.makePlayer(r, club, { pos: pos, age: rint(r, 18, 33) }));
-    });
+    need.forEach(function (pos) { squad.push(E.makePlayer(r, club, { pos: pos, age: rint(r, 18, 33) })); });
     for (var i = 0; i < 3; i++) squad.push(E.makePlayer(r, club, { age: rint(r, 17, 20), overall: clamp(56 + (club.rep - 62) * 0.4 - rint(r, 6, 14), 38, 72) }));
-    squad.forEach(function (p) { p.shirt = 0; });
     var nums = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
     squad.forEach(function (p, i) { p.shirt = nums[i] || (26 + i); });
     return squad;
   };
 
+  E.ensureSquad = function (st, clubId) {
+    if (st.squads[clubId]) return st.squads[clubId];
+    var club = E.club(clubId);
+    if (!club) return [];
+    var r = E.rng((st.seed || 1) + clubId.length * 977 + clubId.charCodeAt(0) * 31);
+    st.squads[clubId] = E.makeSquad(r, club);
+    return st.squads[clubId];
+  };
+
   /* ---------- fixtures ---------- */
   E.roundRobin = function (teams, r) {
     var t = teams.slice();
-    // shuffle
     for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = t[i]; t[i] = t[j]; t[j] = x; }
-    var n = t.length, rounds = [], half = n / 2;
-    var arr = t.slice();
+    var n = t.length, rounds = [], half = n / 2, arr = t.slice();
     for (var rd = 0; rd < n - 1; rd++) {
       var pairs = [];
       for (var k = 0; k < half; k++) {
@@ -455,9 +650,7 @@ input{font-family:inherit}
       rounds.push(pairs);
       arr.splice(1, 0, arr.pop());
     }
-    var second = rounds.map(function (pairs) {
-      return pairs.map(function (m) { return { home: m.away, away: m.home }; });
-    });
+    var second = rounds.map(function (pairs) { return pairs.map(function (m) { return { home: m.away, away: m.home }; }); });
     return rounds.concat(second);
   };
 
@@ -488,36 +681,36 @@ input{font-family:inherit}
     var seed = opts.seed || (Date.now() % 1000000);
     var r = E.rng(seed);
     var st = {
-      version: 2, seed: seed, mode: opts.mode, week: 0, season: 1, date: 'أغسطس',
+      version: 3, seed: seed, mode: opts.mode, week: 0, season: 1,
       squads: {}, leagues: {}, cups: {}, europe: null,
       feed: [], news: [], offers: [], scouts: [], inbox: [],
       stadium: { pitch: 1, medical: 1, gym: 1, academy: 1, shop: 1 },
       tactics: { formation: '4-3-3', mentality: 'متوازن', pressing: 'متوسط' },
       history: [], transfers: [], finances: { balance: 0, wageBill: 0, income: 0 },
       seasonStats: { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 },
-      unlocked: {}, log: []
+      unlocked: {}, log: [], country: opts.country || 'EGY', nationality: opts.nationality || opts.country || 'EGY'
     };
-    // squads for every club
-    D.CLUBS.forEach(function (c) { st.squads[c.id] = E.makeSquad(r, c); });
 
-    // leagues
-    ['EGY', 'EUR'].forEach(function (reg) {
-      var teams = E.clubsOf(reg);
-      st.leagues[reg] = {
-        region: reg, teams: teams.map(function (c) { return c.id; }),
+    D.LEAGUES.forEach(function (lg) {
+      var teams = E.clubsIn(lg.id);
+      st.leagues[lg.id] = {
+        id: lg.id, name: lg.name, country: lg.country, tier: lg.tier,
+        teams: teams.map(function (c) { return c.id; }),
         fixtures: E.roundRobin(teams, r), table: E.emptyTable(teams), results: []
       };
     });
 
     st.clubId = opts.clubId;
-    st.mode = opts.mode;
+    st.country = E.club(opts.clubId).country;
     st.user = null;
 
+    // squads only for the league the player starts in (others are generated when needed)
+    E.clubsIn(E.leagueOfClub(opts.clubId)).forEach(function (c) { E.ensureSquad(st, c.id); });
+
     if (opts.mode === 'player') {
-      var club = E.club(opts.clubId);
       var attrs = {};
-      var base = 52;
-      D.ATTRS.forEach(function (k) { attrs[k] = clamp(base + rint(r, -6, 6), 30, 75); });
+      var base = 48;
+      D.ATTRS.forEach(function (k) { attrs[k] = clamp(base + rint(r, -5, 5), 30, 70); });
       var pos = opts.pos || 'ST';
       if (pos === 'GK') { attrs.defending = 62; attrs.shooting = 32; }
       if (pos === 'ST') { attrs.shooting = 64; attrs.defending = 32; }
@@ -525,15 +718,15 @@ input{font-family:inherit}
       if (pos === 'LW' || pos === 'RW') attrs.speed = 66;
       if (pos === 'CAM') attrs.passing = 64;
       var me = {
-        name: opts.name || 'لاعب جديد', pos: pos, age: opts.age || 17,
-        attrs: attrs, overall: E.overall(pos, attrs), potential: rint(r, 78, 95),
-        clubId: opts.clubId, shirt: 0, form: 60, morale: 80, fitness: 100, injury: 0,
+        name: opts.name || 'لاعب جديد', pos: pos, age: opts.age || 16,
+        attrs: attrs, overall: E.overall(pos, attrs), potential: rint(r, 80, 96),
+        clubId: opts.clubId, shirt: 10, form: 60, morale: 80, fitness: 100, injury: 0,
         cards: 0, ban: 0, goals: 0, assists: 0, apps: 0, motm: 0, ratingSum: 0,
-        seasonGoals: 0, seasonAssists: 0, reputation: 12, followers: 1200, wage: 18000,
-        contract: 3, value: 900000, caps: 0, ntGoals: 0, trophies: [], awards: [],
-        trained: 0, isUser: true, history: [], energy: 100
+        seasonGoals: 0, seasonAssists: 0, reputation: 5, followers: 300, wage: 6000,
+        contract: 3, value: 250000, caps: 0, ntGoals: 0, trophies: [], awards: [],
+        trained: 0, isUser: true, history: [], energy: 100, nationality: st.nationality,
+        money: 0, assets: [], youth: true, youthApps: 0, youthGoals: 0, youthRating: 0
       };
-      me.shirt = 10;
       st.user = me;
       st.squads[opts.clubId].push(me);
       st.squads[opts.clubId].sort(function (a, b) { return b.overall - a.overall; });
@@ -549,37 +742,36 @@ input{font-family:inherit}
   };
 
   E.makeSeasonCups = function (st, r) {
-    // domestic cups: top 16 of each region
-    ['EGY', 'EUR'].forEach(function (reg) {
-      var teams = E.clubsOf(reg).slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16);
-      var ids = teams.map(function (c) { return c.id; });
-      for (var i = ids.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = ids[i]; ids[i] = ids[j]; ids[j] = x; }
-      st.cups[reg] = { name: D.REGIONS[reg].cup, round: 0, alive: ids, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
+    // domestic cup per country: top 16 clubs of that country (tier 1 + strongest tier 2)
+    D.COUNTRIES.forEach(function (co) {
+      var teams = D.CLUBS.filter(function (c) { return c.country === co.code; })
+        .sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16).map(function (c) { return c.id; });
+      for (var i = teams.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = teams[i]; teams[i] = teams[j]; teams[j] = x; }
+      st.cups[co.code] = { key: co.code, name: 'كأس ' + co.name, round: 0, alive: teams, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
     });
-    // champions cup: top 16 across both regions
-    var all = D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16).map(function (c) { return c.id; });
+    // champions cup: strongest 32 clubs across every country
+    var all = D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 32).map(function (c) { return c.id; });
     for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = all[i]; all[i] = all[j]; all[j] = x; }
-    st.europe = { name: 'كأس الأبطال', round: 0, alive: all, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
+    st.europe = { key: 'europe', name: 'دوري أبطال أوروبا', round: 0, alive: all, rounds: [], winner: null, roundNames: ['دور الـ32', 'دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
   };
 
   /* ---------- lineup ---------- */
   E.autoLineup = function (st, clubId) {
-    var squad = st.squads[clubId] || [];
+    var squad = E.ensureSquad(st, clubId);
     var form = (st.tactics && st.tactics.formation) || '4-3-3';
     var slots = D.FORMATIONS[form] || D.FORMATIONS['4-3-3'];
     var used = {}, out = [];
     slots.forEach(function (slot) {
       var pos = slot[0], best = null, bestScore = -1;
       squad.forEach(function (p) {
-        if (used[p.id] || p.injury > 0 || p.ban > 0) return;
+        if (used[p.id] || p.injury > 0 || p.ban > 0 || p.youth) return;
         var same = p.pos === pos ? 30 : (D.POS_GROUP[p.pos] === D.POS_GROUP[pos] ? 12 : 0);
         var sc = p.overall + same + p.form * 0.12;
         if (sc > bestScore) { bestScore = sc; best = p; }
       });
       if (best) { used[best.id] = 1; out.push(best.id); }
     });
-    // player career: you always make the squad when fit
-    if (st.mode === 'player' && st.user && st.user.clubId === clubId && st.user.injury === 0 && st.user.ban === 0) {
+    if (st.mode === 'player' && st.user && st.user.clubId === clubId && st.user.injury === 0 && st.user.ban === 0 && !st.user.youth) {
       if (out.indexOf(st.user.id) < 0) {
         var weakest = -1, wScore = 1e9;
         out.forEach(function (id, i) {
@@ -595,10 +787,10 @@ input{font-family:inherit}
 
   E.lineupPlayers = function (st, clubId) {
     var lu = (st.lineupClub === clubId && st.lineup) ? st.lineup : E.autoLineup(st, clubId);
-    var squad = st.squads[clubId] || [];
+    var squad = E.ensureSquad(st, clubId);
     var out = lu.map(function (id) { return squad.filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
     if (out.length < 11) {
-      squad.forEach(function (p) { if (out.length < 11 && out.indexOf(p) < 0 && p.injury === 0 && p.ban === 0) out.push(p); });
+      squad.forEach(function (p) { if (out.length < 11 && out.indexOf(p) < 0 && p.injury === 0 && p.ban === 0 && !p.youth) out.push(p); });
     }
     return out;
   };
@@ -606,6 +798,7 @@ input{font-family:inherit}
   /* ---------- ratings ---------- */
   E.teamStrength = function (st, clubId) {
     var xi = E.lineupPlayers(st, clubId);
+    if (!xi.length) return E.repStrength(clubId);
     var g = { GK: [], DEF: [], MID: [], ATT: [] };
     xi.forEach(function (p) { (g[D.POS_GROUP[p.pos]] || g.MID).push(p.overall * (0.9 + p.form / 500) * (0.92 + p.morale / 800)); });
     function avg(a, fb) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : fb; }
@@ -619,26 +812,23 @@ input{font-family:inherit}
     };
   };
 
+  E.repStrength = function (clubId) {
+    var c = E.club(clubId);
+    var base = 60 + (c.rep - 62) * 0.52 + (c.country === 'EGY' ? 0 : 5);
+    return { gk: base, def: base, mid: base, att: base, attack: base, defence: base, control: base, overall: Math.round(base) };
+  };
+
   /* ---------- week flow ---------- */
-  E.weekFixtures = function (st, region, week) {
-    var lg = st.leagues[region];
-    var round = lg.fixtures[week % lg.fixtures.length];
-    return round || [];
+  E.weekFixtures = function (st, leagueId, week) {
+    var lg = st.leagues[leagueId];
+    if (!lg) return [];
+    return lg.fixtures[week % lg.fixtures.length] || [];
   };
 
-  E.myNextMatch = function (st) {
-    var lg = st.leagues[E.club(st.clubId).region];
-    var week = st.week;
-    var round = lg.fixtures[week % lg.fixtures.length];
-    var m = round.filter(function (x) { return x.home === st.clubId || x.away === st.clubId; })[0];
-    if (!m) m = round[0];
-    return { home: m.home, away: m.away, week: week };
-  };
-
-  E.applyResult = function (st, region, m, res) {
-    var lg = st.leagues[region];
-    var t = lg.table;
-    var h = t[m.home], a = t[m.away];
+  E.applyResult = function (st, leagueId, m, res) {
+    var lg = st.leagues[leagueId];
+    if (!lg) return;
+    var t = lg.table, h = t[m.home], a = t[m.away];
     if (!h || !a) return;
     h.p++; a.p++;
     h.gf += res.score[0]; h.ga += res.score[1];
@@ -652,8 +842,7 @@ input{font-family:inherit}
   E.trainPlayer = function (st, playerId, focus) {
     var p = E.findPlayer(st, playerId);
     if (!p) return null;
-    var gym = st.stadium.gym;
-    var gain = 0.9 + gym * 0.35;
+    var gain = 0.9 + st.stadium.gym * 0.35;
     if (p.age > 30) gain *= 0.5;
     if (p.overall >= p.potential) gain *= 0.25;
     var a = p.attrs;
@@ -677,10 +866,7 @@ input{font-family:inherit}
     return null;
   };
 
-  E.injuryChance = function (st) {
-    var med = st.stadium.medical;
-    return clamp(0.055 - med * 0.008, 0.012, 0.06);
-  };
+  E.injuryChance = function (st) { return clamp(0.055 - st.stadium.medical * 0.008, 0.012, 0.06); };
 
   E.healSquad = function (st, clubId) {
     (st.squads[clubId] || []).forEach(function (p) {
@@ -708,7 +894,7 @@ input{font-family:inherit}
 
   E.pushNews = function (st, text, kind) {
     st.news.unshift({ text: text, kind: kind || 'general', week: st.week });
-    if (st.news.length > 40) st.news.length = 40;
+    if (st.news.length > 60) st.news.length = 60;
   };
 
   E.comment = function (r, kind, n) {
@@ -720,17 +906,28 @@ input{font-family:inherit}
 
   /* ---------- season end ---------- */
   E.endSeason = function (st) {
-    var out = { awards: [], promoted: null };
-    var lg = st.leagues[E.club(st.clubId).region];
-    var table = E.standings(lg.table);
-    var champ = E.club(table[0].id);
-    out.champion = champ.name;
-    // top scorer
+    var out = { awards: [] };
+    var myLeague = E.leagueOfClub(st.clubId);
+    var table = E.standings(st.leagues[myLeague].table);
+    out.champion = E.club(table[0].id).name;
+    out.myRank = E.rankOf(st.leagues[myLeague].table, st.clubId);
     var top = null;
     Object.keys(st.squads).forEach(function (c) {
       st.squads[c].forEach(function (p) { if (!top || p.seasonGoals > top.seasonGoals) top = p; });
     });
     out.topScorer = top ? { name: top.name, goals: top.seasonGoals } : null;
+
+    // promotion / relegation in every country
+    out.moves = [];
+    D.COUNTRIES.forEach(function (co) {
+      var top1 = E.standings(st.leagues[co.code + '1'].table);
+      var top2 = E.standings(st.leagues[co.code + '2'].table);
+      var relegated = top1.slice(-3).map(function (x) { return x.id; });
+      var promoted = top2.slice(0, 3).map(function (x) { return x.id; });
+      relegated.forEach(function (id) { E.club(id).tier = 2; });
+      promoted.forEach(function (id) { E.club(id).tier = 1; });
+      out.moves.push({ country: co.code, up: promoted, down: relegated });
+    });
 
     // growth & ageing
     Object.keys(st.squads).forEach(function (c) {
@@ -762,23 +959,22 @@ input{font-family:inherit}
     var r = E.rng(st.seed + st.season * 77);
     st.season++;
     st.week = 0;
-    ['EGY', 'EUR'].forEach(function (reg) {
-      var lg = st.leagues[reg];
-      var teams = E.clubsOf(reg);
-      lg.fixtures = E.roundRobin(teams, r);
-      lg.table = E.emptyTable(teams);
-      lg.results = [];
+    D.LEAGUES.forEach(function (lg) {
+      var teams = E.clubsIn(lg.id);
+      st.leagues[lg.id] = {
+        id: lg.id, name: lg.name, country: lg.country, tier: lg.tier,
+        teams: teams.map(function (c) { return c.id; }),
+        fixtures: E.roundRobin(teams, r), table: E.emptyTable(teams), results: []
+      };
     });
     E.makeSeasonCups(st, r);
     st.seasonStats = { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 };
     st.finances.balance += Math.round(E.club(st.clubId).rep * 90000);
+    st.lineupClub = st.clubId;
     st.lineup = E.autoLineup(st, st.clubId);
   };
 
-  E.advanceWeek = function (st) {
-    st.week++;
-    E.healSquad(st, st.clubId);
-  };
+  E.advanceWeek = function (st) { st.week++; E.healSquad(st, st.clubId); };
 
   E.fmtMoney = function (v) {
     if (Math.abs(v) >= 1e6) return (v / 1e6).toFixed(v % 1e6 === 0 ? 0 : 1) + ' مليون';
@@ -787,12 +983,20 @@ input{font-family:inherit}
   };
 
   E.save = function (st) {
-    try { localStorage.setItem('korastory.save.v2', JSON.stringify(st)); return true; } catch (e) { return false; }
+    try { localStorage.setItem('korastory.save.v3', JSON.stringify(st)); return true; } catch (e) { return false; }
   };
   E.load = function () {
-    try { var raw = localStorage.getItem('korastory.save.v2'); if (!raw) return null; return JSON.parse(raw); } catch (e) { return null; }
+    try {
+      var raw = localStorage.getItem('korastory.save.v3');
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      if (!st || st.version !== 3) return null;
+      return st;
+    } catch (e) { return null; }
   };
-  E.wipe = function () { try { localStorage.removeItem('korastory.save.v2'); } catch (e) {} };
+  E.wipe = function () {
+    try { localStorage.removeItem('korastory.save.v3'); localStorage.removeItem('korastory.save.v2'); } catch (e) {}
+  };
 
   root.Engine = E;
   if (typeof module !== 'undefined' && module.exports) module.exports = E;
@@ -862,7 +1066,7 @@ input{font-family:inherit}
     function initXI(xi, side) {
       xi.forEach(function (p) {
         ratings[p.id] = 6.4 + (r() - 0.5) * 0.3;
-        pstats[p.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, yellow: 0, red: 0, side: side, name: p.name, pos: p.pos, rating: 6.5 };
+        pstats[p.id] = { goals: 0, assists: 0, shots: 0, passes: 0, tackles: 0, saves: 0, bigSaves: 0, yellow: 0, red: 0, side: side, name: p.name, pos: p.pos, rating: 6.5, cleanSheet: 0 };
       });
     }
     initXI(hXI, 'home'); initXI(aXI, 'away');
@@ -907,7 +1111,12 @@ input{font-family:inherit}
             ratings[shooter.id] += 1.05; if (pstats[assister.id]) ratings[assister.id] += 0.5;
             ev(min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister.id, assist: assister.name, score: score.slice() });
           } else {
-            ostx.saves++; if (pstats[gk.id]) { pstats[gk.id].saves++; ratings[gk.id] += 0.16; }
+            ostx.saves++;
+            if (pstats[gk.id]) {
+              pstats[gk.id].saves++;
+              ratings[gk.id] += 0.16;
+              if (quality > 0.42) { pstats[gk.id].bigSaves++; ratings[gk.id] += 0.22; }
+            }
             ratings[shooter.id] += 0.08;
             ev(min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name });
           }
@@ -955,6 +1164,14 @@ input{font-family:inherit}
       }
     });
 
+    // clean sheets for keepers
+    Object.keys(pstats).forEach(function (id) {
+      if (pstats[id].pos !== 'GK') return;
+      var conceded = pstats[id].side === 'home' ? score[1] : score[0];
+      if (conceded === 0) { pstats[id].cleanSheet = 1; ratings[id] += 0.55; }
+      ratings[id] += pstats[id].saves * 0.05;
+    });
+
     // final ratings
     var best = null;
     Object.keys(ratings).forEach(function (id) {
@@ -970,6 +1187,12 @@ input{font-family:inherit}
       if (!best || rating > best.rating) best = { id: id, rating: rating, name: pstats[id].name, goals: pstats[id].goals, side: pstats[id].side };
     });
     // prefer a scorer for MOTM when close
+    Object.keys(pstats).forEach(function (id) {
+      var ps = pstats[id];
+      if (ps.pos !== 'GK') return;
+      var bonus = ps.saves * 0.04 + ps.bigSaves * 0.06 + ps.cleanSheet * 0.22;
+      if (bonus > 0.12 && (!best || ratings[id] + bonus > best.rating + 0.55)) best = { id: id, rating: Math.min(10, ratings[id] + bonus), name: ps.name, goals: 0, side: ps.side, keeper: true };
+    });
     var scorers = Object.keys(pstats).filter(function (id) { return pstats[id].goals > 0; });
     if (scorers.length) {
       var topScorer = scorers.sort(function (a, b) { return pstats[b].goals - pstats[a].goals; })[0];
@@ -1026,20 +1249,22 @@ input{font-family:inherit}
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
 /* حكاية كورة - season.js
-   Week flow, cups, social reactions, scouts, offers, transfers. */
+   Week flow, leagues, cups, youth, social reactions, scouts, offers, transfers. */
 (function (root) {
   'use strict';
   var D = root.DATA, E = root.Engine, M = root.Match;
   var S = {};
 
-  S.CUP_WEEKS = { EGY: [5, 11, 17, 23], EUR: [5, 11, 17, 23] };
-  S.EUR_WEEKS = [8, 14, 20, 26];
+  S.CUP_WEEKS = { EGY: [5, 11, 17, 23], ENG: [6, 12, 18, 24], ESP: [6, 12, 18, 24], ITA: [6, 12, 18, 24], FRA: [6, 12, 18, 24] };
+  S.EUR_WEEKS = [7, 13, 19, 25, 31];
+  S.YOUTH_WEEKS = true;
+
+  S.leagueId = function (st) { return E.leagueOfClub(st.clubId); };
 
   S.leagueWeek = function (st) {
-    var reg = E.club(st.clubId).region;
-    var lg = st.leagues[reg];
-    var idx = st.week % lg.fixtures.length;
-    return lg.fixtures[idx] || [];
+    var id = S.leagueId(st);
+    var lg = st.leagues[id];
+    return lg.fixtures[st.week % lg.fixtures.length] || [];
   };
 
   S.myLeagueFixture = function (st) {
@@ -1048,17 +1273,21 @@ input{font-family:inherit}
     return null;
   };
 
-  S.myCupTie = function (st, compKey) {
-    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
-    if (!comp || comp.winner) return null;
-    if (comp.round >= comp.roundNames.length) return null;
-    var ties = S.cupTies(st, compKey);
-    for (var i = 0; i < ties.length; i++) if (ties[i].home === st.clubId || ties[i].away === st.clubId) return ties[i];
-    return null;
+  /* ---------------- quick results for leagues we do not track in detail ---------------- */
+  S.quickResult = function (st, homeId, awayId, r) {
+    var h = E.repStrength(homeId), a = E.repStrength(awayId);
+    var ha = 3;
+    var lamH = Math.max(0.25, 1.35 * Math.exp((h.attack + ha - a.defence) / 26));
+    var lamA = Math.max(0.2, 1.1 * Math.exp((a.attack - h.defence - ha * 0.4) / 26));
+    function pois(l) { var L = Math.exp(-l), k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
+    return [Math.min(6, pois(lamH)), Math.min(6, pois(lamA))];
   };
 
+  /* ---------------- cups ---------------- */
+  S.cupOf = function (st, key) { return key === 'europe' ? st.europe : st.cups[key]; };
+
   S.cupTies = function (st, compKey) {
-    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    var comp = S.cupOf(st, compKey);
     if (!comp) return [];
     if (comp.currentRound === comp.round && comp.ties) return comp.ties;
     var r = E.rng(st.seed + comp.round * 991 + st.season * 31 + compKey.length);
@@ -1066,40 +1295,49 @@ input{font-family:inherit}
     for (var i = alive.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = alive[i]; alive[i] = alive[j]; alive[j] = x; }
     var ties = [];
     for (var k = 0; k + 1 < alive.length; k += 2) ties.push({ home: alive[k], away: alive[k + 1], played: false, score: null, pens: null });
+    if (alive.length % 2 === 1) ties.push({ home: alive[alive.length - 1], away: null, bye: true, played: true, winner: alive[alive.length - 1] });
     comp.ties = ties;
     comp.currentRound = comp.round;
     return ties;
   };
 
+  S.myCupTie = function (st, compKey) {
+    var comp = S.cupOf(st, compKey);
+    if (!comp || comp.winner) return null;
+    if (comp.round >= comp.roundNames.length) return null;
+    var ties = S.cupTies(st, compKey);
+    for (var i = 0; i < ties.length; i++) if (ties[i].home === st.clubId || ties[i].away === st.clubId) return ties[i];
+    return null;
+  };
+
   S.resolveCupTie = function (st, compKey, tie, result) {
     tie.played = true;
     tie.score = result.score.slice();
-    var winner;
     if (result.score[0] === result.score[1]) {
       var r = E.rng((st.seed + tie.home.length * 7 + st.week) >>> 0);
       var pens = M.penalties(r, 0, 0);
       tie.pens = pens;
-      winner = pens[0] > pens[1] ? tie.home : tie.away;
-    } else winner = result.score[0] > result.score[1] ? tie.home : tie.away;
-    tie.winner = winner;
-    return winner;
+      tie.winner = pens[0] > pens[1] ? tie.home : tie.away;
+    } else tie.winner = result.score[0] > result.score[1] ? tie.home : tie.away;
+    return tie.winner;
   };
 
   S.playCupRound = function (st, compKey) {
-    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
+    var comp = S.cupOf(st, compKey);
     if (!comp || comp.winner) return;
     if (comp.lastPlayedWeek === st.week) return;
     comp.lastPlayedWeek = st.week;
-    S.finishCupRound(st, compKey);
-  };
-
-  S.finishCupRound = function (st, compKey) {
-    var comp = compKey === 'europe' ? st.europe : st.cups[compKey];
-    if (!comp || !comp.ties) return;
-    var alive = [], r = E.rng((st.seed + st.week * 13 + comp.round) >>> 0);
-    comp.ties.forEach(function (tie) {
+    var ties = S.cupTies(st, compKey);
+    var r = E.rng((st.seed + st.week * 13 + comp.round) >>> 0);
+    var alive = [];
+    ties.forEach(function (tie) {
+      if (tie.bye) { alive.push(tie.home); return; }
       if (!tie.played) {
-        var res = M.simulate(st, tie.home, tie.away, { neutral: true, seed: r() * 1e6 });
+        var res = { score: S.quickResult(st, tie.home, tie.away, r) };
+        if (st.clubId === tie.home || st.clubId === tie.away) {
+          var xi = E.lineupPlayers(st, st.clubId);
+          res = M.simulate(st, tie.home, tie.away, { neutral: true, seed: r() * 1e6 });
+        }
         tie.played = true; tie.score = res.score.slice();
         if (res.score[0] === res.score[1]) {
           var pens = M.penalties(r, 0, 0);
@@ -1109,7 +1347,7 @@ input{font-family:inherit}
       }
       alive.push(tie.winner);
     });
-    comp.rounds.push({ name: comp.roundNames[comp.round], ties: comp.ties.slice() });
+    comp.rounds.push({ name: comp.roundNames[comp.round], ties: ties.slice() });
     comp.alive = alive;
     comp.round++;
     comp.ties = null;
@@ -1131,11 +1369,9 @@ input{font-family:inherit}
 
     st.seasonStats.apps++;
     if (won) st.seasonStats.wins++; else if (drew) st.seasonStats.draws++; else st.seasonStats.losses++;
-
     var myMotm = res.motm && res.motm.side === (isHome ? 'home' : 'away');
     if (myMotm) st.seasonStats.motm++;
 
-    // player career bookkeeping
     var u = st.user;
     if (u) {
       var mine = res.ratings[u.id];
@@ -1150,8 +1386,10 @@ input{font-family:inherit}
         u.reputation = E.clamp(u.reputation + (mine.rating - 6.6) * 1.6 + mine.goals * 2.2 + mine.assists * 1.2, 1, 100);
         u.followers = Math.round(u.followers * (1 + (mine.rating - 6.5) * 0.012 + mine.goals * 0.03));
         u.value = E.playerValue(u);
+        // match money: win bonus + goal bonus
+        var bonus = (won ? 1 : drew ? 0.4 : 0) * u.wage * 0.15 + mine.goals * u.wage * 0.1 + (res.motm && res.motm.id === u.id ? u.wage * 0.2 : 0);
+        u.money = (u.money || 0) + Math.round(bonus);
       }
-      // scout interest
       var scoutP = 0.06 + (mine && mine.rating > 7.2 ? 0.22 : 0) + (mine && mine.goals >= 2 ? 0.18 : 0) + u.reputation / 400;
       if (r() < scoutP) {
         var suitors = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 6 && c.id !== myClub; });
@@ -1161,8 +1399,7 @@ input{font-family:inherit}
           E.pushNews(st, 'كشاف من ' + sc.name + ' يراقب ' + u.name, 'scout');
         }
       }
-      // offer after strong run
-      if (u.reputation > 35 && r() < 0.12 + u.reputation / 500) {
+      if (u.reputation > 30 && r() < 0.10 + u.reputation / 600) {
         var buyer = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 4 && c.id !== myClub; });
         if (buyer.length) {
           var b = buyer[Math.floor(r() * buyer.length)];
@@ -1176,16 +1413,13 @@ input{font-family:inherit}
       }
     }
 
-    // social posts
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
 
-    // news
     var oppName = E.club(isHome ? awayId : homeId).name;
     if (won) E.pushNews(st, E.club(myClub).name + ' يفوز على ' + oppName + ' ' + myGoals + '-' + oppGoals, 'result');
     else if (drew) E.pushNews(st, 'تعادل ' + myGoals + '-' + oppGoals + ' مع ' + oppName, 'result');
     else E.pushNews(st, E.club(myClub).name + ' يخسر من ' + oppName + ' ' + oppGoals + '-' + myGoals, 'result');
 
-    // injuries from the match already applied in engine; heal a bit
     st.lastResult = { compKey: compKey, home: homeId, away: awayId, res: res };
     return res;
   };
@@ -1197,70 +1431,41 @@ input{font-family:inherit}
     var n = 3 + Math.floor(r() * 4);
 
     if (mine && mine.goals >= 3) {
-      E.pushFeed(st, {
-        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
-        text: 'هاتريك! ' + u.name + ' عمل حاجة مش طبيعية النهاردة 🤯',
-        likes: 1200 + Math.floor(r() * 4000), comments: E.comment(r, 'hat_trick', 8)
-      });
-      E.pushFeed(st, {
-        type: 'news', author: 'كورة اليوم', handle: '@koraToday',
-        text: 'رسمياً: ' + u.name + ' أول لاعب في ' + club.name + ' يسجل هاتريك الموسم ده',
-        likes: 800 + Math.floor(r() * 2000), comments: E.comment(r, 'hat_trick', 4)
-      });
+      E.pushFeed(st, { type: 'post', author: 'أنا في المدرجات', handle: '@curva', text: 'هاتريك! ' + u.name + ' عمل حاجة مش طبيعية النهاردة 🤯', likes: 1200 + Math.floor(r() * 4000), comments: E.comment(r, 'hat_trick', 8) });
+      E.pushFeed(st, { type: 'news', author: 'كورة اليوم', handle: '@koraToday', text: 'رسمياً: ' + u.name + ' أول لاعب في ' + club.name + ' يسجل هاتريك الموسم ده', likes: 800 + Math.floor(r() * 2000), comments: E.comment(r, 'hat_trick', 4) });
       u.followers = Math.round(u.followers * 1.08);
     } else if (mine && mine.goals >= 1) {
-      E.pushFeed(st, {
-        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
-        text: 'هدف ' + u.name + ' النهاردة! 🔥',
-        likes: 400 + Math.floor(r() * 1500), comments: E.comment(r, 'goal', 5)
-      });
+      E.pushFeed(st, { type: 'post', author: 'أنا في المدرجات', handle: '@curva', text: 'هدف ' + u.name + ' النهاردة! 🔥', likes: 400 + Math.floor(r() * 1500), comments: E.comment(r, 'goal', 5) });
     } else if (ctx.won) {
-      E.pushFeed(st, {
-        type: 'post', author: club.name, handle: '@' + club.id,
-        text: 'تلات نقاط في البيت. شغل تمام.',
-        likes: 300 + Math.floor(r() * 900), comments: E.comment(r, 'win', n)
-      });
+      E.pushFeed(st, { type: 'post', author: club.name, handle: '@' + club.id, text: 'تلات نقاط. شغل تمام.', likes: 300 + Math.floor(r() * 900), comments: E.comment(r, 'win', n) });
     } else if (!ctx.won && !ctx.drew) {
-      E.pushFeed(st, {
-        type: 'post', author: 'أنا في المدرجات', handle: '@curva',
-        text: 'مش عارف أقول إيه. أداء بيضايق.',
-        likes: 200 + Math.floor(r() * 600), comments: E.comment(r, 'loss', n)
-      });
+      E.pushFeed(st, { type: 'post', author: 'أنا في المدرجات', handle: '@curva', text: 'مش عارف أقول إيه. أداء بيضايق.', likes: 200 + Math.floor(r() * 600), comments: E.comment(r, 'loss', n) });
     } else {
-      E.pushFeed(st, {
-        type: 'post', author: club.name, handle: '@' + club.id,
-        text: 'تعادل ' + ctx.myGoals + '-' + ctx.oppGoals + '. مكملين.',
-        likes: 150 + Math.floor(r() * 500), comments: E.comment(r, 'draw', n)
-      });
+      E.pushFeed(st, { type: 'post', author: club.name, handle: '@' + club.id, text: 'تعادل ' + ctx.myGoals + '-' + ctx.oppGoals + '. مكملين.', likes: 150 + Math.floor(r() * 500), comments: E.comment(r, 'draw', n) });
     }
-    if (mine && mine.red) {
-      E.pushFeed(st, { type: 'post', author: 'تحليل كورة', handle: '@analysis', text: 'الكارت الأحمر غيّر الماتش بالكامل', likes: 300, comments: E.comment(r, 'red', 4) });
-    }
-    if (ctx.myMotm && u) {
-      E.pushFeed(st, { type: 'post', author: 'رجل الماتش', handle: '@motm', text: u.name + ' رجل الماتش بجدارة', likes: 600 + Math.floor(r() * 1200), comments: E.comment(r, 'motm', 5) });
-    }
+    if (mine && mine.red) E.pushFeed(st, { type: 'post', author: 'تحليل كورة', handle: '@analysis', text: 'الكارت الأحمر غيّر الماتش بالكامل', likes: 300, comments: E.comment(r, 'red', 4) });
+    if (ctx.myMotm && u) E.pushFeed(st, { type: 'post', author: 'رجل الماتش', handle: '@motm', text: u.name + ' رجل الماتش بجدارة', likes: 600 + Math.floor(r() * 1200), comments: E.comment(r, 'motm', 5) });
   };
 
   /* ---------------- week ---------------- */
-  S.simulateOtherLeagueMatches = function (st, region, exceptTie) {
-    var round = E.weekFixtures(st, region, st.week);
-    var r = E.rng((st.seed + st.week * 71 + region.length * 13) >>> 0);
-    round.forEach(function (m) {
-      if (st.clubId === m.home || st.clubId === m.away) return;
-      var res = M.simulate(st, m.home, m.away, { seed: r() * 1e6 });
-      E.applyResult(st, region, m, res);
-    });
-  };
-
   S.endWeek = function (st) {
-    var reg = E.club(st.clubId).region;
-    S.simulateOtherLeagueMatches(st, reg, null);
-    var other = reg === 'EGY' ? 'EUR' : 'EGY';
-    S.simulateOtherLeagueMatches(st, other, null);
+    var myLeague = S.leagueId(st);
+    var r = E.rng((st.seed + st.week * 71) >>> 0);
+    D.LEAGUES.forEach(function (lg) {
+      var round = E.weekFixtures(st, lg.id, st.week);
+      round.forEach(function (m) {
+        if (lg.id === myLeague && (st.clubId === m.home || st.clubId === m.away)) return;
+        if (lg.id === myLeague) {
+          var res = M.simulate(st, m.home, m.away, { seed: r() * 1e6 });
+          E.applyResult(st, lg.id, m, res);
+        } else {
+          E.applyResult(st, lg.id, m, { score: S.quickResult(st, m.home, m.away, r) });
+        }
+      });
+    });
 
-    // cups on schedule
-    ['EGY', 'EUR'].forEach(function (k) {
-      if (S.CUP_WEEKS[k].indexOf(st.week) >= 0) S.playCupRound(st, k);
+    D.COUNTRIES.forEach(function (co) {
+      if ((S.CUP_WEEKS[co.code] || []).indexOf(st.week) >= 0) S.playCupRound(st, co.code);
     });
     if (S.EUR_WEEKS.indexOf(st.week) >= 0) S.playCupRound(st, 'europe');
 
@@ -1268,12 +1473,9 @@ input{font-family:inherit}
     E.healSquad(st, st.clubId);
     st.week++;
 
-    // training regen / form drift
-    (st.squads[st.clubId] || []).forEach(function (p) {
-      p.form = E.clamp(p.form + (Math.random() - 0.5) * 6, 10, 99);
-    });
+    (st.squads[st.clubId] || []).forEach(function (p) { p.form = E.clamp(p.form + (Math.random() - 0.5) * 6, 10, 99); });
 
-    if (st.week >= st.leagues[reg].fixtures.length) return 'season_end';
+    if (st.week >= st.leagues[myLeague].fixtures.length) return 'season_end';
     return 'ok';
   };
 
@@ -1284,6 +1486,12 @@ input{font-family:inherit}
       if (cid === st.clubId) return;
       st.squads[cid].forEach(function (p) { out.push(p); });
     });
+    if (out.length < 30) {
+      D.CLUBS.slice(0, 40).forEach(function (c) {
+        if (c.id === st.clubId) return;
+        E.ensureSquad(st, c.id).forEach(function (p) { if (out.indexOf(p) < 0) out.push(p); });
+      });
+    }
     out.sort(function (a, b) { return b.overall - a.overall; });
     return out.slice(0, limit || 40);
   };
@@ -1297,7 +1505,7 @@ input{font-family:inherit}
     st.finances.balance -= price;
     st.squads[from] = st.squads[from].filter(function (x) { return x.id !== playerId; });
     p.clubId = st.clubId;
-    st.squads[st.clubId].push(p);
+    E.ensureSquad(st, st.clubId).push(p);
     st.transfers.unshift({ week: st.week, type: 'in', player: p.name, from: from, to: st.clubId, fee: price });
     E.pushNews(st, E.club(st.clubId).name + ' يتعاقد مع ' + p.name + ' مقابل ' + E.fmtMoney(price), 'transfer');
     return { ok: true, msg: 'تم التعاقد مع ' + p.name };
@@ -1312,7 +1520,7 @@ input{font-family:inherit}
     var fee = Math.round(p.value * (0.85 + r() * 0.4));
     st.squads[st.clubId] = st.squads[st.clubId].filter(function (x) { return x.id !== playerId; });
     p.clubId = b.id;
-    st.squads[b.id].push(p);
+    E.ensureSquad(st, b.id).push(p);
     st.finances.balance += fee;
     st.transfers.unshift({ week: st.week, type: 'out', player: p.name, from: st.clubId, to: b.id, fee: fee });
     E.pushNews(st, b.name + ' يضم ' + p.name + ' من ' + E.club(st.clubId).name, 'transfer');
@@ -1329,9 +1537,10 @@ input{font-family:inherit}
     u.wage = o.wage;
     u.contract = 4;
     u.reputation = E.clamp(u.reputation + 8, 1, 100);
-    st.squads[o.clubId].push(u);
+    E.ensureSquad(st, o.clubId).push(u);
     st.squads[o.clubId].sort(function (a, b) { return b.overall - a.overall; });
     st.clubId = o.clubId;
+    st.country = E.club(o.clubId).country;
     st.lineupClub = o.clubId;
     st.lineup = E.autoLineup(st, o.clubId);
     st.offers = [];
@@ -1342,10 +1551,7 @@ input{font-family:inherit}
   };
 
   /* ---------------- stadium ---------------- */
-  S.upgradeCost = function (st, key) {
-    var lvl = st.stadium[key] || 1;
-    return Math.round(400000 * Math.pow(1.8, lvl - 1));
-  };
+  S.upgradeCost = function (st, key) { return Math.round(400000 * Math.pow(1.8, (st.stadium[key] || 1) - 1)); };
 
   S.upgradeStadium = function (st, key) {
     var cost = S.upgradeCost(st, key);
@@ -1361,6 +1567,40 @@ input{font-family:inherit}
     gym: { name: 'الجيم', effect: 'تطور أسرع في التدريب' },
     academy: { name: 'الأكاديمية', effect: 'مواهب صغيرة أفضل' },
     shop: { name: 'متجر النادي', effect: 'دخل إضافي كل أسبوع' }
+  };
+
+  /* ---------------- youth career ---------------- */
+  S.youthMatch = function (st) {
+    var u = st.user;
+    if (!u || !u.youth) return null;
+    var r = E.rng((st.seed + st.week * 131 + 7) >>> 0);
+    var opps = D.CLUBS.filter(function (c) { return c.country === E.club(u.clubId).country; });
+    var opp = opps[Math.floor(r() * opps.length)];
+    var level = 42 + st.stadium.academy * 3;
+    var perf = (u.overall - level) / 10;
+    var goals = r() < 0.32 + perf * 0.25 ? 1 + (r() < 0.25 ? 1 : 0) : 0;
+    var rating = E.clamp(6.2 + perf * 0.6 + goals * 0.5 + (r() - 0.5) * 0.6, 4.5, 9.6);
+    u.youthApps = (u.youthApps || 0) + 1;
+    u.youthGoals = (u.youthGoals || 0) + goals;
+    u.youthRating = Math.round(((u.youthRating || 6.5) * (u.youthApps - 1) + rating) / u.youthApps * 10) / 10;
+    var growth = rating > 7 ? 1.4 : rating > 6.5 ? 0.9 : 0.4;
+    D.ATTRS.forEach(function (k) { u.attrs[k] = E.clamp(u.attrs[k] + growth * (0.6 + r()), 20, Math.min(99, u.potential)); });
+    u.overall = E.overall(u.pos, u.attrs);
+    var match = { opp: opp.name, goals: goals, rating: Math.round(rating * 10) / 10, week: st.week };
+    st.youthLog = st.youthLog || [];
+    st.youthLog.unshift(match);
+    if (st.youthLog.length > 20) st.youthLog.length = 20;
+    // promotion to the first team
+    var senior = E.ensureSquad(st, u.clubId).filter(function (p) { return !p.youth; }).sort(function (a, b) { return a.overall - b.overall; });
+    var weakest = senior[0] ? senior[0].overall : 55;
+    var ready = u.youthApps >= 5 && ((u.overall >= weakest - 4 && u.youthRating >= 6.6) || u.youthRating >= 7.4 || u.overall >= weakest + 2);
+    if (ready) {
+      u.youth = false;
+      E.pushNews(st, 'الأكاديمية: ' + u.name + ' يوقّع أول عقد احترافي مع ' + E.club(u.clubId).name, 'youth');
+      E.pushFeed(st, { type: 'news', author: E.club(u.clubId).name, handle: '@' + u.clubId, text: 'من الأكاديمية للفريق الأول: ' + u.name + ' ✍️', likes: 500, comments: E.comment(r, 'general', 5) });
+      return { match: match, promoted: true };
+    }
+    return { match: match, promoted: false };
   };
 
   root.Season = S;
@@ -1409,6 +1649,20 @@ input{font-family:inherit}
     var h = hsl[0], sat = Math.max(0.5, hsl[1]), lum = Math.max(0.44, Math.min(0.62, hsl[2] + amt));
     var out = hsl2rgb(h, sat, lum);
     return 'rgb(' + out[0] + ',' + out[1] + ',' + out[2] + ')';
+  }
+
+  var SKINS = ['#f1c9a5', '#e0ac7e', '#c98d5b', '#a9714b', '#8a5636', '#6b3f27'];
+  var HAIRS = ['#14100c', '#241a12', '#3a2a18', '#5a4630', '#0f0f12', '#6b5b45'];
+  function hashStr(s) { var h = 0; for (var i = 0; i < s.length; i++) { h = (h * 31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
+  function makeLook(seed) {
+    var h = hashStr(seed || 'x');
+    return {
+      skin: SKINS[h % SKINS.length],
+      hair: HAIRS[(h >> 3) % HAIRS.length],
+      build: 0.9 + ((h >> 6) % 5) * 0.06,
+      height: 0.94 + ((h >> 9) % 5) * 0.025,
+      hairStyle: (h >> 5) % 3
+    };
   }
 
   function PitchView(canvas, opts) {
@@ -1480,7 +1734,8 @@ input{font-family:inherit}
           side: side, dir: dir, idx: i, pos: p ? p.pos : slot[0], name: p ? p.name : '',
           x: bx, y: by, bx: bx, by: by, vx: 0, vy: 0, phase: Math.random() * 6.28,
           speedMag: 0, color: lighten(club.c1, 0), color2: lighten(club.c2, 0.18), number: p ? p.shirt : i + 1,
-          isGK: (p ? p.pos : slot[0]) === 'GK', celebrating: 0, down: 0, flash: 0
+          isGK: (p ? p.pos : slot[0]) === 'GK', celebrating: 0, down: 0, flash: 0,
+          look: makeLook(p ? (p.id + p.name) : (side + i))
         });
       }
     }
@@ -1843,7 +2098,9 @@ input{font-family:inherit}
     var t = performance.now() / 1000;
     var bob = Math.abs(Math.sin(t * 9 + p.phase)) * 0.10 * running;
     var legSwing = Math.sin(t * 9 + p.phase) * (0.35 + running * 0.85);
-    var HGT = 2.55;
+    var look = p.look || { skin: '#c98d5b', hair: '#14100c', build: 1, height: 1, hairStyle: 0 };
+    var HGT = 2.55 * look.height;
+    var WID = look.build;
 
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
@@ -1865,12 +2122,12 @@ input{font-family:inherit}
     var top = y - HGT * 0.78 + bob;
     ctx.fillStyle = p.flash > 0 && Math.floor(p.flash * 6) % 2 ? '#ffdd55' : p.color;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x - 0.55, top, 1.1, HGT * 0.62, 0.32); else ctx.rect(x - 0.55, top, 1.1, HGT * 0.62);
+    if (ctx.roundRect) ctx.roundRect(x - 0.55 * WID, top, 1.1 * WID, HGT * 0.62, 0.32); else ctx.rect(x - 0.55 * WID, top, 1.1 * WID, HGT * 0.62);
     ctx.fill();
     ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.09; ctx.stroke();
     // shoulder stripe in second colour
     ctx.fillStyle = p.color2; ctx.globalAlpha = 0.95;
-    ctx.fillRect(x - 0.55, top + 0.10, 1.1, 0.2);
+    ctx.fillRect(x - 0.55 * WID, top + 0.10, 1.1 * WID, 0.2);
     ctx.globalAlpha = 1;
 
     // arms
@@ -1887,10 +2144,19 @@ input{font-family:inherit}
     ctx.stroke();
 
     // head
-    ctx.fillStyle = '#d09465';
+    ctx.fillStyle = look.skin;
     ctx.beginPath(); ctx.arc(x, top - 0.3, 0.42, 0, 6.28); ctx.fill();
-    ctx.fillStyle = 'rgba(24,16,10,0.9)';
-    ctx.beginPath(); ctx.arc(x, top - 0.36, 0.39, Math.PI * 1.05, Math.PI * 1.95); ctx.fill();
+    ctx.fillStyle = look.hair;
+    if (look.hairStyle === 0) {
+      ctx.beginPath(); ctx.arc(x, top - 0.34, 0.4, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+    } else if (look.hairStyle === 1) {
+      ctx.beginPath(); ctx.arc(x, top - 0.3, 0.43, 0, 6.28); ctx.fill();
+      ctx.fillStyle = look.skin;
+      ctx.beginPath(); ctx.arc(x, top - 0.24, 0.34, 0.2, Math.PI - 0.2); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc(x, top - 0.38, 0.36, Math.PI, 6.28); ctx.fill();
+      ctx.fillRect(x - 0.36, top - 0.4, 0.72, 0.1);
+    }
 
     // carrier ring
     if (p === this.carrier && !this.action) {
@@ -2007,8 +2273,16 @@ input{font-family:inherit}
   /* ---------------- shared bits ---------------- */
   UI.clubBadge = function (club, size) {
     var s = size || 44;
-    return '<div class="crest" style="width:' + s + 'px;height:' + s + 'px;background:' + club.c1 + ';border-color:' + club.c2 + '">' +
-      '<span style="color:' + club.c2 + '">' + esc(club.short.slice(0, 3)) + '</span></div>';
+    var id = 'cr' + club.id + Math.floor(s);
+    var txt = club.short.replace(/\s/g, '').slice(0, 3);
+    return '<svg class="crest-svg" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-label="' + esc(club.short) + '">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="' + club.c1 + '"/><stop offset="1" stop-color="' + club.c1 + '" stop-opacity="0.72"/></linearGradient></defs>' +
+      '<path d="M32 3 L58 10 V33 C58 47 46 56 32 61 C18 56 6 47 6 33 V10 Z" fill="url(#' + id + ')" stroke="' + club.c2 + '" stroke-width="2.4"/>' +
+      '<path d="M32 6 V57" stroke="' + club.c2 + '" stroke-width="3" opacity="0.55"/>' +
+      '<circle cx="32" cy="30" r="13" fill="none" stroke="' + club.c2 + '" stroke-width="1.6" opacity="0.5"/>' +
+      '<text x="32" y="35" text-anchor="middle" font-size="14" font-weight="800" fill="' + club.c2 + '" font-family="system-ui,sans-serif">' + esc(txt) + '</text>' +
+      '</svg>';
   };
 
   UI.topbar = function (title, back) {
@@ -2063,7 +2337,9 @@ input{font-family:inherit}
 
   UI.screens.newgame = function () {
     var d = UI._draft;
-    var clubs = D.CLUBS.filter(function (c) { return c.region === 'EGY'; }).slice().sort(function (a, b) { return a.rep - b.rep; });
+    d.country = d.country || 'EGY';
+    d.nationality = d.nationality || d.country;
+    var clubs = D.CLUBS.filter(function (c) { return c.country === d.country; }).sort(function (a, b) { return b.rep - a.rep; });
     var posList = ['ST', 'LW', 'RW', 'CAM', 'CM', 'DM', 'CB', 'LB', 'RB', 'GK'];
     return '<div class="screen">' +
       '<h1 class="h1">مسيرة جديدة</h1>' +
@@ -2072,15 +2348,20 @@ input{font-family:inherit}
       '<button class="seg-btn' + (d.mode === 'manager' ? ' on' : '') + '" data-act="mode" data-mode="manager">مسيرة مدرب</button>' +
       '</div>' +
       (d.mode === 'player'
-        ? '<label class="lbl">اسمك في الملعب</label><input id="name-input" class="input" maxlength="18" placeholder="اكتب اسمك" value="' + esc(d.name) + '" data-act="name">' +
+        ? '<label class="lbl">اسمك في الملعب</label><input id="name-input" class="input" maxlength="18" placeholder="اكتب اسمك" value="' + esc(d.name) + '">' +
           '<label class="lbl">مركزك</label><div class="chips">' + posList.map(function (p) {
             return '<button class="chip' + (d.pos === p ? ' on' : '') + '" data-act="pos" data-pos="' + p + '">' + D.POS_AR[p] + '</button>';
+          }).join('') + '</div>' +
+          '<label class="lbl">جنسيتك (بتحدد المنتخب اللي ينفع يستدعيك)</label><div class="chips">' + D.COUNTRIES.map(function (co) {
+            return '<button class="chip' + (d.nationality === co.code ? ' on' : '') + '" data-act="nat" data-code="' + co.code + '">' + co.flag + ' ' + co.name + '</button>';
           }).join('') + '</div>'
-        : '<p class="muted">هتختار نادي من الدوري المصري وتبدأ من تحت. الميزانية بتزيد مع نتايجك.</p>') +
-      '<label class="lbl">النادي</label>' +
+        : '<p class="muted">هتختار نادي وتبدأ من تحت. الميزانية بتزيد مع نتايجك.</p>') +
+      '<label class="lbl">الدولة</label><div class="chips">' + D.COUNTRIES.map(function (co) {
+        return '<button class="chip' + (d.country === co.code ? ' on' : '') + '" data-act="country" data-code="' + co.code + '">' + co.flag + ' ' + co.name + '</button>';
+      }).join('') + '</div>' +
       '<div class="club-grid">' + clubs.map(function (c) {
         return '<button class="club-opt' + (d.clubId === c.id ? ' on' : '') + '" data-act="club" data-club="' + c.id + '">' +
-          UI.clubBadge(c, 30) + '<span>' + esc(c.name) + '</span><small>قوة ' + c.rep + '</small></button>';
+          UI.clubBadge(c, 30) + '<span>' + esc(c.name) + '</span><small>' + (c.tier === 1 ? 'د1' : 'د2') + ' · ' + c.rep + '</small></button>';
       }).join('') + '</div>' +
       '<button class="btn big" data-act="start">ابدأ المسيرة</button>' +
       '</div>' + UI.nav('');
@@ -2091,9 +2372,11 @@ input{font-family:inherit}
     var club = E.club(st.clubId);
     var next = S.myLeagueFixture(st);
     var opp = next ? E.club(next.home === st.clubId ? next.away : next.home) : null;
-    var cupTie = (S.CUP_WEEKS[club.region].indexOf(st.week) >= 0) ? S.myCupTie(st, club.region) : null;
+    var cupTie = ((S.CUP_WEEKS[club.country] || []).indexOf(st.week) >= 0) ? S.myCupTie(st, club.country) : null;
     var eurTie = (S.EUR_WEEKS.indexOf(st.week) >= 0) ? S.myCupTie(st, 'europe') : null;
-    var rank = E.rankOf(st.leagues[club.region].table, st.clubId);
+    var leagueId = E.leagueOfClub(st.clubId);
+    var leagueName = E.leagueInfo(leagueId).name;
+    var rank = E.rankOf(st.leagues[leagueId].table, st.clubId);
     var u = st.user;
     var html = UI.topbar() +
       '<div class="screen">';
@@ -2114,7 +2397,7 @@ input{font-family:inherit}
         '</div>';
     } else {
       html += '<div class="hero card"><div class="hero-top"><div><div class="hero-name">' + esc(club.name) + '</div>' +
-        '<div class="muted small">' + D.REGIONS[club.region].name + ' · المركز ' + rank + '</div></div>' +
+        '<div class="muted small">' + leagueName + ' · المركز ' + rank + '</div></div>' +
         '<div class="ovr"><b>' + E.teamStrength(st, st.clubId).overall + '</b><small>قوة</small></div></div>' +
         '<div class="hero-stats">' +
         '<div><b>' + E.fmtMoney(st.finances.balance) + '</b><small>ميزانية</small></div>' +
@@ -2125,7 +2408,7 @@ input{font-family:inherit}
     }
 
     html += '<div class="card matchcard">' +
-      '<div class="mc-head">الماتش الجاي' + (next ? ' · ' + D.REGIONS[club.region].name : '') + '</div>' +
+      '<div class="mc-head">الماتش الجاي' + (next ? ' · ' + leagueName : '') + '</div>' +
       (opp ? '<div class="mc-body">' + UI.clubBadge(club, 40) + '<div class="mc-vs">' +
         '<div class="vs">' + esc(club.short) + ' <span>×</span> ' + esc(opp.short) + '</div>' +
         '<div class="muted small">' + (next.home === st.clubId ? 'على أرضك' : 'بره الأرض') + ' · أسبوع ' + (st.week + 1) + '</div></div>' + UI.clubBadge(opp, 40) + '</div>' : '<div class="muted">مفيش ماتشات</div>') +
@@ -2134,13 +2417,22 @@ input{font-family:inherit}
 
     if (cupTie || eurTie) {
       var tie = cupTie || eurTie;
-      var compKey = cupTie ? club.region : 'europe';
-      var compName = cupTie ? st.cups[club.region].name : st.europe.name;
+      var compKey = cupTie ? club.country : 'europe';
+      var compName = cupTie ? st.cups[club.country].name : st.europe.name;
       var oppId = tie.home === st.clubId ? tie.away : tie.home;
       html += '<div class="card matchcard cup">' +
-        '<div class="mc-head">' + compName + ' · ' + ((cupTie ? st.cups[club.region] : st.europe).roundNames[(cupTie ? st.cups[club.region] : st.europe).round]) + '</div>' +
+        '<div class="mc-head">' + compName + ' · ' + ((cupTie ? st.cups[club.country] : st.europe).roundNames[(cupTie ? st.cups[club.country] : st.europe).round]) + '</div>' +
         '<div class="mc-body">' + UI.clubBadge(club, 36) + '<div class="mc-vs"><div class="vs">' + esc(club.short) + ' <span>×</span> ' + esc(E.club(oppId).short) + '</div><div class="muted small">ماتش خروج المغلوب</div></div>' + UI.clubBadge(E.club(oppId), 36) + '</div>' +
         '<button class="btn" data-act="prematch" data-comp="' + compKey + '">العب ماتش الكأس</button>' +
+        '</div>';
+    }
+
+    if (u && u.youth) {
+      html += '<div class="card matchcard youth">' +
+        '<div class="mc-head">أكاديمية ' + esc(club.name) + ' · ماتش الشباب</div>' +
+        '<div class="muted small">' + u.youthApps + ' ماتش · ' + u.youthGoals + ' هدف · متوسط تقييم ' + (u.youthRating || '—') + '</div>' +
+        '<div class="muted small">لما مستواك يبقى قريب من الفريق الأول هتصعد. ماتشات الأكاديمية بتتلعب تلقائي.</div>' +
+        '<button class="btn big" data-act="youthweek">العب ماتش الشباب</button>' +
         '</div>';
     }
 
@@ -2212,6 +2504,23 @@ input{font-family:inherit}
       '<button class="btn" data-act="train" data-id="' + p.id + '">درّب اللاعب</button>' +
       (p.clubId === st.clubId && !p.isUser ? '<button class="btn ghost" data-act="sell" data-id="' + p.id + '">بيع اللاعب</button>' : '') +
       '</div>' + UI.nav('squad');
+  };
+
+  UI.screens.youthresult = function () {
+    var st = UI.st, y = UI.params.youth || {};
+    var m = y.match || {};
+    var u = st.user;
+    return UI.topbar('ماتش الشباب', false) + '<div class="screen">' +
+      '<div class="card"><h3 class="h3">نتيجة الأكاديمية</h3>' +
+      '<div class="res-row"><span>' + esc(E.club(u.clubId).name) + ' (شباب)</span><b>' + (m.goals || 0) + '</b><span>' + esc(m.opp || '') + '</span></div>' +
+      '<div class="meta-grid"><div><small>أهدافك</small><b>' + (m.goals || 0) + '</b></div>' +
+      '<div><small>تقييمك</small><b>' + (m.rating || '—') + '</b></div>' +
+      '<div><small>ماتشات</small><b>' + u.youthApps + '</b></div>' +
+      '<div><small>متوسط</small><b>' + (u.youthRating || '—') + '</b></div></div>' +
+      (y.promoted ? '<div class="notice">🎉 اترقّيت للفريق الأول. من دلوقتي بتلعب ماتشات الفريق الأول.</div>' : '<div class="muted small">كمّل شغل في الأكاديمية.</div>') +
+      '</div>' +
+      '<button class="btn big" data-act="go" data-screen="hub">كمّل</button>' +
+      '</div>' + UI.nav('hub');
   };
 
   UI.screens.prematch = function () {
@@ -2334,6 +2643,29 @@ input{font-family:inherit}
     UI.go('hub');
   };
   UI.actions.mode = function (el) { UI._draft.mode = el.dataset.mode; UI.render(); };
+  UI.actions.nat = function (el) { UI._draft.nationality = el.dataset.code; UI.render(); };
+  UI.actions.country = function (el) {
+    UI._draft.country = el.dataset.code;
+    var first = D.CLUBS.filter(function (c) { return c.country === el.dataset.code; }).sort(function (a, b) { return b.rep - a.rep; })[0];
+    UI._draft.clubId = first ? first.id : UI._draft.clubId;
+    UI.render();
+  };
+  UI.actions.youthweek = function () {
+    var st = UI.st;
+    var res = S.youthMatch(st);
+    var fx = S.myLeagueFixture(st);
+    if (fx) {
+      var sim = M.simulate(st, fx.home, fx.away, { seed: Math.floor(Math.random() * 1e6) });
+      E.applyResult(st, E.leagueOfClub(st.clubId), fx, sim);
+      S.afterMatch(st, 'league', fx.home, fx.away, sim);
+    }
+    var status = S.endWeek(st);
+    E.save(st);
+    UI.params.youth = res;
+    if (res && res.promoted) UI.toast('اترقّيت للفريق الأول!');
+    if (status === 'season_end') { st.lastSeason = E.endSeason(st); E.save(st); return UI.go('seasonend'); }
+    UI.go('youthresult');
+  };
   UI.actions.pos = function (el) { UI._draft.pos = el.dataset.pos; UI.render(); };
   UI.actions.club = function (el) { UI._draft.clubId = el.dataset.club; UI.render(); };
   UI.actions.name = function () {};
@@ -2342,7 +2674,7 @@ input{font-family:inherit}
     var nameInput = document.getElementById('name-input');
     if (nameInput) d.name = nameInput.value.trim();
     if (d.mode === 'player' && !d.name) return UI.toast('اكتب اسمك الأول');
-    UI.st = E.newGame({ mode: d.mode, name: d.name || 'المدرب', pos: d.pos, clubId: d.clubId });
+    UI.st = E.newGame({ mode: d.mode, name: d.name || 'المدرب', pos: d.pos, clubId: d.clubId, nationality: d.nationality, country: d.country });
     E.save(UI.st);
     UI.go('hub');
   };
@@ -2387,7 +2719,7 @@ input{font-family:inherit}
       return UI.go('hub');
     }
     if (comp === 'league') {
-      E.applyResult(st, E.club(st.clubId).region, { home: m.home, away: m.away }, sim);
+      E.applyResult(st, E.leagueOfClub(st.clubId), { home: m.home, away: m.away }, sim);
     } else {
       var tie = S.myCupTie(st, comp);
       if (tie) {
@@ -2432,38 +2764,10 @@ input{font-family:inherit}
   var UI = root.UI;
   var esc = UI.esc;
 
-  /* ---------------- table ---------------- */
-  UI.screens.table = function () {
-    var st = UI.st;
-    var reg = E.club(st.clubId).region;
-    var lg = st.leagues[reg];
-    var rows = E.standings(lg.table);
-    var html = UI.topbar('الجدول', true) + '<div class="screen">' +
-      '<div class="seg small">' +
-      '<button class="seg-btn on">' + D.REGIONS[reg].name + '</button>' +
-      '<button class="seg-btn" data-act="switchleague" data-reg="' + (reg === 'EGY' ? 'EUR' : 'EGY') + '">' + D.REGIONS[reg === 'EGY' ? 'EUR' : 'EGY'].name + '</button>' +
-      '</div>' +
-      '<div class="card nopad"><table class="tbl"><thead><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>ن</th></tr></thead><tbody>';
-    rows.forEach(function (r, i) {
-      var c = E.club(r.id);
-      html += '<tr class="' + (r.id === st.clubId ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="tn">' + esc(c.short) + '</td>' +
-        '<td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>';
-    });
-    html += '</tbody></table></div>';
-    var last = lg.results.filter(function (x) { return x.week === st.week - 1; });
-    if (last.length) {
-      html += '<div class="card"><h3 class="h3">نتائج الأسبوع</h3>' + last.map(function (x) {
-        return '<div class="res-row"><span>' + esc(E.club(x.home).short) + '</span><b>' + x.score[0] + '-' + x.score[1] + '</b><span>' + esc(E.club(x.away).short) + '</span></div>';
-      }).join('') + '</div>';
-    }
-    html += '</div>' + UI.nav('table');
-    return html;
-  };
-
   /* ---------------- cup ---------------- */
   UI.screens.cup = function () {
     var st = UI.st;
-    var reg = E.club(st.clubId).region;
+    var reg = st.country;
     function comp(key) {
       var c = key === 'europe' ? st.europe : st.cups[key];
       if (!c) return '';
@@ -2676,21 +2980,9 @@ input{font-family:inherit}
 
   /* ---------------- actions ---------------- */
   UI.actions.switchleague = function (el) {
-    UI.params.reg = el.dataset.reg;
-    var st = UI.st;
-    var reg = UI.params.reg || E.club(st.clubId).region;
-    var lg = st.leagues[reg];
-    var rows = E.standings(lg.table);
-    var html = UI.topbar(D.REGIONS[reg].name, true) + '<div class="screen">' +
-      '<div class="seg small"><button class="seg-btn" data-act="switchleague" data-reg="' + (reg === 'EGY' ? 'EUR' : 'EGY') + '">' + D.REGIONS[reg === 'EGY' ? 'EUR' : 'EGY'].name + '</button>' +
-      '<button class="seg-btn on">' + D.REGIONS[reg].name + '</button></div>' +
-      '<div class="card nopad"><table class="tbl"><thead><tr><th>#</th><th>الفريق</th><th>ل</th><th>ف</th><th>ت</th><th>خ</th><th>+/-</th><th>ن</th></tr></thead><tbody>' +
-      rows.map(function (r, i) {
-        return '<tr class="' + (r.id === st.clubId ? 'me' : '') + '"><td>' + (i + 1) + '</td><td class="tn">' + esc(E.club(r.id).short) + '</td><td>' + r.p + '</td><td>' + r.w + '</td><td>' + r.d + '</td><td>' + r.l + '</td><td>' + (r.gf - r.ga) + '</td><td><b>' + r.pts + '</b></td></tr>';
-      }).join('') + '</tbody></table></div></div>' + UI.nav('table');
-    document.getElementById('app').innerHTML = html;
+    UI.params.league = el.dataset.reg;
+    UI.render();
   };
-  UI.actions.cup = function () { UI.go('cup'); };
   UI.actions.buy = function (el) {
     var r = S.buyPlayer(UI.st, el.dataset.id);
     UI.toast(r.msg);
@@ -2759,4 +3051,4 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 </body>
-    </html>
+</html>
