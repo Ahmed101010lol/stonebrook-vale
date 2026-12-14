@@ -507,6 +507,15 @@
     // champions cup: strongest 32 clubs across every country
     var all = D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 32).map(function (c) { return c.id; });
     for (var i = all.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = all[i]; all[i] = all[j]; all[j] = x; }
+    var cwc = [];
+    D.COUNTRIES.forEach(function (co) {
+      var best = D.CLUBS.filter(function (c) { return c.country === co.code; }).sort(function (a, b) { return b.rep - a.rep; })[0];
+      if (best) cwc.push(best.id);
+    });
+    D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).forEach(function (c) {
+      if (cwc.length < 8 && cwc.indexOf(c.id) < 0) cwc.push(c.id);
+    });
+    st.cwc = { key: 'cwc', name: 'كأس العالم للأندية', round: 0, alive: cwc, rounds: [], winner: null, roundNames: ['ربع النهائي', 'نصف النهائي', 'النهائي'] };
     st.europe = { key: 'europe', name: 'دوري أبطال أوروبا', round: 0, alive: all, rounds: [], winner: null, roundNames: ['دور الـ32', 'دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
   };
 
@@ -1069,6 +1078,7 @@
 
   S.CUP_WEEKS = { EGY: [5, 11, 17, 23], ENG: [6, 12, 18, 24], ESP: [6, 12, 18, 24], ITA: [6, 12, 18, 24], FRA: [6, 12, 18, 24] };
   S.EUR_WEEKS = [7, 13, 19, 25, 31];
+  S.CWC_WEEKS = [9, 16, 23];
   S.YOUTH_WEEKS = true;
 
   S.leagueId = function (st) { return E.leagueOfClub(st.clubId); };
@@ -1096,7 +1106,11 @@
   };
 
   /* ---------------- cups ---------------- */
-  S.cupOf = function (st, key) { return key === 'europe' ? st.europe : st.cups[key]; };
+  S.cupOf = function (st, key) {
+    if (key === 'europe') return st.europe;
+    if (key === 'cwc') return st.cwc;
+    return st.cups[key];
+  };
 
   S.cupTies = function (st, compKey) {
     var comp = S.cupOf(st, compKey);
@@ -1280,6 +1294,7 @@
       if ((S.CUP_WEEKS[co.code] || []).indexOf(st.week) >= 0) S.playCupRound(st, co.code);
     });
     if (S.EUR_WEEKS.indexOf(st.week) >= 0) S.playCupRound(st, 'europe');
+    if (S.CWC_WEEKS.indexOf(st.week) >= 0) S.playCupRound(st, 'cwc');
 
     st.trainingUsed = 0;
     E.healSquad(st, st.clubId);
