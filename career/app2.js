@@ -1683,7 +1683,12 @@
         '<div><small>راتب</small><b>' + E.fmtMoney(u.wage) + '</b></div>' +
         '<div><small>عقد</small><b>' + u.contract + ' سنة</b></div>' +
         '</div></div>';
-      html += '<div class="card"><h3 class="h3">الإنجازات</h3>' + (u.trophies.length ? u.trophies.map(function (t) { return '<div class="ach">🏆 ' + esc(t) + '</div>'; }).join('') : '<div class="muted">لسه مفيش بطولات.</div>') + '</div>';
+      var op = u.opinion || { love: 50, hate: 50 };
+      html += '<div class="card"><h3 class="h3">رأي الجمهور فيك</h3>' +
+        '<div class="opbar"><div class="oplove" style="width:' + op.love + '%"></div><div class="ophate" style="width:' + op.hate + '%"></div></div>' +
+        '<div class="row between" style="margin-top:6px"><span class="small" style="color:#6ee7a0">محبين ' + op.love + '%</span><span class="small" style="color:#f08a8a">كارهين ' + op.hate + '%</span></div>' +
+        '<div class="muted small" style="margin-top:6px">' + (op.love >= 70 ? 'الجمهور بيحبك جداً. لو مشيت النادي هيغضب.' : op.love >= 45 ? 'الناس منقسمة عليك، محتاج ماتشات كبيرة.' : 'الجمهور مش مقتنع بيك. لازم ترد في الملعب.') + '</div></div>' +
+        '<div class="card"><h3 class="h3">الإنجازات</h3>' + (u.trophies.length ? u.trophies.map(function (t) { return '<div class="ach">🏆 ' + esc(t) + '</div>'; }).join('') : '<div class="muted">لسه مفيش بطولات.</div>') + '</div>';
     } else {
       html += '<div class="card"><h3 class="h3">سجل المدرب</h3><div class="meta-grid">' +
         '<div><small>موسم</small><b>' + st.season + '</b></div>' +
