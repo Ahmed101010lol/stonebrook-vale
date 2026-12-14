@@ -150,6 +150,7 @@
     this.ball.x = this.carrier.x; this.ball.y = this.carrier.y;
     this.passTimer = 1.2;
     this.camX = this.ball.x;
+    this.ref = { x: PITCH_L / 2 - 8, y: PITCH_W / 2 + 8, phase: 1.7, speedMag: 0 };
   };
 
   PitchView.prototype.setSpeed = function (s) { this.speed = s; };
@@ -210,6 +211,7 @@
 
     this.movePlayers(dt);
     this.moveBall(dt);
+    this.moveRef(dt);
     this.camera(dt);
 
     if (this.onTick) this.onTick(this.minute, this.score);
@@ -252,12 +254,26 @@
       this.ball.y = PITCH_W / 2 + (Math.random() - 0.5) * 12;
       this.ball.tx = gx; this.ball.ty = PITCH_W / 2 + (Math.random() - 0.5) * 6;
     } else if (e.type === 'corner') {
-      this.action = { type: 'corner', t: 0, dur: 1.4, side: side };
+      this.action = { type: 'corner', t: 0, dur: 2.2, side: side };
       this.poss = side;
+      var attackingHome = side === 'home';
+      var cx = attackingHome ? PITCH_L - 1 : 1;
+      var cy = PITCH_W - 1;
+      this.ball.owner = null;
+      this.ball.inFlight = false;
+      this.ball.x = cx; this.ball.y = cy;
+      this.players.forEach(function (p) {
+        if (p.side !== side || p.isGK) return;
+        p.x = attackingHome ? PITCH_L - 8 - Math.random() * 8 : 8 + Math.random() * 8;
+        p.y = PITCH_W / 2 + (Math.random() - 0.5) * 16;
+      });
+      var taker = this.players.filter(function (p) { return p.side === side && !p.isGK; })[0];
+      if (taker) { taker.x = cx + (attackingHome ? -1.2 : 1.2); taker.y = cy - 1.2; this.carrier = taker; }
     } else if (e.type === 'yellow' || e.type === 'red') {
       this.action = { type: 'card', t: 0, dur: 2.2, side: side, card: e.type };
       var p = team.filter(function (x) { return x.name === e.player; })[0];
       if (p) { p.flash = 2; if (e.type === 'red') p.down = 1; }
+      if (p) this.action.target = p;
     } else if (e.type === 'injury') {
       this.action = { type: 'injury', t: 0, dur: 2, side: side };
     } else if (e.type === 'offside') {
@@ -346,6 +362,54 @@
         });
       }
     }
+  };
+
+  PitchView.prototype.moveRef = function (dt) {
+    var r = this.ref, b = this.ball;
+    if (!r) return;
+    var tx, ty;
+    if (this.action && this.action.type === 'card' && this.action.target) {
+      tx = this.action.target.x - 1.6; ty = this.action.target.y + 1.6;
+    } else if (this.action && this.action.type === 'corner') {
+      tx = b.x > PITCH_L / 2 ? PITCH_L - 14 : 14; ty = PITCH_W / 2 + 6;
+    } else {
+      tx = b.x - 9; ty = b.y + 9;
+    }
+    r.x += (tx - r.x) * Math.min(1, dt * 2.6);
+    r.y += (ty - r.y) * Math.min(1, dt * 2.6);
+    r.x = E.clamp(r.x, 2, PITCH_L - 2); r.y = E.clamp(r.y, 2, PITCH_W - 2);
+    r.speedMag = Math.abs(tx - r.x) + Math.abs(ty - r.y);
+    r.phase += dt * 6;
+  };
+
+  PitchView.prototype.drawRef = function (ctx) {
+    var r = this.ref;
+    if (!r) return;
+    var x = r.x, y = r.y;
+    var legSwing = Math.sin(r.phase) * 0.35;
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath(); ctx.ellipse(x, y + 0.2, 0.8, 0.38, 0, 0, 6.28); ctx.fill();
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 0.26; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 0.16, y - 0.05); ctx.lineTo(x - 0.34 - legSwing * 0.25, y + 0.02);
+    ctx.moveTo(x + 0.16, y - 0.05); ctx.lineTo(x + 0.34 + legSwing * 0.25, y + 0.02);
+    ctx.stroke();
+    var HGT = 2.5, top = y - HGT * 0.78;
+    ctx.fillStyle = '#111111';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x - 0.5, top, 1.0, HGT * 0.6, 0.3); else ctx.rect(x - 0.5, top, 1.0, HGT * 0.6);
+    ctx.fill();
+    ctx.fillStyle = '#ffd75e';
+    ctx.fillRect(x - 0.5, top + 0.16, 1.0, 0.14);
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 0.18;
+    ctx.beginPath();
+    ctx.moveTo(x - 0.4, top + 0.2); ctx.lineTo(x - 0.6, top + 0.8);
+    ctx.moveTo(x + 0.4, top + 0.2); ctx.lineTo(x + 0.6, top + 0.8);
+    ctx.stroke();
+    ctx.fillStyle = '#c98d5b';
+    ctx.beginPath(); ctx.arc(x, top - 0.3, 0.4, 0, 6.28); ctx.fill();
+    ctx.fillStyle = '#111111';
+    ctx.beginPath(); ctx.arc(x, top - 0.34, 0.38, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
   };
 
   PitchView.prototype.moveBall = function (dt) {
@@ -478,7 +542,13 @@
     });
 
     var self = this;
-    this.players.slice().sort(function (a, b) { return a.y - b.y; }).forEach(function (p) { self.drawPlayer(ctx, p); });
+    var sorted = this.players.slice().sort(function (a, b) { return a.y - b.y; });
+    var refDrawn = false;
+    sorted.forEach(function (p) {
+      if (!refDrawn && self.ref && p.y > self.ref.y) { self.drawRef(ctx); refDrawn = true; }
+      self.drawPlayer(ctx, p);
+    });
+    if (!refDrawn) this.drawRef(ctx);
     this.drawBall(ctx);
 
     ctx.restore();
