@@ -1226,9 +1226,11 @@
 
     st.trainingUsed = 0;
     E.healSquad(st, st.clubId);
+    if (root.NT && st.mode === 'player') { var ntm = root.NT.window(st); if (ntm) st.lastNT = ntm; }
     st.week++;
 
     (st.squads[st.clubId] || []).forEach(function (p) { p.form = E.clamp(p.form + (Math.random() - 0.5) * 6, 10, 99); });
+    if (st.user) st.user.money = (st.user.money || 0) + Math.round(st.user.wage / 4);
 
     if (st.week >= st.leagues[myLeague].fixtures.length) return 'season_end';
     return 'ok';
@@ -1316,6 +1318,32 @@
     return { ok: true, msg: 'تم التطوير' };
   };
 
+  S.ASSETS = [
+    { id: 'flat', name: 'شقة في مدينة نصر', price: 900000, rep: 1, text: 'شقة صغيرة قريبة من النادي' },
+    { id: 'house', name: 'فيلا في الشيخ زايد', price: 6500000, rep: 3, text: 'فيلا بحمام سباحة وجراج' },
+    { id: 'car', name: 'عربية رياضية', price: 3200000, rep: 2, text: 'عربية بتلف الراس' },
+    { id: 'suv', name: 'عربية عائلية', price: 1500000, rep: 1, text: 'عربية عملية للعيلة' },
+    { id: 'watch', name: 'ساعة فاخرة', price: 700000, rep: 2, text: 'ساعة بتلمع في الصور' },
+    { id: 'jet', name: 'رحلة بطيارة خاصة', price: 2500000, rep: 3, text: 'تأجرها للمصيف مع الصحاب' },
+    { id: 'invest', name: 'استثمار في مطعم', price: 4000000, rep: 2, text: 'مطعم باسمك بيدخل دخل شهري' }
+  ];
+
+  S.buyAsset = function (st, id) {
+    var u = st.user;
+    if (!u) return { ok: false, msg: 'مش في مسيرة لاعب' };
+    var a = S.ASSETS.filter(function (x) { return x.id === id; })[0];
+    if (!a) return { ok: false, msg: 'مش موجود' };
+    if ((u.money || 0) < a.price) return { ok: false, msg: 'فلوسك مش كفاية' };
+    u.money -= a.price;
+    u.assets = u.assets || [];
+    u.assets.push(a.id);
+    u.reputation = E.clamp(u.reputation + a.rep, 1, 100);
+    u.followers = Math.round(u.followers * (1 + a.rep * 0.03));
+    E.pushNews(st, u.name + ' اشترى ' + a.name, 'life');
+    E.pushFeed(st, { type: 'post', author: 'لايف ستايل كورة', handle: '@life', text: u.name + ' ظهر بـ' + a.name + ' — ' + a.text, likes: 200 + a.rep * 300, comments: E.comment(E.rng(st.seed + st.week), 'general', 4) });
+    return { ok: true, msg: 'مبروك! ' + a.name };
+  };
+
   S.stadiumLabel = {
     pitch: { name: 'الملعب', effect: 'جمهور أكبر ودخل أعلى' },
     medical: { name: 'المركز الطبي', effect: 'إصابات أقل وشفاء أسرع' },
@@ -1360,4 +1388,175 @@
 
   root.Season = S;
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة - nt.js
+   National teams: call-ups, caps, goals, tournaments (World Cup, Euros, AFCON). */
+(function (root) {
+  'use strict';
+  var D = root.DATA, E = root.Engine;
+  var NT = {};
+
+  NT.NAMES = {
+    EGY: 'مصر', ENG: 'إنجلترا', ESP: 'إسبانيا', ITA: 'إيطاليا', FRA: 'فرنسا'
+  };
+
+  NT.tournamentFor = function (code) {
+    if (code === 'EGY') return { name: 'كأس الأمم الأفريقية', short: 'أمم أفريقيا', every: 2 };
+    return { name: code === 'ENG' ? 'كأس أوروبا' : 'كأس أوروبا', short: 'اليورو', every: 4 };
+  };
+
+  /* pool of the best players of a country */
+  NT.pool = function (st, code) {
+    var clubs = D.CLUBS.filter(function (c) { return c.country === code && c.tier === 1; });
+    var all = [];
+    clubs.forEach(function (c) {
+      E.ensureSquad(st, c.id).forEach(function (p) { if (!p.youth && p.pos !== 'GK' || (p.pos === 'GK' && !p.youth)) all.push(p); });
+    });
+    all.sort(function (a, b) { return b.overall - a.overall; });
+    var xi = [], used = {};
+    var need = { GK: 2, DEF: 6, MID: 6, ATT: 5 };
+    all.forEach(function (p) {
+      var g = D.POS_GROUP[p.pos];
+      if ((need[g] || 0) > 0 && !used[p.id]) { used[p.id] = 1; need[g]--; xi.push(p); }
+    });
+    return xi;
+  };
+
+  NT.strength = function (st, code) {
+    var pool = NT.pool(st, code);
+    if (!pool.length) return 65;
+    var top = pool.slice(0, 11);
+    var avg = top.reduce(function (s, p) { return s + p.overall; }, 0) / top.length;
+    return Math.round(avg);
+  };
+
+  NT.isCalled = function (st) {
+    var u = st.user;
+    if (!u) return false;
+    var code = u.nationality || st.nationality || st.country;
+    var pool = NT.pool(st, code);
+    if (!pool.length) return false;
+    var weakest = pool[pool.length - 1].overall;
+    var best = pool[0].overall;
+    return u.overall >= Math.max(66, weakest - 2) || u.overall >= best - 6;
+  };
+
+  NT.squadList = function (st) {
+    var u = st.user;
+    var code = u ? (u.nationality || st.country) : st.country;
+    var pool = NT.pool(st, code);
+    if (u && !u.youth && NT.isCalled(st) && pool.indexOf(u) < 0) {
+      pool.push(u);
+      pool.sort(function (a, b) { return b.overall - a.overall; });
+      pool = pool.slice(0, 23);
+    }
+    return pool;
+  };
+
+  NT.playMatch = function (st, oppCode, r, opts) {
+    opts = opts || {};
+    var u = st.user;
+    var code = u ? (u.nationality || st.country) : st.country;
+    var mine = NT.strength(st, code), theirs = NT.strength(st, oppCode);
+    var lamA = Math.max(0.3, 1.3 * Math.exp((mine - theirs) / 24));
+    var lamB = Math.max(0.2, 1.1 * Math.exp((theirs - mine) / 24));
+    function pois(l) { var L = Math.exp(-l), k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; }
+    var score = [Math.min(6, pois(lamA)), Math.min(6, pois(lamB))];
+    var played = u && !u.youth && NT.isCalled(st);
+    var goals = 0;
+    if (played) {
+      u.caps = (u.caps || 0) + 1;
+      if (r() < 0.35 + (u.attrs.shooting - 60) / 200) goals = 1 + (r() < 0.18 ? 1 : 0);
+      u.ntGoals = (u.ntGoals || 0) + goals;
+      score[0] += goals;
+      u.reputation = E.clamp((u.reputation || 0) + goals * 2 + 1, 1, 100);
+      u.followers = Math.round((u.followers || 0) * (1 + goals * 0.02 + 0.01));
+    }
+    return { code: code, opp: oppCode, score: score, goals: goals, played: played, name: (opts.name || 'ماتش دولي') };
+  };
+
+  NT.window = function (st) {
+    var u = st.user;
+    if (!u || u.youth) return null;
+    if (st.week % 10 !== 3) return null;
+    var code = u.nationality || st.country;
+    var others = D.COUNTRIES.filter(function (c) { return c.code !== code; });
+    var r = E.rng((st.seed + st.week * 41) >>> 0);
+    var opp = others[Math.floor(r() * others.length)].code;
+    var res = NT.playMatch(st, opp, r, { name: 'ماتش ودي دولي' });
+    st.ntLog = st.ntLog || [];
+    st.ntLog.unshift(res);
+    if (st.ntLog.length > 20) st.ntLog.length = 20;
+    return res;
+  };
+
+  /* ---------------- tournaments ---------------- */
+  NT.due = function (st) {
+    var u = st.user;
+    var code = u ? (u.nationality || st.country) : st.country;
+    var season = st.season;
+    var wc = season === 1 || season % 4 === 2;   // 2026/27 season 1 = World Cup summer
+    var afcon = code === 'EGY' && season % 2 === 1;
+    var euros = code !== 'EGY' && season % 4 === 0;
+    if (wc) return { key: 'wc', name: 'كأس العالم', teams: 16 };
+    if (afcon) return { key: 'afcon', name: 'كأس الأمم الأفريقية', teams: 16 };
+    if (euros) return { key: 'euros', name: 'كأس أوروبا', teams: 16 };
+    return null;
+  };
+
+  NT.runTournament = function (st, info) {
+    var u = st.user;
+    var code = u ? (u.nationality || st.country) : st.country;
+    var r = E.rng((st.seed + st.season * 313) >>> 0);
+    var teams = D.COUNTRIES.map(function (c) { return c.code; });
+    // fill up to 16 with generated sides from the strongest countries
+    while (teams.length < info.teams) teams.push(teams[teams.length % 5]);
+    teams = teams.slice(0, info.teams);
+    // groups of four
+    var groups = [], per = info.teams / 4;
+    for (var i = 0; i < 4; i++) groups.push(teams.slice(i * per, (i + 1) * per));
+    var qualified = [];
+    groups.forEach(function (g) {
+      var table = {};
+      g.forEach(function (c) { table[c] = { code: c, pts: 0, gf: 0, ga: 0 }; });
+      for (var a = 0; a < g.length; a++) for (var b = a + 1; b < g.length; b++) {
+        var res = NT.playMatch(st, g[b], r, {});
+        var s = res.score;
+        table[g[a]].gf += s[0]; table[g[a]].ga += s[1];
+        table[g[b]].gf += s[1]; table[g[b]].ga += s[0];
+        if (s[0] > s[1]) table[g[a]].pts += 3; else if (s[0] < s[1]) table[g[b]].pts += 3; else { table[g[a]].pts++; table[g[b]].pts++; }
+      }
+      var order = Object.keys(table).map(function (k) { return table[k]; }).sort(function (x, y) { return (y.pts - x.pts) || ((y.gf - y.ga) - (x.gf - x.ga)); });
+      qualified.push(order[0].code, order[1].code);
+    });
+    var rounds = [], alive = qualified, roundNames = ['دور الـ8', 'ربع النهائي', 'نصف النهائي', 'النهائي'];
+    var ri = 0;
+    while (alive.length > 1) {
+      var next = [];
+      for (var k = 0; k + 1 < alive.length; k += 2) {
+        var a2 = alive[k], b2 = alive[k + 1];
+        var rr = NT.playMatch(st, b2, r, {});
+        var sc = rr.score;
+        var winner = sc[0] >= sc[1] ? a2 : b2;
+        if (sc[0] === sc[1]) winner = r() < 0.5 ? a2 : b2;
+        rounds.push({ round: roundNames[ri] || 'دور', a: a2, b: b2, score: sc, winner: winner });
+        next.push(winner);
+      }
+      alive = next; ri++;
+    }
+    var champ = alive[0];
+    var result = { name: info.name, champion: champ, championName: NT.NAMES[champ] || champ, rounds: rounds, myCountry: code };
+    if (champ === code && u) {
+      u.trophies = u.trophies || [];
+      u.trophies.push(info.name + ' ' + (st.season + 2025));
+      E.pushNews(st, '🏆 ' + (NT.NAMES[code] || code) + ' بطل ' + info.name + '!', 'nt');
+    }
+    st.ntHistory = st.ntHistory || [];
+    st.ntHistory.unshift(result);
+    if (st.ntHistory.length > 8) st.ntHistory.length = 8;
+    return result;
+  };
+
+  root.NT = NT;
+  if (typeof module !== 'undefined' && module.exports) module.exports = NT;
 })(typeof window !== 'undefined' ? window : globalThis);
