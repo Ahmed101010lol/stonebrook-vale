@@ -2218,6 +2218,15 @@
   UI.actions.view3d = function () { UI.st.settings = UI.st.settings || {}; UI.st.settings.view3d = true; E.save(UI.st); UI.toast('شكل الماتش بقى 3D'); UI.render(); };
   UI.actions.view2d = function () { UI.st.settings = UI.st.settings || {}; UI.st.settings.view3d = false; E.save(UI.st); UI.toast('شكل الماتش بقى 2D'); UI.render(); };
 
+
+  UI.actions['sound-toggle'] = function () {
+    var st = UI.st;
+    st.settings = st.settings || {};
+    st.settings.muted = !st.settings.muted;
+    if (root.Sound) { root.Sound.init(); root.Sound.applySettings(st); if (!st.settings.muted) root.Sound.confirm(); }
+    E.save(st); UI.render();
+  };
+
   UI.actions.buy = function (el) {
     var wi = S.windowInfo(UI.st);
     if (!wi.open) return UI.toast('سوق الانتقالات مقفول. ' + wi.name + ' بيفتح بعد ' + wi.in + ' أسبوع');
