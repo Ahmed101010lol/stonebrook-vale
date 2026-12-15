@@ -1325,6 +1325,7 @@
       '<div class="mgr-tactics">' + ['دفاعي', 'متوازن', 'هجومي'].map(function (t) {
         return '<button class="chip' + (m.tactics.home === t ? ' on' : '') + '" data-act="mgtactic" data-t="' + t + '">' + t + '</button>';
       }).join('') + '</div>' +
+      '<div class="refrow"><button class="chip" data-act="argue">🗣️ اعترض على الحكم</button><button class="chip" data-act="var">📺 اطلب VAR</button></div>' +
       '<div class="mp-list">' + rows + '</div>' +
       (UI.pendingSub ? '<div class="mgr-sub"><div class="muted small">اختار البديل لـ' + esc(UI.pendingSubName || '') + '</div><div class="chips">' + bench + '</div><button class="mini" data-act="subcancel">إلغاء</button></div>' : '<div class="muted small">اضغط على أي لاعب عشان تبدله (لحد 5 تبديلات).</div>');
   };
@@ -1435,6 +1436,23 @@
       '<div class="so-score">' + m.pens[0] + ' - ' + m.pens[1] + '</div>' +
       '<div class="muted small">الضربات بتظهر واحدة ورا التانية زي ما حصلت في الملعب.</div></div>' +
       '<button class="btn big" data-act="finish-match">كمّل</button></div>' + UI.nav('hub');
+  };
+
+
+  UI.actions.argue = function () {
+    var m = UI.match;
+    if (!m) return;
+    var r = M.argue(m, 'home');
+    UI.toast(r.msg);
+    if (!r.ok) { UI.st.fine = (UI.st.fine || 0) + 5000; if (UI.st.user) UI.st.user.money = Math.max(0, (UI.st.user.money || 0) - 5000); }
+    UI.render();
+  };
+  UI.actions.var = function () {
+    var m = UI.match;
+    if (!m) return;
+    var r = M.varReview(m, 'home');
+    UI.toast(r.msg);
+    UI.render();
   };
 
   UI.actions['finish-match'] = function () {
