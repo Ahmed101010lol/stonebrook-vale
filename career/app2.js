@@ -1584,12 +1584,19 @@
 
   /* ---------------- stadium ---------------- */
   UI.screens.stadium = function () {
+    var _st = UI.st;
+    var _b = _st.mode === 'manager' ? S.boardReview(_st) : null;
+    if (_b) { UI._boardHtml = '<div class="card boardcard"><div class="row between"><b>🎯 هدف مجلس الإدارة</b><span class="pill">' + (_b.ok ? 'مرتاحين' : 'غاضبين') + '</span></div>' +
+      '<div class="row between" style="margin-top:8px"><span>مركزك ' + _b.rank + '</span><span>المطلوب ' + _b.target + ' أو أحسن</span></div>' +
+      '<div class="muted small" style="margin-top:6px">' + (_b.ok ? 'النتايج ماشية زي ما المجلس عايز. كمّل كده.' : 'لو الموسم خلص وأنت برّه المركز ' + _b.target + '، المجلس ممكن يقرر يشيلك.') + '</div></div>'; }
+
     var st = UI.st;
     var keys = Object.keys(S.stadiumLabel);
     var html = UI.topbar('الاستاد', true) + '<div class="screen">' +
       '<div class="card"><div class="row between"><b>ميزانية الانتقالات</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div>' +
       (st.finances.lastWeek ? '<div class="muted small">آخر أسبوع: دخل ' + E.fmtMoney(st.finances.lastWeek.gate + st.finances.lastWeek.shop) + ' · رواتب ' + E.fmtMoney(st.finances.lastWeek.wages) + ' · صافي ' + E.fmtMoney(st.finances.lastWeek.net) + '</div>' : '') +
-      '</div>';
+      '</div>' + (UI._boardHtml || '');
+    UI._boardHtml = null;
     keys.forEach(function (k) {
       var lv = st.stadium[k] || 1;
       var cost = S.upgradeCost(st, k);
