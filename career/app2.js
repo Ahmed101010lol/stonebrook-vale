@@ -1303,6 +1303,7 @@
       ['transfers', 'الانتقالات', 'بيع واشتري', '⇄'],
       ['stadium', 'الاستاد', 'تطوير المنشآت', '🏟'],
       ['social', 'السوشيال', 'متابعين وكومنتات', '💬'],
+      ['inbox', 'الرسايل', (root.Msgs && root.Msgs.unread(st) ? root.Msgs.unread(st) + ' رسالة مستنياك' : 'لاعيبة بيكلموك'), '✉️'],
       ['bot', 'ضد البوت', 'ماتش ودي', '🎮'],
       ['profile', 'ملفي', 'الأرقام والجوائز', '📊']
     ];
@@ -2540,6 +2541,140 @@
     UI.go('hub');
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة — direct messages from player characters */
+(function (root) {
+  var D = root.DATA, E = root.Engine, S = root.Season, UI = root.UI;
+  var Msgs = {};
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  Msgs.inbox = function (st) { st.inbox = st.inbox || []; return st.inbox; };
+  Msgs.unread = function (st) { return Msgs.inbox(st).filter(function (m) { return !m.done; }).length; };
+
+  function push(st, m) {
+    var box = Msgs.inbox(st);
+    m.id = 'm' + st.season + '-' + st.week + '-' + box.length;
+    m.week = st.week; m.season = st.season; m.done = false;
+    box.unshift(m);
+    if (box.length > 40) box.length = 40;
+  }
+  function pending(st, pid) { return Msgs.inbox(st).some(function (m) { return !m.done && m.pid === pid; }); }
+
+  Msgs.generate = function (st) {
+    if (!st || !st.clubId) return;
+    var r = E.rng((st.seed + st.week * 97 + (st.season || 1) * 13 + 5) >>> 0);
+    var squad = (st.squads && st.squads[st.clubId]) || [];
+    var xi = E.lineupPlayers(st, st.clubId).map(function (p) { return p.id; });
+    squad.forEach(function (p) {
+      p.benchWeeks = (xi.indexOf(p.id) >= 0 || p.injury > 0 || p.youth) ? 0 : (p.benchWeeks || 0) + 1;
+    });
+    if (st.mode === 'manager') {
+      var cands = squad.filter(function (p) { return (p.benchWeeks || 0) >= 3 && !p.youth && !pending(st, p.id); });
+      if (cands.length && r() < 0.6) {
+        cands.sort(function (a, b) { return b.overall - a.overall; });
+        var p = cands[0];
+        push(st, {
+          kind: 'minutes', pid: p.id, from: p.name, role: D.POS_AR[p.pos] || p.pos,
+          text: ['مساء الخير يا مدرب. بقالي ' + p.benchWeeks + ' أسابيع على الدكة وزهقت. عايز أعرف هلعب إمتى؟',
+                 'يا مدرب، أنا مش جاي أقعد على البنش. لو مفيش دور ليا قولي وأدور على نادي تاني.'][r() < 0.5 ? 0 : 1],
+          choices: [
+            { id: 'start', label: 'هتلعب أساسي الماتش الجاي' },
+            { id: 'train', label: 'اشتغل في التدريب وهتاخد فرصتك' },
+            { id: 'no', label: 'مفيش مكان ليك دلوقتي' }
+          ]
+        });
+      }
+    } else if (st.user) {
+      var u = st.user;
+      if (u.onBench && (u.benchWeeks = (u.benchWeeks || 0) + 1) >= 3 && !pending(st, 'coach') && r() < 0.6) {
+        push(st, { kind: 'coach', pid: 'coach', from: 'المدرب', role: 'مدرب ' + E.club(st.clubId).short,
+          text: 'بقالك كام أسبوع برة التشكيل. عايز أشوف منك رد فعل في التدريب قبل ما أرجعك.',
+          choices: [{ id: 'work', label: 'هشتغل أكتر يا كابتن' }, { id: 'ask', label: 'عايز أعرف ليه مش بلعب' }, { id: 'angry', label: 'ده ظلم' }] });
+      } else if (!u.onBench) { u.benchWeeks = 0; }
+      if (!pending(st, 'mate') && (u.seasonGoals || 0) >= 3 && r() < 0.25) {
+        var mates = squad.filter(function (p) { return p.id !== u.id && !p.youth; });
+        if (mates.length) {
+          var m = mates[Math.floor(r() * mates.length)];
+          push(st, { kind: 'mate', pid: 'mate', from: m.name, role: 'زميلك في الفريق',
+            text: 'أهدافك الأيام دي مجنونة! لازم نطلع نتعشى بعد الماتش الجاي.',
+            choices: [{ id: 'thanks', label: 'ده بفضل تمريراتك' }, { id: 'joke', label: 'العشا عليك المرة دي' }, { id: 'busy', label: 'مركز في الماتش، بعدين' }] });
+        }
+      }
+    }
+  };
+
+  Msgs.reply = function (st, id, choice) {
+    var m = Msgs.inbox(st).filter(function (x) { return x.id === id; })[0];
+    if (!m || m.done) return null;
+    var r = E.rng((st.seed + st.week * 31 + choice.length * 7) >>> 0);
+    var p = E.findPlayer(st, m.pid), out = '';
+    var cl = E.clamp;
+    if (m.kind === 'minutes' && p) {
+      if (choice === 'start') {
+        p.morale = cl(p.morale + 12, 0, 100);
+        var lu = (st.lineupClub === st.clubId && st.lineup) ? st.lineup.slice() : E.autoLineup(st, st.clubId);
+        if (lu.indexOf(p.id) < 0) {
+          var squad = st.squads[st.clubId], wi = -1, ws = 999;
+          lu.forEach(function (pid, i) {
+            var q = squad.filter(function (x) { return x.id === pid; })[0];
+            if (q && D.POS_GROUP[q.pos] === D.POS_GROUP[p.pos] && q.pos !== 'GK' && q.overall < ws) { ws = q.overall; wi = i; }
+          });
+          if (wi >= 0) { lu[wi] = p.id; st.lineup = lu; st.lineupClub = st.clubId; }
+          else out = ' (مفيش مركز مناسب فاضي في التشكيلة، راجعها بنفسك.)';
+        }
+        out = 'حطيته في التشكيلة الأساسية للماتش الجاي. مبسوط جداً.' + out;
+      } else if (choice === 'train') {
+        if (r() < 0.6) { p.morale = cl(p.morale + 5, 0, 100); out = 'اقتنع وقال هيثبت نفسه في التدريب.'; }
+        else { p.morale = cl(p.morale - 5, 0, 100); out = 'مش مقتنع. حس إنك بتأجله.'; }
+      } else {
+        p.morale = cl(p.morale - 9, 0, 100);
+        out = 'زعل. ممكن يطلب الرحيل لو الوضع فضل كده.';
+      }
+      p.benchWeeks = 0;
+    } else if (m.kind === 'coach' && st.user) {
+      if (choice === 'work') { st.user.form = cl((st.user.form || 60) + 5, 0, 99); out = 'المدرب أعجبه ردك. فورمك اتحسنت.'; }
+      else if (choice === 'ask') { out = 'قالك: الفرق في مركزك صغير، لازم تثبت الفرق في التدريب.'; }
+      else { st.user.morale = cl((st.user.morale || 70) - 8, 0, 100); out = 'المدرب اتضايق من ردك. معنوياتك نزلت.'; }
+    } else if (m.kind === 'mate' && st.user) {
+      if (choice === 'busy') { out = 'تمام، قال هنأجلها.'; }
+      else { st.user.morale = cl((st.user.morale || 70) + 4, 0, 100); out = choice === 'joke' ? 'ضحك وقال ماشي.' : 'قال إنك متواضع وإنكم فريق واحد.'; }
+    }
+    m.done = true; m.reply = out; m.chose = choice;
+    return out;
+  };
+
+  /* screens */
+  UI.screens.inbox = function () {
+    var st = UI.st, box = Msgs.inbox(st);
+    var html = UI.topbar('الرسايل', true) + '<div class="screen">';
+    if (!box.length) html += '<div class="card muted">مفيش رسايل لسه. اللاعيبة هيكلموك لما يحصل حاجة تستاهل.</div>';
+    box.forEach(function (m) {
+      html += '<div class="card msg' + (m.done ? ' done' : '') + '"><div class="row between"><b>' + esc(m.from) + '</b><small class="muted">' + esc(m.role) + ' · أسبوع ' + m.week + '</small></div>' +
+        '<div class="post-text" style="margin-top:6px">«' + esc(m.text) + '»</div>';
+      if (!m.done) {
+        html += '<div class="col gap" style="margin-top:8px">' + m.choices.map(function (c) {
+          return '<button class="btn ghost small" data-act="msgreply" data-id="' + m.id + '" data-choice="' + c.id + '">' + esc(c.label) + '</button>';
+        }).join('') + '</div>';
+      } else {
+        var lbl = (m.choices.filter(function (c) { return c.id === m.chose; })[0] || {}).label || '';
+        html += '<div class="muted small" style="margin-top:8px">ردك: ' + esc(lbl) + '</div><div class="small" style="margin-top:4px">↩ ' + esc(m.reply || '') + '</div>';
+      }
+      html += '</div>';
+    });
+    return html + '</div>' + UI.nav('');
+  };
+  UI.actions.msgreply = function (el) {
+    var out = Msgs.reply(UI.st, el.dataset.id, el.dataset.choice);
+    if (out != null) { UI.toast(out.slice(0, 60)); E.save(UI.st); UI.render(); }
+  };
+
+  var origEnd = S.endWeek;
+  S.endWeek = function (st) {
+    var r = origEnd.apply(this, arguments);
+    try { Msgs.generate(st); } catch (e) { root.__msgErr = String(e && e.message); }
+    return r;
+  };
+  root.Msgs = Msgs;
+})(window);
 /* حكاية كورة — 3D match renderer (three.js) */
 (function (root) {
   var T = null;
