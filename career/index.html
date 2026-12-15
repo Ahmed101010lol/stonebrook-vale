@@ -510,7 +510,7 @@ if ('serviceWorker' in navigator) {
   function start(){
     if (!window.Scene3D || !window.THREE) return setTimeout(start, 200);
     var wrap=document.createElement('div');
-    wrap.style.cssText='position:fixed;inset:0;background:#000';
+    wrap.style.cssText='position:fixed;left:0;top:0;width:358px;height:380px;background:#000';
     document.body.innerHTML=''; document.body.appendChild(wrap);
     var c2=document.createElement('canvas'); c2.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
     wrap.appendChild(c2);
