@@ -2565,6 +2565,7 @@
     var squad = (st.squads && st.squads[st.clubId]) || [];
     var xi = E.lineupPlayers(st, st.clubId).map(function (p) { return p.id; });
     squad.forEach(function (p) {
+      if (p.isUser || (st.user && p.id === st.user.id)) return;
       p.benchWeeks = (xi.indexOf(p.id) >= 0 || p.injury > 0 || p.youth) ? 0 : (p.benchWeeks || 0) + 1;
     });
     if (st.mode === 'manager') {
@@ -2585,11 +2586,13 @@
       }
     } else if (st.user) {
       var u = st.user;
-      if (u.onBench && (u.benchWeeks = (u.benchWeeks || 0) + 1) >= 3 && !pending(st, 'coach') && r() < 0.6) {
+      var benched = xi.indexOf(u.id) < 0 && !(u.injury > 0);
+      u.benchWeeks = benched ? (u.benchWeeks || 0) + 1 : 0;
+      if (benched && u.benchWeeks >= 3 && !pending(st, 'coach') && r() < 0.6) {
         push(st, { kind: 'coach', pid: 'coach', from: 'المدرب', role: 'مدرب ' + E.club(st.clubId).short,
           text: 'بقالك كام أسبوع برة التشكيل. عايز أشوف منك رد فعل في التدريب قبل ما أرجعك.',
           choices: [{ id: 'work', label: 'هشتغل أكتر يا كابتن' }, { id: 'ask', label: 'عايز أعرف ليه مش بلعب' }, { id: 'angry', label: 'ده ظلم' }] });
-      } else if (!u.onBench) { u.benchWeeks = 0; }
+      }
       if (!pending(st, 'mate') && (u.seasonGoals || 0) >= 3 && r() < 0.25) {
         var mates = squad.filter(function (p) { return p.id !== u.id && !p.youth; });
         if (mates.length) {
