@@ -1395,11 +1395,57 @@
     UI.go('squad');
   };
 
+
+  /* ---------------- penalty shootout ---------------- */
+  UI.shootKicks = function (m) {
+    if (m.kicks) return m.kicks;
+    var st = UI.st;
+    var r = E.rng((st.seed + (st.week + 1) * 977 + m.home.length * 13) >>> 0);
+    var kicks = [], h = 0, a = 0, i;
+    for (i = 0; i < 5; i++) {
+      var hs = r() < 0.74, as = r() < 0.74;
+      kicks.push({ side: 'home', scored: hs, n: i + 1 }); if (hs) h++;
+      kicks.push({ side: 'away', scored: as, n: i + 1 }); if (as) a++;
+    }
+    var guard = 0;
+    while (h === a && guard < 12) {
+      var hs2 = r() < 0.74, as2 = r() < 0.74;
+      kicks.push({ side: 'home', scored: hs2, n: 6 + guard }); if (hs2) h++;
+      kicks.push({ side: 'away', scored: as2, n: 6 + guard }); if (as2) a++;
+      guard++;
+    }
+    m.kicks = kicks; m.pens = [h, a];
+    return kicks;
+  };
+
+  UI.screens.shootout = function () {
+    var m = UI.pending;
+    if (!m) return UI.screens.hub();
+    var kicks = UI.shootKicks(m);
+    var home = E.club(m.home), away = E.club(m.away);
+    function row(side) {
+      return kicks.filter(function (k) { return k.side === side; }).map(function (k) {
+        return '<span class="kick ' + (k.scored ? 'goal' : 'miss') + '">' + (k.scored ? '⚽' : '❌') + '</span>';
+      }).join('');
+    }
+    return UI.topbar('بينالتيات', false) + '<div class="screen">' +
+      '<div class="card so"><div class="so-title">🥅 شوت أوت</div>' +
+      '<div class="so-row"><div class="so-team">' + UI.clubBadge(home, 30) + '<span>' + esc(home.short) + '</span></div><div class="kicks">' + row('home') + '</div></div>' +
+      '<div class="so-row"><div class="so-team">' + UI.clubBadge(away, 30) + '<span>' + esc(away.short) + '</span></div><div class="kicks">' + row('away') + '</div></div>' +
+      '<div class="so-score">' + m.pens[0] + ' - ' + m.pens[1] + '</div>' +
+      '<div class="muted small">الضربات بتظهر واحدة ورا التانية زي ما حصلت في الملعب.</div></div>' +
+      '<button class="btn big" data-act="finish-match">كمّل</button></div>' + UI.nav('hub');
+  };
+
   UI.actions['finish-match'] = function () {
     var st = UI.st, m = UI.pending;
     if (!m) return UI.go('hub');
     var comp = m.comp, sim = m.sim;
     if (!sim && m.match) { sim = M.finish(m.match); m.sim = sim; UI.match = null; }
+    if (comp !== 'league' && comp !== 'friendly' && sim && sim.score[0] === sim.score[1] && !m.pens) {
+      if (m.match && !m.et) { m.et = 1; M.extend(m.match, 30); m.sim = null; UI.match = m.match; return UI.go('live'); }
+      if (!m.shootDone) { m.shootDone = 1; return UI.go('shootout'); }
+    }
     if (comp === 'friendly') {
       UI.pending = null;
       E.save(st);
@@ -1410,7 +1456,7 @@
     } else {
       var tie = S.myCupTie(st, comp);
       if (tie) {
-        S.resolveCupTie(st, comp, tie, sim);
+        S.resolveCupTie(st, comp, tie, sim, m.pens);
         S.playCupRound(st, comp);
       }
     }
