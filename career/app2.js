@@ -463,14 +463,14 @@
 
       if (p.celebrating > 0) { p.celebrating -= dt; tx = p.x + Math.sin(t * 9 + p.phase) * 1.6; ty = p.y + Math.cos(t * 9 + p.phase) * 1.6; }
 
-      var ax = (tx - p.x) * 11, ay = (ty - p.y) * 11;
+      var ax = (tx - p.x) * 9, ay = (ty - p.y) * 9;
       p.vx = (p.vx + ax * dt) * 0.84;
       p.vy = (p.vy + ay * dt) * 0.84;
       var maxV = p.isGK ? 4.5 : 9;
       var sp = Math.hypot(p.vx, p.vy);
       if (sp > maxV) { p.vx = p.vx / sp * maxV; p.vy = p.vy / sp * maxV; }
-      p.x += p.vx * dt * 6;
-      p.y += p.vy * dt * 6;
+      p.x += p.vx * dt * 3.4;
+      p.y += p.vy * dt * 3.4;
       p.x = E.clamp(p.x, 1.5, PITCH_L - 1.5);
       p.y = E.clamp(p.y, 1.5, PITCH_W - 1.5);
       p.speedMag = Math.hypot(p.vx, p.vy);
@@ -551,7 +551,7 @@
 
     if (b.inFlight) {
       b.t += dt * this.speed;
-      var k = Math.min(1, dt * 14);
+      var k = Math.min(1, dt * 9);
       b.x += (b.tx - b.x) * k; b.y += (b.ty - b.y) * k;
       b.z = Math.sin(Math.min(1, b.t * 2) * Math.PI) * 0.5;
       if (Math.hypot(b.tx - b.x, b.ty - b.y) < 1.5) { b.inFlight = false; b.z = 0; }
