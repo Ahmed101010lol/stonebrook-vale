@@ -292,7 +292,21 @@ input{font-family:inherit}
 .boardcard{border-color:#3a3320}
 
 .calrow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #23262b}
-.calrow.now{background:#16211a}
+.calrow.now{background:#16211a;box-shadow:inset 3px 0 0 #37d67a}
+.calrow.past{opacity:.62}
+.calrow.flat{border-bottom:1px solid #1b1f24}
+.calhead{display:flex;align-items:baseline;justify-content:space-between;padding:12px 14px 4px}
+.calres{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.calres.cw{background:#123d27;color:#6ee7a0}
+.calres.cl{background:#3d1717;color:#ff9d9d}
+.calres.cd{background:#2a2d31;color:#c9ced3}
+.calnow{color:#ffcf5c}
+.calc-head b{font-size:15px}
+.calc-nextrow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.calc-nextinfo{flex:1;display:flex;flex-direction:column;gap:2px}
+.calc-nextinfo b{font-size:16px}
+.calc-vs{font-size:11px;color:#a9e3c4;background:#1d4033;padding:4px 9px;border-radius:9px}
+.errbox{direction:ltr;text-align:left;font-size:11px;color:#ff9d9d;background:#20100f;border:1px solid #3d1f1f;border-radius:8px;padding:8px;margin:8px 0;word-break:break-word}
 .caldate{min-width:78px;text-align:center}
 .caldate small{display:block;color:#9aa0a6;font-size:11px}
 .calinfo{flex:1;font-size:13px}
@@ -378,6 +392,15 @@ input{font-family:inherit}
 @keyframes bootball{0%{left:0;transform:rotate(0)}100%{left:150px;transform:rotate(360deg)}}
 .boot-txt{margin-top:14px;font-size:20px;font-weight:800;color:#e8edf2}
 .boot-sub{font-size:12px;color:#8d949b;margin-top:4px}
+.hl-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1b1f24}
+.hl-min{font-size:11px;color:#ffcf5c;min-width:30px;font-weight:700}
+.hl-ic{font-size:15px}
+.hl-txt{font-size:13px;flex:1}
+.goalmap-row{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #1b1f24}
+.goalmap-info{display:flex;flex-direction:column;gap:2px}
+.gmap-zone{color:#9fe6bd;font-size:11px}
+.hl-map{display:flex;align-items:center;gap:10px;margin-top:10px}
+.gmap{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -391,7 +414,7 @@ input{font-family:inherit}
 </div>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="three.pack.js?v=42"></script>
+<script src="three.pack.js?v=43"></script>
 <script>
 (function(){
   function ok(){ window.__THREE_OK = 1; }
@@ -411,8 +434,8 @@ input{font-family:inherit}
   } catch(e) { window.__THREE_ERR = 'boot:' + (e && e.message); cdn(); }
 })();
 </script>
-<script src="app1.js?v=42"></script>
-<script src="app2.js?v=42"></script>
+<script src="app1.js?v=43"></script>
+<script src="app2.js?v=43"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
