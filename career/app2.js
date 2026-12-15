@@ -286,7 +286,7 @@
     var self = this;
     function frame(now) {
       if (!self.playing) return;
-      var dt = Math.max(0, Math.min(0.05, (now - self.last) / 1000));
+      var dt = Math.max(0, Math.min(0.034, (now - self.last) / 1000));
       self.last = now;
       self.update(dt);
       self.draw();
@@ -2648,10 +2648,11 @@
     return new T.CanvasTexture(c);
   }
 
-  function mat(color, opts) {
-    var o = { color: color, roughness: 0.85, metalness: 0.02 };
-    if (opts) for (var k in opts) o[k] = opts[k];
-    return new T.MeshLambertMaterial({ color: color });
+  var MATS = {};
+  function mat(color) {
+    var key = String(color);
+    if (!MATS[key]) MATS[key] = new T.MeshLambertMaterial({ color: color });
+    return MATS[key];
   }
 
   function box(w, h, d, color) {
@@ -2680,10 +2681,10 @@
     shorts.position.y = 0.78;
     body.add(shorts);
     // head + hair
-    var head = new T.Mesh(new T.SphereGeometry(0.135, 8, 6), mat(skin));
+    var head = new T.Mesh(new T.SphereGeometry(0.135, 6, 5), mat(skin));
     head.position.y = 1.6;
     body.add(head);
-    var hairM = new T.Mesh(new T.SphereGeometry(0.14, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(hair));
+    var hairM = new T.Mesh(new T.SphereGeometry(0.14, 6, 4, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(hair));
     hairM.position.y = 1.62;
     body.add(hairM);
     // arms (shoulder pivot -> elbow pivot)
@@ -2812,7 +2813,7 @@
       goal(0, 1); goal(L, -1);
 
       // ball
-      this.ball = new T.Mesh(new T.SphereGeometry(0.135, 14, 10), new T.MeshLambertMaterial({ map: ballTexture() }));
+      this.ball = new T.Mesh(new T.SphereGeometry(0.135, 10, 8), new T.MeshLambertMaterial({ map: ballTexture() }));
       this.scene.add(this.ball);
       this.ballShadow = new T.Mesh(new T.CircleGeometry(0.16, 10), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32 }));
       this.ballShadow.rotation.x = -Math.PI / 2;
@@ -2860,7 +2861,7 @@
     var r = this.canvas.getBoundingClientRect();
     var w = Math.max(200, Math.round(r.width || view.W));
     var h = Math.max(160, Math.round(r.height || view.H));
-    var dpr = Math.min(2, root.devicePixelRatio || 1);
+    var dpr = Math.min(1.5, root.devicePixelRatio || 1);
     if (this._w === w && this._h === h && this._d === dpr) return;
     this._w = w; this._h = h; this._d = dpr;
     this.renderer.setPixelRatio(dpr);
@@ -2885,13 +2886,22 @@
       var run = Math.min(1, (p.speedMag || 0) / 6);
       var t = now * 1.0;
       var sw = Math.sin(t * 8.5 + p.phase) * (0.28 + run * 0.95);
-      g.position.x = p.x;
-      g.position.z = p.y;
+      if (p.rx === undefined) { p.rx = p.x; p.ry = p.y; }
+      var ddx = p.x - p.rx, ddy = p.y - p.ry;
+      var dd = Math.sqrt(ddx * ddx + ddy * ddy);
+      if (dd > 8) { p.rx = p.x; p.ry = p.y; }
+      else { var kk = Math.min(1, dt * 15); p.rx += ddx * kk; p.ry += ddy * kk; }
+      g.position.x = p.rx;
+      g.position.z = p.ry;
       var bob = Math.abs(Math.sin(t * 8.5 + p.phase)) * 0.05 * run;
       g.position.y = p.down ? 0.12 : bob;
       // face the ball
-      var ang = Math.atan2(view.ball.y - p.y, view.ball.x - p.x);
-      g.rotation.y = -ang + Math.PI / 2;
+      var ang = Math.atan2(view.ball.y - p.ry, view.ball.x - p.rx);
+      var want = -ang + Math.PI / 2;
+      if (g.userData.rotY === undefined) g.userData.rotY = want;
+      var diff = Math.atan2(Math.sin(want - g.userData.rotY), Math.cos(want - g.userData.rotY));
+      g.userData.rotY += diff * Math.min(1, dt * 9);
+      g.rotation.y = g.userData.rotY;
       var u = g.userData;
       u.body.rotation.x = p.down ? 0 : 0.1 * run;
       u.body.rotation.z = p.down ? 1.45 : 0;
@@ -2921,8 +2931,15 @@
 
     // ball
     var b = view.ball;
-    var by = 0.12 + (b.z || 0);
-    this.ball.position.set(b.x, by, b.y);
+    if (this._rbx === undefined) { this._rbx = b.x; this._rby = b.y; this._rbz = b.z || 0; }
+    var bdx = b.x - this._rbx, bdz = b.y - this._rby;
+    var bd = Math.sqrt(bdx * bdx + bdz * bdz);
+    if (bd > 14) { this._rbx = b.x; this._rby = b.y; this._rbz = b.z || 0; }
+    else { var bk = Math.min(1, dt * 22); this._rbx += bdx * bk; this._rby += bdz * bk; this._rbz += ((b.z || 0) - this._rbz) * Math.min(1, dt * 9); }
+    var spd = dt > 0 ? bd / dt : 0;
+    var loft = Math.min(0.9, Math.max(0, spd - 4) * 0.035);
+    var by = 0.12 + this._rbz + loft;
+    this.ball.position.set(this._rbx, by, this._rby);
     var dx = b.x - (this._bx || b.x), dz = b.y - (this._bz || b.y);
     var dist = Math.sqrt(dx * dx + dz * dz);
     if (dist > 0.0005) {
@@ -2930,23 +2947,26 @@
       this.ball.rotateOnWorldAxis(axis, dist / 0.135);
     }
     this._bx = b.x; this._bz = b.y;
-    this.ballShadow.position.set(b.x, 0.02, b.y);
-    var sc = Math.max(0.5, 1 - (b.z || 0) * 0.12);
+    this.ballShadow.position.set(this._rbx, 0.02, this._rby);
+    var sc = Math.max(0.5, 1 - loft * 0.6);
     this.ballShadow.scale.setScalar(sc);
     this.ballShadow.material.opacity = 0.32 * sc;
 
     // camera: behind the ball, following the attack
     var dir = view.poss === 'home' ? 1 : -1;
     var CAM = root.__CAM || [13, 8.5, 3];
-    var tx = b.x - CAM[0] * dir;
-    var tz = Math.max(3, Math.min(W - 3, b.y + 2.6));
+    var tx = this._rbx - CAM[0] * dir;
+    var tz = Math.max(3, Math.min(W - 3, this._rby + 2.6));
     var ty = CAM[1];
-    var k = Math.min(1, dt * 3.4);
+    var k = Math.min(1, dt * 2.6);
     this.camPos.x += (tx - this.camPos.x) * k;
     this.camPos.y += (ty - this.camPos.y) * k;
     this.camPos.z += (tz - this.camPos.z) * k;
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, b.y + 0.4);
+    if (this._lx === undefined) { this._lx = this._rbx; this._ly = this._rby; }
+    this._lx += (this._rbx - this._lx) * Math.min(1, dt * 6);
+    this._ly += (this._rby - this._ly) * Math.min(1, dt * 6);
+    this.camera.lookAt(this._lx + CAM[2] * dir, 1.0, this._ly + 0.4);
     this.renderer.render(this.scene, this.camera);
   };
 
