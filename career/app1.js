@@ -196,6 +196,43 @@
     { id: "cfra216", name: "مارتيغ", short: "مارتيغ", country: "FRA", tier: 2, region: "FRA", rep: 54, c1: "#0055a5", c2: "#ffffff", stadium: "فرانسيس توركان", cap: 9000 },
     { id: "cfra217", name: "أنيسي", short: "أنيسي", country: "FRA", tier: 2, region: "FRA", rep: 53, c1: "#e30613", c2: "#ffffff", stadium: "بارك دي سبور", cap: 15000 },
     { id: "cfra218", name: "لافال", short: "لافال", country: "FRA", tier: 2, region: "FRA", rep: 53, c1: "#f58220", c2: "#000000", stadium: "فرانسيس لو باس", cap: 18000 }
+,
+    { id: "cpor11", name: "سبورتنغ لشبونة", short: "سبورتنغ", country: "POR", tier: 1, region: "POR", rep: 90, c1: "#1a7a3c", c2: "#ffffff", stadium: "خوسيه ألفالادي", cap: 50000 },
+    { id: "cpor12", name: "بنفيكا", short: "بنفيكا", country: "POR", tier: 1, region: "POR", rep: 90, c1: "#c8102e", c2: "#ffffff", stadium: "النور", cap: 64642 },
+    { id: "cpor13", name: "بورتو", short: "بورتو", country: "POR", tier: 1, region: "POR", rep: 89, c1: "#0b3b8c", c2: "#ffffff", stadium: "الدراجاو", cap: 50033 },
+    { id: "cpor14", name: "براغا", short: "براغا", country: "POR", tier: 1, region: "POR", rep: 82, c1: "#c8102e", c2: "#ffffff", stadium: "براغا البلدي", cap: 30286 },
+    { id: "cpor15", name: "فيتوريا غيماريش", short: "فيتوريا", country: "POR", tier: 1, region: "POR", rep: 76, c1: "#ffffff", c2: "#000000", stadium: "د. أفونسو هنريكس", cap: 30029 },
+    { id: "cpor16", name: "فاماليكاو", short: "فاماليكاو", country: "POR", tier: 1, region: "POR", rep: 74, c1: "#0b3b8c", c2: "#ffffff", stadium: "فاماليكاو", cap: 5186 },
+    { id: "cpor17", name: "موريرينسي", short: "موريرينسي", country: "POR", tier: 1, region: "POR", rep: 72, c1: "#0a7d3c", c2: "#ffffff", stadium: "خواكيم دي ألميدا فريتاس", cap: 6153 },
+    { id: "cpor18", name: "سانتا كلارا", short: "سانتا كلارا", country: "POR", tier: 1, region: "POR", rep: 70, c1: "#c8102e", c2: "#ffffff", stadium: "ساو ميغيل", cap: 12500 },
+    { id: "cpor19", name: "إستوريل", short: "إستوريل", country: "POR", tier: 1, region: "POR", rep: 70, c1: "#ffd700", c2: "#0b3b8c", stadium: "أنطونيو كويمبرا دا موتا", cap: 5000 },
+    { id: "cpor110", name: "ريو أفي", short: "ريو أفي", country: "POR", tier: 1, region: "POR", rep: 69, c1: "#0a7d3c", c2: "#ffffff", stadium: "أركوس", cap: 5000 },
+    { id: "cpor111", name: "أروكا", short: "أروكا", country: "POR", tier: 1, region: "POR", rep: 69, c1: "#ffd700", c2: "#000000", stadium: "أروكا", cap: 5600 },
+    { id: "cpor112", name: "كازا بيا", short: "كازا بيا", country: "POR", tier: 1, region: "POR", rep: 67, c1: "#000000", c2: "#ffffff", stadium: "كازا بيا", cap: 4000 },
+    { id: "cpor113", name: "ناسيونال", short: "ناسيونال", country: "POR", tier: 1, region: "POR", rep: 67, c1: "#000000", c2: "#ffffff", stadium: "ماديرا", cap: 5132 },
+    { id: "cpor114", name: "جيل فيسنتي", short: "جيل فيسنتي", country: "POR", tier: 1, region: "POR", rep: 67, c1: "#c8102e", c2: "#ffffff", stadium: "أديلينو ريبيرو نوفو", cap: 12000 },
+    { id: "cpor115", name: "إستريلا أمادورا", short: "إستريلا", country: "POR", tier: 1, region: "POR", rep: 66, c1: "#c8102e", c2: "#ffffff", stadium: "خوسيه غوميز", cap: 9288 },
+    { id: "cpor116", name: "أفيس", short: "أفيس", country: "POR", tier: 1, region: "POR", rep: 65, c1: "#0b3b8c", c2: "#ffffff", stadium: "أفيس", cap: 6000 },
+    { id: "cpor117", name: "ألفيركا", short: "ألفيركا", country: "POR", tier: 1, region: "POR", rep: 65, c1: "#ffd700", c2: "#000000", stadium: "ألفيركا", cap: 4500 },
+    { id: "cpor118", name: "تونجيلا", short: "تونجيلا", country: "POR", tier: 1, region: "POR", rep: 64, c1: "#0a7d3c", c2: "#ffffff", stadium: "تونجيلا", cap: 5000 },
+    { id: "cpor21", name: "فيتوريا سيتوبال", short: "سيتوبال", country: "POR", tier: 2, region: "POR", rep: 63, c1: "#0a7d3c", c2: "#ffffff", stadium: "بونفيم", cap: 21000 },
+    { id: "cpor22", name: "فيزيلا", short: "فيزيلا", country: "POR", tier: 2, region: "POR", rep: 62, c1: "#0b3b8c", c2: "#ffffff", stadium: "فيزيلا", cap: 6000 },
+    { id: "cpor23", name: "بينافييل", short: "بينافييل", country: "POR", tier: 2, region: "POR", rep: 61, c1: "#c8102e", c2: "#ffffff", stadium: "بينافييل", cap: 5200 },
+    { id: "cpor24", name: "شافيس", short: "شافيس", country: "POR", tier: 2, region: "POR", rep: 61, c1: "#c8102e", c2: "#ffffff", stadium: "إنغينheiro مانويل برانكو", cap: 8000 },
+    { id: "cpor25", name: "ليشويس", short: "ليشويس", country: "POR", tier: 2, region: "POR", rep: 60, c1: "#0a7d3c", c2: "#ffffff", stadium: "دو بولو", cap: 5000 },
+    { id: "cpor26", name: "أونياو دي لييريا", short: "لييريا", country: "POR", tier: 2, region: "POR", rep: 60, c1: "#c8102e", c2: "#ffffff", stadium: "كامبو دا مارينيا", cap: 9600 },
+    { id: "cpor27", name: "ماريتيمو", short: "ماريتيمو", country: "POR", tier: 2, region: "POR", rep: 60, c1: "#000000", c2: "#ffd700", stadium: "باركيروس", cap: 10500 },
+    { id: "cpor28", name: "توريينسي", short: "توريينسي", country: "POR", tier: 2, region: "POR", rep: 59, c1: "#ffd700", c2: "#000000", stadium: "توريس", cap: 3000 },
+    { id: "cpor29", name: "فييرينسي", short: "فييرينسي", country: "POR", tier: 2, region: "POR", rep: 58, c1: "#0b3b8c", c2: "#ffffff", stadium: "ماركولينو كاسترو", cap: 5000 },
+    { id: "cpor210", name: "أكاديميكو فيزيو", short: "فيزيو", country: "POR", tier: 2, region: "POR", rep: 58, c1: "#000000", c2: "#ffffff", stadium: "فونتينيلو", cap: 9000 },
+    { id: "cpor211", name: "مافرا", short: "مافرا", country: "POR", tier: 2, region: "POR", rep: 57, c1: "#0a7d3c", c2: "#ffffff", stadium: "مافرا", cap: 5000 },
+    { id: "cpor212", name: "أوليفيرينسي", short: "أوليفيرينسي", country: "POR", tier: 2, region: "POR", rep: 56, c1: "#c8102e", c2: "#ffffff", stadium: "كارلوس أوسوريو", cap: 4000 },
+    { id: "cpor213", name: "ألمادا", short: "ألمادا", country: "POR", tier: 2, region: "POR", rep: 55, c1: "#0b3b8c", c2: "#ffffff", stadium: "ألمادا", cap: 3000 },
+    { id: "cpor214", name: "بيلينينسيس", short: "بيلينينسيس", country: "POR", tier: 2, region: "POR", rep: 55, c1: "#0b3b8c", c2: "#ffffff", stadium: "ريستيلو", cap: 3000 },
+    { id: "cpor215", name: "فارينسي", short: "فارينسي", country: "POR", tier: 2, region: "POR", rep: 54, c1: "#000000", c2: "#ffffff", stadium: "فارو", cap: 4000 },
+    { id: "cpor216", name: "بورتيمونينسي", short: "بورتيمونينسي", country: "POR", tier: 2, region: "POR", rep: 54, c1: "#000000", c2: "#ffffff", stadium: "بورتيمون", cap: 4000 },
+    { id: "cpor217", name: "أكاديميكا", short: "أكاديميكا", country: "POR", tier: 2, region: "POR", rep: 53, c1: "#000000", c2: "#ffffff", stadium: "سيداد دي كويمبرا", cap: 30000 },
+    { id: "cpor218", name: "أمورا", short: "أمورا", country: "POR", tier: 2, region: "POR", rep: 52, c1: "#0a7d3c", c2: "#ffffff", stadium: "أمورا", cap: 3000 }
   ];
 
   var LEAGUES = [
@@ -208,7 +245,9 @@
     { id: "ITA1", country: "ITA", tier: 1, name: "الدوري الإيطالي", size: 20 },
     { id: "ITA2", country: "ITA", tier: 2, name: "الدرجة الثانية", size: 20 },
     { id: "FRA1", country: "FRA", tier: 1, name: "الدوري الفرنسي", size: 18 },
-    { id: "FRA2", country: "FRA", tier: 2, name: "الدرجة الثانية", size: 18 }
+    { id: "FRA2", country: "FRA", tier: 2, name: "الدرجة الثانية", size: 18 },
+    { id: "POR1", country: "POR", tier: 1, name: "الدوري البرتغالي", size: 18 },
+    { id: "POR2", country: "POR", tier: 2, name: "الدرجة الثانية البرتغالية", size: 18 }
   ];
 
   var COUNTRIES = [
@@ -216,7 +255,8 @@
     { code: "ENG", name: "إنجلترا", flag: "🏴", tiers: ["ENG1", "ENG2"] },
     { code: "ESP", name: "إسبانيا", flag: "🇪🇸", tiers: ["ESP1", "ESP2"] },
     { code: "ITA", name: "إيطاليا", flag: "🇮🇹", tiers: ["ITA1", "ITA2"] },
-    { code: "FRA", name: "فرنسا", flag: "🇫🇷", tiers: ["FRA1", "FRA2"] }
+    { code: "FRA", name: "فرنسا", flag: "🇫🇷", tiers: ["FRA1", "FRA2"] },
+    { code: "POR", name: "البرتغال", flag: "🇵🇹", tiers: ["POR1", "POR2"] }
   ];
 
   var POSITIONS = ['GK', 'CB', 'LB', 'RB', 'DM', 'CM', 'CAM', 'LW', 'RW', 'ST'];
