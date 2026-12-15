@@ -1082,6 +1082,37 @@
     return m;
   };
 
+
+  /* ---------- referee & VAR ---------- */
+  M.argue = function (m, side) {
+    m.argue = m.argue || { home: 0, away: 0 };
+    m.argue[side]++;
+    var r = m.r;
+    if (m.argue[side] >= 3) { m.sentOff = m.sentOff || {}; m.sentOff[side] = true; return { ok: false, msg: 'الحكم طرد المدرب! هتكمل الماتش من المدرجات' }; }
+    if (r() < 0.22) return { ok: true, msg: 'الحكم اتأثر… بس محذّرك' };
+    return { ok: true, msg: 'الحكم قالك اسكت وكمّل' };
+  };
+  M.varReview = function (m, side) {
+    m.varUsed = m.varUsed || {};
+    if (m.varUsed[side]) return { ok: false, msg: 'استخدمت الـVAR خلاص في الماتش ده' };
+    m.varUsed[side] = true;
+    var r = m.r;
+    var lastOff = null;
+    for (var i = m.events.length - 1; i >= 0; i--) {
+      if (m.events[i].type === 'offside' || m.events[i].type === 'foul') { lastOff = m.events[i]; break; }
+    }
+    if (r() < 0.34) {
+      m.score[side === 'home' ? 0 : 1]++;
+      M.ev(m, m.minute, 'goal', side, { player: (lastOff && lastOff.player) || 'لاعبك', var: true });
+      return { ok: true, msg: 'VAR راجع اللعبة… وحسبالك الهدف! 🎉' };
+    }
+    if (r() < 0.5) {
+      m.stats[side === 'home' ? 'away' : 'home'].yellow++;
+      return { ok: true, msg: 'VAR مالقيش حاجة… وبالعكس اتاخد كارت على لاعبك' };
+    }
+    return { ok: true, msg: 'VAR أكد قرار الحكم. مفيش تغيير' };
+  };
+
   M.penalties = function (r, a, b) {
     var x = 0, y = 0;
     for (var i = 0; i < 5; i++) { if (r() < 0.72 + a / 500) x++; if (r() < 0.72 + b / 500) y++; }
