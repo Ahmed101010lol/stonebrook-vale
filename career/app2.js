@@ -784,7 +784,7 @@
       (back ? '<button class="icon-btn" data-act="back">‹</button>' : '') +
       UI.clubBadge(club, 34) +
       '<div class="tb-main"><div class="tb-title">' + esc(title || club.name) + '</div>' +
-      '<div class="tb-sub">موسم ' + st.season + ' · أسبوع ' + (st.week + 1) + '</div></div>' +
+      '<div class="tb-sub">موسم ' + st.season + ' · أسبوع ' + (st.week + 1) + ' · ' + esc(E.dateOfWeek(st).label) + '</div></div>' +
       '<div class="tb-right"><span class="pill">' + (st.mode === 'player' ? 'لاعب' : 'مدرب') + '</span></div>' +
       '</div>';
   };
@@ -872,7 +872,8 @@
     var rank = E.rankOf(st.leagues[leagueId].table, st.clubId);
     var u = st.user;
     var html = UI.topbar() +
-      '<div class="screen">';
+      '<div class="screen">' +
+      '<div class="row" style="gap:8px;margin-bottom:8px"><button class="chip" data-act="calendar">📅 التقويم</button><button class="chip" data-act="stats">📊 الهدافين</button></div>';
 
     if (u) {
       html += '<div class="hero card">' +
@@ -1582,6 +1583,55 @@
     return html;
   };
 
+
+  /* ---------------- calendar ---------------- */
+  UI.screens.calendar = function () {
+    var st = UI.st;
+    var lid = S.leagueId(st);
+    var html = UI.topbar('التقويم', true) + '<div class="screen">' +
+      '<div class="card"><div class="row between"><b>📅 ' + esc(E.dateOfWeek(st).full) + '</b><span class="pill">أسبوع ' + (st.week + 1) + '</span></div>' +
+      '<div class="muted small" style="margin-top:6px">كل أسبوع 7 أيام. الماتش بيبقى آخر اليوم.</div></div>' +
+      '<div class="card nopad"><div class="list">';
+    for (var w = st.week; w < st.week + 6; w++) {
+      var d = E.dateOfWeek(st, w);
+      var fx = E.weekFixtures(st, lid, w);
+      var mine = null;
+      (fx || []).forEach(function (m) { if (m.home === st.clubId || m.away === st.clubId) mine = m; });
+      var cup = (S.CUP_WEEKS[st.country] || []).indexOf(w) >= 0;
+      var eur = S.EUR_WEEKS.indexOf(w) >= 0, cwc = S.CWC_WEEKS.indexOf(w) >= 0;
+      html += '<div class="calrow' + (w === st.week ? ' now' : '') + '">' +
+        '<div class="caldate"><b>' + esc(d.day) + '</b><small>' + d.d + ' ' + esc(d.m) + '</small></div>' +
+        '<div class="calinfo">' + (mine ? (mine.home === st.clubId ? 'ضد ' : 'برّه ضد ') + esc(E.club(mine.home === st.clubId ? mine.away : mine.home).short) : '<span class="muted">مفيش ماتش دوري</span>') +
+        (cup ? '<small class="muted"> · كأس</small>' : '') + (eur ? '<small class="muted"> · أوروبا</small>' : '') + (cwc ? '<small class="muted"> · كأس العالم للأندية</small>' : '') + '</div>' +
+        '</div>';
+    }
+    html += '</div></div></div>' + UI.nav('hub');
+    return html;
+  };
+  UI.actions.calendar = function () { UI.go('calendar'); };
+
+  /* ---------------- leaderboards ---------------- */
+  UI.screens.stats = function () {
+    var st = UI.st;
+    var lid = S.leagueId(st);
+    var clubsIn = E.clubsIn(st.country, E.club(st.clubId).tier).map(function (c) { return c.id; });
+    var all = [];
+    clubsIn.forEach(function (cid) { (st.squads[cid] || []).forEach(function (p) { all.push(p); }); });
+    var scorers = all.slice().sort(function (a, b) { return b.seasonGoals - a.seasonGoals; }).slice(0, 10);
+    var assists = all.slice().sort(function (a, b) { return b.seasonAssists - a.seasonAssists; }).slice(0, 10);
+    function row(p, val) {
+      return '<div class="lbrow"><div class="lbinfo"><b>' + esc(p.name) + '</b><small>' + esc(E.club(p.clubId).short) + '</small></div><b class="lbval">' + val + '</b></div>';
+    }
+    var html = UI.topbar('الإحصائيات', true) + '<div class="screen">' +
+      '<div class="card"><h3 class="h3">هدافين ' + esc(E.leagueInfo(lid).name) + '</h3>' +
+      (scorers.length && scorers[0].seasonGoals ? scorers.map(function (p) { return row(p, p.seasonGoals); }).join('') : '<div class="muted small">لسه مفيش أهداف.</div>') + '</div>' +
+      '<div class="card"><h3 class="h3">أصحاب التمريرات الحاسمة</h3>' +
+      (assists.length && assists[0].seasonAssists ? assists.map(function (p) { return row(p, p.seasonAssists); }).join('') : '<div class="muted small">لسه مفيش صناعة.</div>') + '</div>' +
+      '</div>' + UI.nav('table');
+    return html;
+  };
+  UI.actions.stats = function () { UI.go('stats'); };
+
   /* ---------------- stadium ---------------- */
   UI.screens.stadium = function () {
     var _st = UI.st;
@@ -1752,6 +1802,37 @@
 
   UI.actions['trophy-done'] = function () { UI.go('seasonend'); };
 
+
+  /* ---------------- awards ceremony ---------------- */
+  UI.screens.awards = function () {
+    var st = UI.st;
+    var list = (st.lastSeason && st.lastSeason.awards) || st.awardShow || [];
+    var myClub = E.club(st.clubId);
+    var html = UI.topbar('حفل الجوائز', true) + '<div class="screen">' +
+      '<div class="card awards-stage"><div class="audience">' + Array.apply(null, Array(24)).map(function () { return '<span class="seat"></span>'; }).join('') + '</div>' +
+      '<div class="stage-title">🎖️ حفل نهاية الموسم</div>' +
+      '<div class="muted small">ورقة مطوية، وجمهور مستني الاسم.</div></div>';
+    list.forEach(function (a) {
+      var mine = a.club === myClub.name;
+      html += '<div class="card award' + (mine ? ' mine' : '') + '">' +
+        '<div class="paper"><span class="paper-fold">✉️</span><span class="paper-name">' + esc(a.winner) + '</span></div>' +
+        '<div class="award-name">' + esc(a.name) + '</div>' +
+        '<div class="award-who">' + esc(a.club) + (mine ? ' · ناديك 🎉' : '') + '</div>' +
+        '<div class="muted small">' + esc(a.val || '') + '</div>' +
+        '</div>';
+    });
+    html += '<button class="btn big" data-act="awards-done">خلص الحفل</button></div>' + UI.nav('hub');
+    return html;
+  };
+  UI.actions.awards = function () {
+    var st = UI.st;
+    var list = (st.lastSeason && st.lastSeason.awards) || [];
+    var mine = list.filter(function (a) { return a.club === E.club(st.clubId).name; });
+    if (mine.length && st.user) { st.user.followers = Math.round((st.user.followers || 0) * 1.06); }
+    UI.go('awards');
+  };
+  UI.actions['awards-done'] = function () { UI.go('seasonend'); };
+
   UI.screens.seasonend = function () {
     var st = UI.st;
     var res = st.lastSeason || {};
@@ -1768,6 +1849,10 @@
       '<div><small>فوز</small><b>' + st.seasonStats.wins + '</b></div>' +
       '<div><small>رجل ماتش</small><b>' + st.seasonStats.motm + '</b></div></div></div>' +
       ((res.champion === E.club(st.clubId).name) ? '<button class="btn" data-act="showtrophy">شوف رفع الكأس</button>' : '') +
+      ((res.awards && res.awards.length) ? '<button class="btn gold" data-act="awards">🎖️ حفل الجوائز</button>' : '') +
+      ((res.awards && res.awards.length) ? '<div class="card"><h3 class="h3">الجوايز</h3>' + res.awards.map(function (a) {
+        return '<div class="row between" style="padding:5px 0"><span>' + esc(a.name) + '</span><b>' + esc(a.winner) + '</b></div>';
+      }).join('') + '</div>' : '') +
       '<button class="btn big" data-act="newseason">الموسم الجديد</button>' +
       '</div>' + UI.nav('hub');
     return html;
