@@ -2222,6 +2222,8 @@
   UI.actions['sound-toggle'] = function () {
     var st = UI.st;
     st.settings = st.settings || {};
+    if (typeof st.settings.sfx !== 'number') st.settings.sfx = 0.7;
+    if (typeof st.settings.crowd !== 'number') st.settings.crowd = 0.5;
     st.settings.muted = !st.settings.muted;
     if (root.Sound) { root.Sound.init(); root.Sound.applySettings(st); if (!st.settings.muted) root.Sound.confirm(); }
     E.save(st); UI.render();
