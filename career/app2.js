@@ -2734,11 +2734,12 @@
       this.scene.add(pitch);
 
       // stands (dark blocks with light specks)
+      var self = this;
       var standMat = mat(0x16232b);
       function stand(w, d, x, z) {
         var s = new T.Mesh(new T.BoxGeometry(w, 7, d), standMat);
         s.position.set(x, 3.2, z);
-        this.scene.add(s);
+        self.scene.add(s);
       }
       stand(L + 20, 10, L / 2, -7);
       stand(L + 20, 10, L / 2, W + 7);
@@ -2771,7 +2772,7 @@
         net.rotation.y = Math.PI / 2;
         net.position.set(x + dir * gd, gh / 2, W / 2);
         g.add(net);
-        this.scene.add(g);
+        self.scene.add(g);
       }
       goal(0, 1); goal(L, -1);
 
@@ -2790,6 +2791,7 @@
       this.ok = true;
     } catch (e) {
       this.ok = false;
+      root.__3DERR = String(e && e.message);
       if (root.console) console.warn('3D off', e && e.message);
     }
   }
