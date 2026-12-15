@@ -997,8 +997,31 @@
       '</div>';
   };
 
+
   /* ---------------- screens ---------------- */
   UI.screens = {};
+
+  /* ---------------- watch mode ---------------- */
+  UI.screens.watch = function () {
+    var st = UI.st;
+    var lg = E.clubsIn(st.country + '1');
+    var d = UI._watch || (UI._watch = { home: lg[0].id, away: lg[1].id });
+    function chips(list, key) {
+      return list.slice(0, 20).map(function (c) {
+        return '<button class="chip' + (d[key] === c.id ? ' on' : '') + '" data-act="watchpick" data-key="' + key + '" data-club="' + c.id + '">' + esc(c.short) + '</button>';
+      }).join('');
+    }
+    return UI.topbar('وضع المشاهدة', true) + '<div class="screen">' +
+      '<div class="card"><h3 class="h3">اتفرج على ماتش من برّه</h3>' +
+      '<div class="muted small">تختار فريقين وتتفرج على اللعب بالتفاصيل: تدخلات، صدّات، أخطاء، كروت وأهداف. مش بتدرب ولا بتلعب — بس بتتفرج.</div>' +
+      '<div class="lbl" style="margin-top:10px">الفريق الأول</div><div class="chips">' + chips(lg, 'home') + '</div>' +
+      '<div class="lbl" style="margin-top:8px">الفريق التاني</div><div class="chips">' + chips(lg, 'away') + '</div></div>' +
+      '<div class="card"><div class="muted small">العرض: ' + ((st.settings && st.settings.view3d) ? '3D (منظور)' : '2D') + ' — تقدر تغيّره من ملفي.</div></div>' +
+      '<button class="btn big" data-act="watchstart">ابدأ المشاهدة</button>' +
+      '</div>' + UI.nav('hub');
+  };
+
+
 
   UI.screens.boot = function () {
     var st = E.load();
@@ -1059,7 +1082,8 @@
     var u = st.user;
     var html = UI.topbar() +
       '<div class="screen">' +
-      '<div class="row" style="gap:8px;margin-bottom:8px"><button class="chip" data-act="calendar">📅 التقويم</button><button class="chip" data-act="stats">📊 الهدافين</button></div>';
+      (st.startNote ? '<div class="card notice">' + esc(st.startNote) + '<button class="mini" data-act="dismiss-note" style="margin-right:8px">تمام</button></div>' : '') +
+      '<div class="row" style="gap:8px;margin-bottom:8px"><button class="chip" data-act="calendar">📅 التقويم</button><button class="chip" data-act="stats">📊 الهدافين</button><button class="chip" data-act="watch">👁️ شاهد ماتش</button></div>';
 
     if (u) {
       html += '<div class="hero card">' +
@@ -1307,7 +1331,8 @@
       (m.match && m.match.weather ? '<div class="wx ' + (m.match.weather === 'مطر' ? 'wx-rain' : (m.match.weather === 'حر' ? 'wx-heat' : '')) + '"></div>' : '') +
       '</div>' +
       (m.match && m.match.weather ? '<div class="wxchip">الجو: ' + esc(m.match.weather) + (m.match.weather === 'مطر' ? ' · التحكم أصعب والمهاجمين بيضيعوا أكتر' : (m.match.weather === 'حر' ? ' · اللياقة بتنزل أسرع' : '')) + '</div>' : '') +
-      (UI.match ? '<div class="mgr" id="mgr-panel">' + UI.mgrPanel() + '</div>' : '') +
+      (UI.match && !UI.watchMode ? '<div class="mgr" id="mgr-panel">' + UI.mgrPanel() + '</div>' : '') +
+      (UI.watchMode ? '<div class="wxchip">👁️ وضع المشاهدة — مش بتدرب الفريقين</div>' : '') +
       '<div class="live-controls">' +
       '<button class="ctl" data-act="pause" id="pause-btn">إيقاف</button>' +
       '<button class="ctl" data-act="speed" data-s="1">1x</button>' +
@@ -1421,7 +1446,27 @@
   /* ---------------- actions ---------------- */
   UI.actions = {};
 
+  UI.actions.watch = function () { UI.go('watch'); };
+  UI.actions.watchpick = function (el) {
+    UI._watch = UI._watch || {};
+    UI._watch[el.dataset.key] = el.dataset.club;
+    UI.render();
+  };
+  UI.actions.watchstart = function () {
+    var st = UI.st, d = UI._watch || {};
+    var lg = E.clubsIn(st.country + '1');
+    var home = d.home || lg[0].id, away = d.away || lg[1].id;
+    if (home === away) return UI.toast('اختار فريقين مختلفين');
+    var mm = M.begin(st, home, away, { neutral: true, seed: Math.floor(Math.random() * 1e6) });
+    UI.match = mm;
+    UI.watchMode = true;
+    UI.pending = { comp: 'watch', home: home, away: away, sim: null, match: mm };
+    UI.go('live');
+  };
+
+
   UI.actions.go = function (el) { UI.go(el.dataset.screen); };
+  UI.actions['dismiss-note'] = function () { UI.st.startNote = null; E.save(UI.st); UI.render(); };
   UI.actions.ach = function () { UI.go('ach'); };
   UI.actions.back = function () { UI.go('hub'); };
   UI.actions.new = function () { UI._draft = { mode: 'player', pos: 'ST', clubId: 'ceramica', name: '' }; UI.go('newgame'); };
@@ -1473,6 +1518,23 @@
     if (nameInput) d.name = nameInput.value.trim();
     if (d.mode === 'player' && !d.name) return UI.toast('اكتب اسمك الأول');
     UI.st = E.newGame({ mode: d.mode, name: d.name || 'المدرب', pos: d.pos, clubId: d.clubId, nationality: d.nationality, country: d.country });
+    var st = UI.st, club = E.club(st.clubId);
+    if (d.mode === 'player') {
+      var xi = E.lineupPlayers(st, st.clubId).map(function (p) { return p.id; });
+      st.user.onBench = xi.indexOf(st.user.id) < 0;
+      if (club.rep >= 86) {
+        E.pushNews(st, 'انتقال لافت: ' + st.user.name + ' ينضم إلى ' + club.name + ' — الجمهور متشكك في جاهزيته', 'transfer');
+        st.startNote = st.user.onBench
+          ? 'انتقلت لنادي كبير ومستواك لسه أقل من نجومه، فبتبدأ على الدكة. اقنع المدرب في التدريبات والفرص القليلة اللي هتاخدها.'
+          : 'انتقلت لنادي كبير ونجحت تدخل التشكيل — بس المنافسة على مركزك هتكون شرسة.';
+      } else if (st.user.onBench) {
+        st.startNote = 'المدرب مش مقتنع بيك من الأول. اشتغل في التدريبات عشان تدخل التشكيل.';
+      }
+    } else if (club.rep >= 86) {
+      st.pressure = 'عالية';
+      E.pushNews(st, 'تعيين غير مضمون: ' + club.name + ' تختار مدرب مبتدئ — الصحافة مش مقتنعة', 'news');
+      st.startNote = 'نادي كبير جابك وانت مدرب مبتدئ: المجلس مش صبور، ولو النتايج ماجتش بسرعة ممكن يتخد القرار.';
+    }
     E.save(UI.st);
     UI.go('hub');
   };
@@ -1663,6 +1725,7 @@
     if (!m) return UI.go('hub');
     var comp = m.comp, sim = m.sim;
     if (!sim && m.match) { sim = M.finish(m.match); m.sim = sim; UI.match = null; }
+    if (comp === 'watch') { UI.pending = null; UI.watchMode = false; E.save(st); return UI.go('hub'); }
     if (comp !== 'league' && comp !== 'friendly' && sim && sim.score[0] === sim.score[1] && !m.pens) {
       if (m.match && !m.et) { m.et = 1; M.extend(m.match, 30); m.sim = null; UI.match = m.match; return UI.go('live'); }
       if (!m.shootDone) { m.shootDone = 1; return UI.go('shootout'); }
