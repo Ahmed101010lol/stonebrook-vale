@@ -2618,6 +2618,36 @@
     return tex;
   }
 
+  function crowdTexture() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 96;
+    var g = c.getContext('2d');
+    g.fillStyle = '#101a20'; g.fillRect(0, 0, c.width, c.height);
+    var pal = ['#e8e3d6', '#d8574a', '#3f7fd6', '#e5c05a', '#59b07a', '#c9c9d1', '#8f6ad6'];
+    for (var i = 0; i < 2600; i++) {
+      g.fillStyle = pal[(Math.random() * pal.length) | 0];
+      g.globalAlpha = 0.5 + Math.random() * 0.5;
+      g.fillRect(Math.random() * c.width, Math.random() * c.height, 2.4, 3);
+    }
+    g.globalAlpha = 1;
+    var tex = new T.CanvasTexture(c);
+    tex.wrapS = T.RepeatWrapping; tex.wrapT = T.RepeatWrapping;
+    tex.repeat.set(6, 1);
+    return tex;
+  }
+
+  function numberTexture(num) {
+    var c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    var g = c.getContext('2d');
+    g.clearRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(255,255,255,0.92)';
+    g.font = '700 44px system-ui, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(num), 32, 34);
+    return new T.CanvasTexture(c);
+  }
+
   function mat(color, opts) {
     var o = { color: color, roughness: 0.85, metalness: 0.02 };
     if (opts) for (var k in opts) o[k] = opts[k];
@@ -2637,7 +2667,7 @@
     return g;
   }
 
-  function makePlayer(kit, kit2, skin, hair) {
+  function makePlayer(kit, kit2, skin, hair, num) {
     var g = new T.Group();
     var body = new T.Group();
     g.add(body);
@@ -2689,6 +2719,11 @@
       body.add(hip);
       return hip;
     }
+    var numTex = numberTexture(num || 0);
+    var numPlate = new T.Mesh(new T.PlaneGeometry(0.32, 0.32), new T.MeshBasicMaterial({ map: numTex, transparent: true }));
+    numPlate.position.set(0, 1.2, -0.145);
+    numPlate.rotation.y = Math.PI;
+    body.add(numPlate);
     g.userData = {
       body: body, torso: torso,
       armL: arm(-1), armR: arm(1),
@@ -2735,7 +2770,7 @@
 
       // stands (dark blocks with light specks)
       var self = this;
-      var standMat = mat(0x16232b);
+      var standMat = new T.MeshLambertMaterial({ color: 0x2a3a44, map: crowdTexture() });
       function stand(w, d, x, z) {
         var s = new T.Mesh(new T.BoxGeometry(w, 7, d), standMat);
         s.position.set(x, 3.2, z);
@@ -2803,7 +2838,7 @@
       var p = view.players[this.players.length];
       var kit = p.color || '#2f7de1', kit2 = p.color2 || '#101820';
       var look = p.look || { skin: '#c98d5b', hair: '#14100c' };
-      var g = makePlayer(kit, kit2, look.skin, look.hair);
+      var g = makePlayer(kit, kit2, look.skin, look.hair, p.number);
       var sh = new T.Mesh(this.shadowGeo, this.shadowMat);
       sh.rotation.x = -Math.PI / 2;
       sh.position.y = 0.02;
@@ -2902,7 +2937,7 @@
 
     // camera: behind the ball, following the attack
     var dir = view.poss === 'home' ? 1 : -1;
-    var CAM = root.__CAM || [10, 6.4, 6];
+    var CAM = root.__CAM || [13, 8.5, 3];
     var tx = b.x - CAM[0] * dir;
     var tz = Math.max(3, Math.min(W - 3, b.y + CAM[0] * 0.55));
     var ty = CAM[1];
@@ -2911,7 +2946,7 @@
     this.camPos.y += (ty - this.camPos.y) * k;
     this.camPos.z += (tz - this.camPos.z) * k;
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, tz - 1.6);
+    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, tz - 1.0);
     this.renderer.render(this.scene, this.camera);
   };
 
