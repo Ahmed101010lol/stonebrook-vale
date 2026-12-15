@@ -1409,6 +1409,8 @@
 
     S.rivalWeek(st, r);
     S.boardReview(st);
+    var __r = st.user && res.ratings[st.user.id] ? res.ratings[st.user.id] : null;
+    S.trustUpdate(st, { rating: __r ? __r.rating : 0, goals: __r ? __r.goals : 0, won: won });
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
     if (st.user) {
       var uu = st.user;
@@ -1738,6 +1740,38 @@
       return { match: match, promoted: true };
     }
     return { match: match, promoted: false };
+  };
+
+
+  /* ---------- trust (coach / board) ---------- */
+  S.trustUpdate = function (st, ctx) {
+    st.trust = st.trust || { coach: 60, board: 60, trend: 0, reason: '' };
+    var delta = 0, reason = '';
+    if (st.mode === 'player') {
+      var u = st.user;
+      if (u && u.injury > 0) { delta = -2; reason = 'مصاب ومش متاح للمدرب'; }
+      else if (u && u.onBench) { delta = -1; reason = 'قاعد على الدكة'; }
+      else if (ctx && ctx.rating) {
+        if (ctx.rating >= 7.5) { delta = 4; reason = 'ماتش كبير بتقييم ' + ctx.rating.toFixed(1); }
+        else if (ctx.rating >= 6.5) { delta = 1; reason = 'أداء ثابت (' + ctx.rating.toFixed(1) + ')'; }
+        else { delta = -4; reason = 'أداء ضعيف (' + ctx.rating.toFixed(1) + ')'; }
+        if (ctx.goals >= 2) { delta += 3; reason = 'أهداف (' + ctx.goals + ') رفعت ثقة المدرب'; }
+        if (ctx.won) delta += 1;
+      }
+      st.trust.coach = E.clamp(st.trust.coach + delta, 0, 100);
+    } else {
+      var b = st.board || S.boardReview(st);
+      var prev = st.trust.board;
+      st.trust.board = b ? Math.round(b.mood) : prev;
+      delta = st.trust.board - prev;
+      reason = b && b.ok ? 'مركزك ' + b.rank + ' وده في حدود المطلوب (' + b.target + ')' : (b ? 'مركزك ' + b.rank + ' برّه المطلوب (' + b.target + ')' : '');
+    }
+    st.trust.trend = delta;
+    st.trust.reason = reason;
+    st.trustLog = st.trustLog || [];
+    st.trustLog.unshift({ week: st.week, delta: delta, reason: reason, coach: st.trust.coach, board: st.trust.board });
+    if (st.trustLog.length > 12) st.trustLog.length = 12;
+    return st.trust;
   };
 
   /* ---------- achievements ---------- */
