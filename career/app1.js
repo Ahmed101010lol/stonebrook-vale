@@ -1773,10 +1773,15 @@
   /* ---------- board objectives ---------- */
   S.boardTarget = function (st) {
     var club = E.club(st.clubId);
-    var clubs = E.clubsIn(st.country, club.tier).slice().sort(function (a, b) { return b.rep - a.rep; });
+    var clubs = E.clubsIn(club.country + club.tier).slice().sort(function (a, b) { return b.rep - a.rep; });
     var pos = 0;
     clubs.forEach(function (c, i) { if (c.id === club.id) pos = i + 1; });
-    var target = Math.max(1, Math.round(pos * 0.7));
+    var n = clubs.length;
+    var target;
+    if (pos <= 3) target = 3;                                    // title contender: top three
+    else if (pos <= Math.ceil(n / 2)) target = Math.ceil(n / 2);  // upper mid-table: top half
+    else if (pos <= Math.round(n * 0.75)) target = Math.round(n * 0.6); // lower mid-table: comfortable
+    else target = Math.max(1, n - 2);                            // relegation candidate: just survive
     return { target: target, pos: pos, text: 'مجلس الإدارة عايز مركز ' + target + ' أو أحسن' };
   };
   S.boardReview = function (st) {
@@ -1784,9 +1789,10 @@
     var myLeague = E.leagueOfClub(st.clubId);
     var rank = E.rankOf(st.leagues[myLeague].table, st.clubId);
     var bt = S.boardTarget(st);
+    if (!st.week) { st.board = { rank: bt.pos, target: bt.target, mood: 72, ok: true }; return st.board; }
     var ok = rank <= bt.target;
     var gap = rank - bt.target;
-    var mood = E.clamp(70 - gap * 9, 0, 100);
+    var mood = gap <= 0 ? E.clamp(72 + (-gap) * 6, 0, 100) : E.clamp(72 - gap * 8, 0, 100);
     st.board = { rank: rank, target: bt.target, mood: mood, ok: ok };
     return st.board;
   };
