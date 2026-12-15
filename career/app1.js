@@ -502,7 +502,8 @@
       var teams = D.CLUBS.filter(function (c) { return c.country === co.code; })
         .sort(function (a, b) { return b.rep - a.rep; }).slice(0, 16).map(function (c) { return c.id; });
       for (var i = teams.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = teams[i]; teams[i] = teams[j]; teams[j] = x; }
-      st.cups[co.code] = { key: co.code, name: 'كأس ' + co.name, round: 0, alive: teams, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
+      var cupName = ({ EGY: 'كأس مصر', ENG: 'كأس الاتحاد الإنجليزي (FA Cup)', ESP: 'كأس ملك إسبانيا (Copa del Rey)', ITA: 'كأس إيطاليا (Coppa Italia)', FRA: 'كأس فرنسا (Coupe de France)' })[co.code] || ('كأس ' + co.name);
+      st.cups[co.code] = { key: co.code, name: cupName, round: 0, alive: teams, rounds: [], winner: null, roundNames: ['دور الـ16', 'ربع النهائي', 'نصف النهائي', 'النهائي'] };
     });
     // champions cup: strongest 32 clubs across every country
     var all = D.CLUBS.slice().sort(function (a, b) { return b.rep - a.rep; }).slice(0, 32).map(function (c) { return c.id; });
