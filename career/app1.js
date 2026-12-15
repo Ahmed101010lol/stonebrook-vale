@@ -996,6 +996,8 @@
       var wxQ = m.weather === 'مطر' ? -0.045 : (m.weather === 'حر' ? -0.025 : 0);
       var quality = E.clamp(0.30 + (shooter.attrs.shooting - 60) / 260 + stQ + wxQ + (r() - 0.5) * 0.25, 0.06, 0.72);
       stx.xg += Math.round(quality * 100) / 100;
+      var how = M.howOf(m, side, r);
+      var spot = M.spot(r, quality, how);
       if (r() < quality + 0.12) {
         stx.on++;
         var gk = oppXI.filter(function (p) { return p && p.pos === 'GK'; })[0] || oppXI[0] || { id: 'gk_fill', overall: 60, name: 'حارس', pos: 'GK' };
@@ -1005,7 +1007,7 @@
           m.pstats[shooter.id].goals++;
           if (assister && m.pstats[assister.id]) m.pstats[assister.id].assists++;
           m.ratings[shooter.id] += 1.05; if (assister && m.pstats[assister.id]) m.ratings[assister.id] += 0.5;
-          M.ev(m, min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister ? assister.id : null, assist: assister ? assister.name : '', score: m.score.slice() });
+          M.ev(m, min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister ? assister.id : null, assist: assister ? assister.name : '', score: m.score.slice(), how: how, spot: spot, goalSpot: spot });
         } else {
           ostx.saves++;
           if (m.pstats[gk.id]) {
@@ -1014,14 +1016,20 @@
             if (quality > 0.42) { m.pstats[gk.id].bigSaves++; m.ratings[gk.id] += 0.22; }
           }
           m.ratings[shooter.id] += 0.08;
-          M.ev(m, min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name });
+          M.ev(m, min, 'save', side, { playerId: shooter.id, player: shooter.name, gk: gk.name, gkId: gk.id, how: how, spot: spot, dive: spot.x < 0 ? -1 : 1, big: quality > 0.42 });
         }
       } else {
         m.ratings[shooter.id] -= 0.06;
-        M.ev(m, min, 'miss', side, { playerId: shooter.id, player: shooter.name });
+        var missSpot = { x: spot.x, y: spot.y };
+        if (r() < 0.5) missSpot.x = missSpot.x < 0 ? -1.15 : 1.15; else missSpot.y = 1.18;
+        M.ev(m, min, 'miss', side, { playerId: shooter.id, player: shooter.name, how: how, spot: missSpot });
       }
     }
-    if (r() < 0.055) { stx.corners++; M.ev(m, min, 'corner', side, {}); }
+    if (r() < 0.055) {
+      stx.corners++;
+      M.ev(m, min, 'corner', side, {});
+      if (r() < 0.46) M.headerAttempt(m, side, xi, oppXI, stx, ostx, min);
+    }
     if (r() < 0.115) {
       stx.fouls++;
       var fouler = weighted(r, rolePool(xi, 'foul'));
@@ -1064,6 +1072,58 @@
     for (var k in data) e[k] = data[k];
     m.events.push(e);
     return e;
+  };
+
+  /* how a chance was taken, and where the ball was aimed inside the goal */
+  M.howOf = function (m, side, r) {
+    var last = m.events.length ? m.events[m.events.length - 1] : null;
+    if (last && last.type === 'corner' && last.side === side && (m.minute - last.min) <= 1) return 'رأسية';
+    var x = r();
+    if (x < 0.14) return 'رأسية';
+    if (x < 0.28) return 'تسديدة بعيدة';
+    if (x < 0.38) return 'حرة';
+    return 'تسديدة';
+  };
+
+  M.spot = function (r, quality, how) {
+    var side = r() < 0.5 ? -1 : 1;
+    var y;
+    if (quality > 0.45) y = 0.5 + r() * 0.45;
+    else if (r() < 0.5) y = 0.04 + r() * 0.22;
+    else y = r() * 0.9;
+    var x = side * (0.28 + r() * 0.62);
+    if (how === 'رأسية') { y = Math.max(0.16, y * 0.78); x = x * 0.86; }
+    return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+  };
+
+  M.headerAttempt = function (m, side, xi, oppXI, stx, ostx, min) {
+    var r = m.r;
+    var pool = xi.filter(function (p) { return p && (p.pos === 'CB' || p.pos === 'ST' || D.POS_GROUP[p.pos] === 'DEF' || D.POS_GROUP[p.pos] === 'ATT'); });
+    if (!pool.length) pool = xi;
+    var p = pool[Math.floor(r() * pool.length)];
+    if (!p) return;
+    stx.shots++;
+    stx.xg += 0.18;
+    if (m.pstats[p.id]) m.pstats[p.id].shots++;
+    var spot = M.spot(r, 0.55, 'رأسية');
+    if (r() > 0.56) {
+      var off = { x: spot.x, y: spot.y };
+      if (r() < 0.5) off.y = 1.2; else off.x = off.x < 0 ? -1.12 : 1.12;
+      M.ev(m, min, 'header', side, { playerId: p.id, player: p.name, spot: off, result: 'off' });
+      return;
+    }
+    stx.on++;
+    var gk = oppXI.filter(function (x) { return x && x.pos === 'GK'; })[0] || oppXI[0] || { id: 'gk_fill', name: 'حارس', pos: 'GK' };
+    if (r() < 0.3) {
+      m.score[side === 'home' ? 0 : 1]++;
+      if (m.pstats[p.id]) m.pstats[p.id].goals++;
+      if (m.ratings[p.id] != null) m.ratings[p.id] += 1.05;
+      M.ev(m, min, 'goal', side, { playerId: p.id, player: p.name, assist: '', how: 'رأسية', header: 1, spot: spot, goalSpot: spot, score: m.score.slice() });
+    } else {
+      ostx.saves++;
+      if (m.pstats[gk.id]) { m.pstats[gk.id].saves++; m.ratings[gk.id] += 0.18; }
+      M.ev(m, min, 'save', side, { playerId: p.id, player: p.name, gk: gk.name, gkId: gk.id, how: 'رأسية', spot: spot, dive: spot.x < 0 ? -1 : 1, big: true });
+    }
   };
 
   M.substitute = function (m, side, outId, inId) {
@@ -1214,7 +1274,8 @@
   M.line = function (e, st) {
     var name = e.player || '';
     switch (e.type) {
-      case 'goal': return 'جول! ' + name + (e.assist ? ' بصناعة ' + e.assist : '') + ' — ' + e.score[0] + '-' + e.score[1];
+      case 'goal': return 'جول' + (e.how === 'رأسية' ? ' بالراس' : '') + '! ' + name + (e.assist ? ' بصناعة ' + e.assist : '') + ' — ' + e.score[0] + '-' + e.score[1];
+      case 'header': return 'رأسية من ' + name + (e.result === 'off' ? ' برة المرمى' : '');
       case 'save': return 'تصدي! ' + (e.gk || 'الحارس') + ' يمنع ' + name;
       case 'miss': return name + ' يسدد بعيد';
       case 'corner': return 'ركنية';
