@@ -2939,14 +2939,14 @@
     var dir = view.poss === 'home' ? 1 : -1;
     var CAM = root.__CAM || [13, 8.5, 3];
     var tx = b.x - CAM[0] * dir;
-    var tz = Math.max(3, Math.min(W - 3, b.y + CAM[0] * 0.55));
+    var tz = Math.max(3, Math.min(W - 3, b.y + 2.6));
     var ty = CAM[1];
     var k = Math.min(1, dt * 3.4);
     this.camPos.x += (tx - this.camPos.x) * k;
     this.camPos.y += (ty - this.camPos.y) * k;
     this.camPos.z += (tz - this.camPos.z) * k;
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, tz - 1.0);
+    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, b.y + 0.4);
     this.renderer.render(this.scene, this.camera);
   };
 
