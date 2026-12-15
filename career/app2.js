@@ -365,8 +365,6 @@
       this.shake = 1;
       this.poss = side;
       this.ball.owner = scorer;
-      var goalX = side === 'home' ? PITCH_L - 7 : 7;
-      scorer.x = goalX; scorer.y = PITCH_W / 2 + (Math.random() - 0.5) * 10;
       this.ball.x = scorer.x; this.ball.y = scorer.y; this.ball.z = 0;
     } else if (e.type === 'save' || e.type === 'miss') {
       this.action = { type: 'shot', t: 0, dur: 2.0, side: side, scorer: scorer };
@@ -386,13 +384,8 @@
       this.ball.owner = null;
       this.ball.inFlight = false;
       this.ball.x = cx; this.ball.y = cy;
-      this.players.forEach(function (p) {
-        if (p.side !== side || p.isGK) return;
-        p.x = attackingHome ? PITCH_L - 8 - Math.random() * 8 : 8 + Math.random() * 8;
-        p.y = PITCH_W / 2 + (Math.random() - 0.5) * 16;
-      });
       var taker = this.players.filter(function (p) { return p.side === side && !p.isGK; })[0];
-      if (taker) { taker.x = cx + (attackingHome ? -1.2 : 1.2); taker.y = cy - 1.2; this.carrier = taker; }
+      if (taker) { taker.tx = cx + (attackingHome ? -1.2 : 1.2); taker.ty = cy - 1.2; this.carrier = taker; }
     } else if (e.type === 'yellow' || e.type === 'red') {
       this.action = { type: 'card', t: 0, dur: 2.2, side: side, card: e.type };
       var p = team.filter(function (x) { return x.name === e.player; })[0];
