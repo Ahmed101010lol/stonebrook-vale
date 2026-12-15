@@ -1,3 +1,119 @@
+/* حكاية كورة - audio.js
+   كل الأصوات بتتولد في المتصفح بالـWebAudio، مفيش ملفات صوت. */
+(function (root) {
+  'use strict';
+  var ctx = null, master = null, sfxGain = null, crowdGain = null, crowdSrc = null, crowdFilter = null;
+  var settings = { muted: false, sfx: 0.7, crowd: 0.5 };
+
+  function Snd() {}
+  Snd.isOn = function () { return !settings.muted; };
+
+  Snd.applySettings = function (st) {
+    if (!st) return;
+    st.settings = st.settings || {};
+    if (typeof st.settings.sfx === 'number') settings.sfx = st.settings.sfx;
+    if (typeof st.settings.crowd === 'number') settings.crowd = st.settings.crowd;
+    settings.muted = !!st.settings.muted;
+    if (sfxGain) sfxGain.gain.value = settings.muted ? 0 : settings.sfx;
+    if (crowdGain) crowdGain.gain.value = settings.muted ? 0 : settings.crowd * 0.5;
+  };
+
+  Snd.init = function () {
+    if (ctx) {
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      return ctx;
+    }
+    var AC = root.AudioContext || root.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    sfxGain = ctx.createGain(); sfxGain.gain.value = settings.muted ? 0 : settings.sfx; sfxGain.connect(master);
+    crowdGain = ctx.createGain(); crowdGain.gain.value = 0; crowdGain.connect(master);
+    return ctx;
+  };
+
+  function now() { return ctx ? ctx.currentTime : 0; }
+
+  function tone(freq, dur, type, gain, delay, slideTo) {
+    if (!ctx || settings.muted) return;
+    var t = now() + (delay || 0);
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, gain || 0.15), t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(sfxGain);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+
+  function noiseBurst(dur, gain, filterFreq, delay) {
+    if (!ctx || settings.muted) return;
+    var t = now() + (delay || 0);
+    var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = ctx.createBufferSource(); src.buffer = buf;
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = filterFreq || 1200; f.Q.value = 0.8;
+    var g = ctx.createGain(); g.gain.value = gain || 0.12;
+    src.connect(f); f.connect(g); g.connect(sfxGain);
+    src.start(t);
+  }
+
+  Snd.tap = function () { if (!ctx) return; tone(420, 0.06, 'triangle', 0.08); };
+  Snd.confirm = function () { if (!ctx) return; tone(520, 0.09, 'sine', 0.10); tone(780, 0.12, 'sine', 0.09, 0.07); };
+  Snd.goal = function () {
+    if (!ctx) return;
+    tone(392, 0.16, 'sawtooth', 0.10); tone(523, 0.18, 'sawtooth', 0.10, 0.12); tone(659, 0.26, 'sawtooth', 0.11, 0.26);
+    noiseBurst(0.5, 0.10, 900, 0.05);
+    Snd.crowdSwell(1.1, 0.9);
+  };
+  Snd.whistle = function () {
+    if (!ctx) return;
+    tone(2100, 0.22, 'square', 0.06); tone(2400, 0.16, 'square', 0.05, 0.05);
+  };
+  Snd.sting = function () {
+    if (!ctx) return;
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.3, 'triangle', 0.09, i * 0.11); });
+    Snd.crowdSwell(1.4, 0.8);
+  };
+  Snd.card = function () { if (!ctx) return; noiseBurst(0.12, 0.08, 2400); };
+
+  Snd.crowdStart = function () {
+    if (!ctx || crowdSrc) return;
+    var len = Math.floor(ctx.sampleRate * 2);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    var last = 0;
+    for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    crowdSrc = ctx.createBufferSource(); crowdSrc.buffer = buf; crowdSrc.loop = true;
+    crowdFilter = ctx.createBiquadFilter(); crowdFilter.type = 'lowpass'; crowdFilter.frequency.value = 900;
+    crowdSrc.connect(crowdFilter); crowdFilter.connect(crowdGain);
+    crowdGain.gain.value = settings.muted ? 0 : settings.crowd * 0.22;
+    crowdSrc.start();
+  };
+  Snd.crowdStop = function () {
+    if (!crowdSrc) return;
+    try { crowdSrc.stop(); } catch (e) {}
+    crowdSrc = null;
+    if (crowdGain) crowdGain.gain.value = 0;
+  };
+  Snd.crowdSwell = function (secs, amount) {
+    if (!ctx || !crowdGain || !crowdSrc || settings.muted) return;
+    var t = now();
+    var base = settings.crowd * 0.22;
+    var peak = Math.min(0.9, base + (amount || 0.6) * settings.crowd * 0.9);
+    crowdGain.gain.cancelScheduledValues(t);
+    crowdGain.gain.setValueAtTime(Math.max(0.001, base), t);
+    crowdGain.gain.linearRampToValueAtTime(peak, t + 0.25);
+    crowdGain.gain.linearRampToValueAtTime(Math.max(0.001, base), t + (secs || 1));
+  };
+  Snd.crowdChance = function () { Snd.crowdSwell(0.7, 0.35); };
+
+  root.Sound = Snd;
+})(typeof window !== 'undefined' ? window : globalThis);
 /* حكاية كورة - pitch.js
    2D animated match view: figures running on a pitch, ball, goals, cards. */
 (function (root) {
@@ -61,6 +177,7 @@
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.opts = opts || {};
+    this.mode3d = !!this.opts.mode3d;
     this.sim = null;
     this.minute = 0;
     this.speed = 1;
@@ -483,7 +600,76 @@
   };
 
   /* ---------------- draw ---------------- */
+
+  /* ---------- simplified 3D view ---------- */
+  PitchView.prototype.proj = function (x, y) {
+    var W = this.W, H = this.H;
+    var camX = E.clamp(this.camX, 30, PITCH_L - 30), camY = E.clamp(this.camY, 14, PITCH_W - 14);
+    var k = Math.min(W / 62, H / 34);
+    var dx = x - camX, dy = y - camY;
+    var f = 1 / (1 + dy / 120);
+    return { x: W / 2 + dx * k * f, y: H * 0.40 + dy * k * 0.52 * f, f: f * 1.05 };
+  };
+
+  PitchView.prototype.draw3D = function () {
+    var ctx = this.ctx, W = this.W, H = this.H, self = this;
+    ctx.save();
+    ctx.clearRect(0, 0, W, H);
+    // sky / stands
+    var sky = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    sky.addColorStop(0, '#070b10'); sky.addColorStop(1, '#101822');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H * 0.45);
+    for (var i = 0; i < 220; i++) {
+      var cx = (i * 97) % W, cy = 8 + ((i * 53) % Math.max(1, H * 0.35));
+      ctx.fillStyle = i % 7 === 0 ? 'rgba(255,215,94,0.5)' : 'rgba(180,190,205,0.18)';
+      ctx.fillRect(cx, cy, 2, 2);
+    }
+    // grass
+    var g = ctx.createLinearGradient(0, H * 0.38, 0, H);
+    g.addColorStop(0, '#256b41'); g.addColorStop(1, '#2f8a51');
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.38, W, H * 0.62);
+
+    function line(pts, w, color) {
+      ctx.beginPath();
+      pts.forEach(function (p, idx) { var q = self.proj(p[0], p[1]); if (idx === 0) ctx.moveTo(q.x, q.y); else ctx.lineTo(q.x, q.y); });
+      ctx.strokeStyle = color || 'rgba(255,255,255,0.55)'; ctx.lineWidth = w || 1.4; ctx.stroke();
+    }
+    line([[0, 0], [PITCH_L, 0], [PITCH_L, PITCH_W], [0, PITCH_W], [0, 0]], 1.6);
+    line([[PITCH_L / 2, 0], [PITCH_L / 2, PITCH_W]], 1.2);
+    var circ = [];
+    for (var a = 0; a <= 24; a++) circ.push([PITCH_L / 2 + Math.cos(a / 24 * 6.283) * 9.15, PITCH_W / 2 + Math.sin(a / 24 * 6.283) * 9.15]);
+    line(circ, 1.2);
+    line([[0, 20.15], [16.5, 20.15], [16.5, 47.85], [0, 47.85]], 1.2);
+    line([[PITCH_L, 20.15], [PITCH_L - 16.5, 20.15], [PITCH_L - 16.5, 47.85], [PITCH_L, 47.85]], 1.2);
+    // goals
+    line([[0, 30.34], [0, 37.66]], 3, 'rgba(255,255,255,0.9)');
+    line([[PITCH_L, 30.34], [PITCH_L, 37.66]], 3, 'rgba(255,255,255,0.9)');
+
+    var ents = this.players.slice();
+    ents.push({ isBall: true, x: this.ball.x, y: this.ball.y, z: this.ball.z || 0 });
+    ents.sort(function (a, b) { return a.y - b.y; });
+    ents.forEach(function (e) {
+      var q = self.proj(e.x, e.y);
+      if (e.isBall) {
+        ctx.fillStyle = 'rgba(0,0,0,0.35)';
+        ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, 4 * q.f, 1.6 * q.f, 0, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(q.x, q.y - 2 * q.f - (e.z || 0), 3 * q.f, 0, 6.283); ctx.fill();
+        return;
+      }
+      ctx.save();
+      ctx.translate(q.x, q.y);
+      ctx.scale(q.f, q.f);
+      ctx.translate(-e.x, -e.y);
+      self.drawPlayer(ctx, e);
+      ctx.restore();
+    });
+    ctx.restore();
+    this.drawHud(ctx, W, H);
+  };
+
   PitchView.prototype.draw = function () {
+    if (this.mode3d) return this.draw3D();
     var ctx = this.ctx, W = this.W, H = this.H;
     ctx.save();
     ctx.clearRect(0, 0, W, H);
@@ -1136,7 +1322,7 @@
   UI.mountPitch = function (canvas) {
     var m = UI.pending;
     var st = UI.st;
-    var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation });
+    var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation, mode3d: !!(st.settings && st.settings.view3d) });
     UI.view = view;
     if (m.match) {
       var live = m.match;
@@ -1155,13 +1341,26 @@
     } else {
       view.load(m.sim);
     }
+    try {
+      if (root.Sound) {
+        root.Sound.init(); root.Sound.applySettings(st);
+        root.Sound.whistle(); root.Sound.crowdStart();
+      }
+    } catch (e) {}
+    var lastScore = (m.match ? m.match.score[0] + m.match.score[1] : (m.sim ? m.sim.score[0] + m.sim.score[1] : 0));
     view.onTick = function (minute, score) {
+      var tot = score[0] + score[1];
+      if (tot !== lastScore) {
+        lastScore = tot;
+        try { if (root.Sound) root.Sound.goal(); } catch (e) {}
+      } else if (root.Sound && Math.random() < 0.02) { try { root.Sound.crowdChance(); } catch (e) {} }
       var el = document.getElementById('live-score');
       if (el) el.textContent = score[0] + ' - ' + score[1];
       var cl = document.getElementById('live-clock');
       if (cl) cl.textContent = Math.floor(minute) + "'";
     };
     view.onFinish = function () {
+      try { if (root.Sound) { root.Sound.whistle(); root.Sound.crowdStop(); } } catch (e) {}
       if (UI.match) {
         while (!UI.match.done) M.step(UI.match);
         m.sim = M.finish(UI.match);
@@ -1497,6 +1696,22 @@
 
   /* ---------------- boot ---------------- */
   UI.boot = function () {
+    document.addEventListener('input', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-vol]') : null;
+      if (!el || !UI.st) return;
+      UI.st.settings = UI.st.settings || {};
+      UI.st.settings[el.dataset.vol] = (parseFloat(el.value) || 0) / 100;
+      if (root.Sound) root.Sound.applySettings(UI.st);
+    });
+    document.addEventListener('change', function (e) {
+      var el = e.target && e.target.closest ? e.target.closest('[data-vol]') : null;
+      if (!el || !UI.st) return;
+      E.save(UI.st);
+    });
+    document.addEventListener('pointerdown', function once() {
+      try { if (root.Sound) { root.Sound.init(); root.Sound.applySettings(UI.st); } } catch (e) {}
+      document.removeEventListener('pointerdown', once);
+    }, { passive: true });
     var bootEl = document.getElementById('boot');
     if (bootEl) { setTimeout(function () { bootEl.classList.add('hide'); setTimeout(function () { if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 420); }, 500); }
     document.addEventListener('click', function (e) {
@@ -1504,6 +1719,7 @@
       if (!el) return;
       var act = el.dataset.act;
       if (act === 'name') return;
+      try { if (root.Sound) { root.Sound.init(); if (act === 'speed' || act === 'pause') { } else root.Sound.tap(); } } catch (e) {}
       var fn = UI.actions[act];
       if (fn) { e.preventDefault(); fn(el, e); }
     });
@@ -1836,7 +2052,21 @@
         '<div><small>تعادل</small><b>' + st.seasonStats.draws + '</b></div>' +
         '<div><small>خسارة</small><b>' + st.seasonStats.losses + '</b></div></div></div>';
     }
-    html += '<button class="btn" data-act="ach">🏆 الإنجازات والمكافآت</button>';
+    st.settings = st.settings || {};
+    var muted = !!st.settings.muted;
+    var sfx = typeof st.settings.sfx === 'number' ? st.settings.sfx : 0.7;
+    var crowdV = typeof st.settings.crowd === 'number' ? st.settings.crowd : 0.5;
+    html += '<div class="card"><h3 class="h3">الصوت</h3>' +
+      '<div class="row between"><span>الأصوات</span><button class="chip' + (muted ? '' : ' on') + '" data-act="sound-toggle">' + (muted ? 'مقفول 🔇' : 'شغال 🔊') + '</button></div>' +
+      '<div class="volrow"><span>المؤثرات</span><input type="range" min="0" max="100" value="' + Math.round(sfx * 100) + '" data-vol="sfx"></div>' +
+      '<div class="volrow"><span>الجمهور</span><input type="range" min="0" max="100" value="' + Math.round(crowdV * 100) + '" data-vol="crowd"></div>' +
+      '<div class="muted small" style="margin-top:6px">كل الأصوات بتتولد جوه اللعبة، مفيش ملفات صوت بتتحمل.</div></div>';
+    var v3 = !!(st.settings && st.settings.view3d);
+    html += '<div class="card"><h3 class="h3">شكل الماتش</h3><div class="chips">' +
+      '<button class="chip' + (!v3 ? ' on' : '') + '" data-act="view2d">2D (الشكل القديم)</button>' +
+      '<button class="chip' + (v3 ? ' on' : '') + '" data-act="view3d">3D (منظور)</button></div>' +
+      '<div class="muted small" style="margin-top:6px">الـ3D ده منظور مبسط للملعب: الكاميرا بتبص بزاوية واللاعبين بيكبروا ويصغروا حسب بعدهم. مش محرك ثلاثي الأبعاد كامل.</div></div>' +
+      '<button class="btn" data-act="ach">🏆 الإنجازات والمكافآت</button>';
     html += '<div class="card"><h3 class="h3">سجل الانتقالات</h3>' +
       (st.transfers.length ? st.transfers.slice(0, 10).map(function (t) {
         return '<div class="res-row"><span>' + esc(t.player) + '</span><b>' + E.fmtMoney(t.fee) + '</b><span>' + esc(E.club(t.to).short) + '</span></div>';
@@ -1874,6 +2104,46 @@
   UI.actions['trophy-done'] = function () { UI.go('seasonend'); };
 
 
+
+  /* ---------------- cutscenes ---------------- */
+  UI.screens.cutscene = function () {
+    var st = UI.st, c = UI.params.cut || {};
+    var club = E.club(c.clubId || st.clubId);
+    var num = (st.user && st.user.shirt) || 10;
+    var title = c.kind === 'transfer' ? 'انتقال جديد' : (c.kind === 'contract' ? 'توقيع عقد' : 'جايزة');
+    var lines = [];
+    if (c.kind === 'transfer') {
+      lines.push('انتقلت رسمياً إلى <b>' + esc(club.name) + '</b>');
+      if (c.fee) lines.push('قيمة الصفقة: <b>' + E.fmtMoney(c.fee) + '</b>');
+      if (c.wage) lines.push('راتبك الجديد: <b>' + E.fmtMoney(c.wage) + '</b> في الأسبوع');
+    } else if (c.kind === 'contract') {
+      lines.push('وقّعت عقدك مع <b>' + esc(club.name) + '</b>');
+      if (c.years) lines.push('مدة العقد: <b>' + c.years + ' سنوات</b>');
+      if (c.wage) lines.push('الراتب: <b>' + E.fmtMoney(c.wage) + '</b> في الأسبوع');
+      if (c.player) lines.push('اللاعب: <b>' + esc(c.player) + '</b>');
+    } else {
+      lines.push('<b>' + esc(c.award || 'جايزة') + '</b>');
+      if (c.who) lines.push('الفايز: <b>' + esc(c.who) + '</b>');
+    }
+    return UI.topbar(title, false) + '<div class="screen">' +
+      '<div class="cutscene ' + (c.kind === 'transfer' ? 'cut-transfer' : c.kind === 'contract' ? 'cut-contract' : 'cut-award') + '">' +
+      '<div class="cut-crowd">' + Array.apply(null, Array(60)).map(function (_, i) { return '<span class="cutfan" style="animation-delay:' + (i * 0.06) + 's"></span>'; }).join('') + '</div>' +
+      '<div class="cut-mid">' +
+      '<div class="cut-crest">' + UI.clubBadge(club, 84) + '</div>' +
+      '<div class="cut-shirt"><span class="cut-num">' + num + '</span></div>' +
+      '</div>' +
+      '<div class="cut-text">' + lines.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '</div>' +
+      '</div>' +
+      '<button class="btn big" data-act="cut-done">كمّل</button>' +
+      '</div>' + UI.nav('hub');
+  };
+  UI.actions['cut-done'] = function () {
+    var c = (UI.params && UI.params.cut) || {};
+    UI.params.cut = null;
+    if (c.next) return UI.go(c.next);
+    UI.go('hub');
+  };
+
   /* ---------------- awards ceremony ---------------- */
   UI.screens.awards = function () {
     var st = UI.st;
@@ -1892,6 +2162,10 @@
         '<div class="muted small">' + esc(a.val || '') + '</div>' +
         '</div>';
     });
+    if (list.length) {
+      var top = list[0];
+      html += '<button class="btn gold" data-act="receive-award" data-who="' + esc(top.winner) + '" data-award="' + esc(top.name) + '">🏆 استلم الجايزة (مشهد)</button>';
+    }
     html += '<button class="btn big" data-act="awards-done">خلص الحفل</button></div>' + UI.nav('hub');
     return html;
   };
@@ -1901,6 +2175,12 @@
     var mine = list.filter(function (a) { return a.club === E.club(st.clubId).name; });
     if (mine.length && st.user) { st.user.followers = Math.round((st.user.followers || 0) * 1.06); }
     UI.go('awards');
+  };
+
+  UI.actions['receive-award'] = function (el) {
+    var st = UI.st;
+    if (root.Sound) { root.Sound.init(); root.Sound.applySettings(st); root.Sound.sting(); }
+    UI.go('cutscene', { cut: { kind: 'award', clubId: st.clubId, award: el.dataset.award, who: el.dataset.who, next: 'seasonend' } });
   };
   UI.actions['awards-done'] = function () { UI.go('seasonend'); };
 
@@ -1934,12 +2214,21 @@
     UI.params.league = el.dataset.reg;
     UI.render();
   };
+
+  UI.actions.view3d = function () { UI.st.settings = UI.st.settings || {}; UI.st.settings.view3d = true; E.save(UI.st); UI.toast('شكل الماتش بقى 3D'); UI.render(); };
+  UI.actions.view2d = function () { UI.st.settings = UI.st.settings || {}; UI.st.settings.view3d = false; E.save(UI.st); UI.toast('شكل الماتش بقى 2D'); UI.render(); };
+
   UI.actions.buy = function (el) {
     var wi = S.windowInfo(UI.st);
     if (!wi.open) return UI.toast('سوق الانتقالات مقفول. ' + wi.name + ' بيفتح بعد ' + wi.in + ' أسبوع');
+    var p = E.findPlayer(UI.st, el.dataset.id) || {};
     var r = S.buyPlayer(UI.st, el.dataset.id);
     UI.toast(r.msg);
-    if (r.ok) { E.save(UI.st); UI.render(); }
+    if (r.ok) {
+      E.save(UI.st);
+      if (root.Sound) { root.Sound.init(); root.Sound.confirm(); }
+      return UI.go('cutscene', { cut: { kind: 'contract', clubId: UI.st.clubId, player: p.name, wage: p.wage, years: 4 } });
+    }
   };
   UI.actions.sell = function (el) {
     var r = S.sellPlayer(UI.st, el.dataset.id);
@@ -1947,9 +2236,14 @@
     if (r.ok) { E.save(UI.st); UI.go('squad'); }
   };
   UI.actions.acceptOffer = function (el) {
+    var offer = (UI.st.offers || []).filter(function (x) { return x.id === el.dataset.id; })[0] || {};
     var r = S.acceptOffer(UI.st, el.dataset.id);
     UI.toast(r.msg);
-    if (r.ok) { E.save(UI.st); UI.go('hub'); }
+    if (r.ok) {
+      E.save(UI.st);
+      if (root.Sound) { root.Sound.init(); root.Sound.sting(); }
+      return UI.go('cutscene', { cut: { kind: 'transfer', clubId: UI.st.clubId, fee: offer.fee, wage: offer.wage } });
+    }
   };
   UI.actions['request-transfer'] = function () {
     var r = S.requestTransfer(UI.st);
