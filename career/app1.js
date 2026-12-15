@@ -784,7 +784,22 @@
       var raw = localStorage.getItem('korastory.save.v3');
       if (!raw) return null;
       var st = JSON.parse(raw);
-      if (!st || st.version !== 3) return null;
+      if (!st || !st.clubId) return null;
+      // migrate older saves instead of dropping them
+      if (st.version !== 3) {
+        st.settings = st.settings || {};
+        st.opinion = st.opinion || null;
+        st.formLog = st.formLog || [];
+        st.ach = st.ach || {};
+        st.news = st.news || [];
+        st.feed = st.feed || [];
+        st.seasonStats = st.seasonStats || { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 };
+        st.finances = st.finances || { balance: 0, wageBill: 0, income: 0 };
+        st.version = 3;
+      }
+      st.settings = st.settings || {};
+      st.formLog = st.formLog || [];
+      st.ach = st.ach || {};
       return st;
     } catch (e) { return null; }
   };
@@ -853,6 +868,22 @@
     m.aXI = E.lineupPlayers(st, awayId);
     if (opts.lineupH && opts.lineupH.length === 11) m.hXI = opts.lineupH.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
     if (opts.lineupA && opts.lineupA.length === 11) m.aXI = opts.lineupA.map(function (id) { return E.findPlayer(st, id); }).filter(Boolean);
+    function padXI(xi, side, clubId) {
+      var out = (xi || []).filter(Boolean).slice();
+      var gi = 0;
+      while (out.length < 11) {
+        gi++;
+        out.push({
+          id: 'fill_' + side + '_' + gi, name: 'لاعب ' + (out.length + 1), pos: out.length === 0 ? 'GK' : 'CM',
+          attrs: { shooting: 58, passing: 58, speed: 58, defending: 56, physical: 58, dribbling: 58 },
+          overall: 58, form: 60, morale: 60, fitness: 100, shirt: 0, age: 24, clubId: clubId,
+          look: { skin: '#c98d5b', hair: '#14100c', build: 1, height: 1, hairStyle: 0 }
+        });
+      }
+      return out;
+    }
+    m.hXI = padXI(m.hXI, 'h', homeId);
+    m.aXI = padXI(m.aXI, 'a', awayId);
     m.stam = {};
     [m.hXI, m.aXI].forEach(function (xi) { xi.forEach(function (p) { if (p) m.stam[p.id] = p.fitness || 100; }); });
     m.weather = opts.weather || (r() < 0.62 ? 'صحو' : (r() < 0.55 ? 'مطر' : 'حر'));
@@ -911,7 +942,7 @@
     var stx = m.stats[side], ostx = m.stats[isHome ? 'away' : 'home'];
     var pShot = E.clamp(0.128 * Math.exp((atk - def) / 32), 0.05, 0.28);
     if (r() < pShot) {
-      var shooter = weighted(r, rolePool(xi, 'shot'));
+      var shooter = weighted(r, rolePool(xi, 'shot')) || xi[0] || { id: 'p_fill', name: 'لاعب', attrs: { shooting: 58 } };
       var assister = weighted(r, rolePool(xi.filter(function (p) { return p && p.id !== shooter.id; }), 'assist'));
       stx.shots++; m.pstats[shooter.id].shots++;
       var stQ = m.stam && m.stam[shooter.id] != null ? (m.stam[shooter.id] - 100) / 100 * 0.12 : 0;
@@ -920,14 +951,14 @@
       stx.xg += Math.round(quality * 100) / 100;
       if (r() < quality + 0.12) {
         stx.on++;
-        var gk = oppXI.filter(function (p) { return p && p.pos === 'GK'; })[0] || oppXI[0];
+        var gk = oppXI.filter(function (p) { return p && p.pos === 'GK'; })[0] || oppXI[0] || { id: 'gk_fill', overall: 60, name: 'حارس', pos: 'GK' };
         var goalP = E.clamp(0.34 - (gk.overall - 70) * 0.005 + (shooter.attrs.shooting - 70) * 0.003, 0.14, 0.62);
         if (r() < goalP) {
           m.score[isHome ? 0 : 1]++;
           m.pstats[shooter.id].goals++;
-          if (m.pstats[assister.id]) m.pstats[assister.id].assists++;
-          m.ratings[shooter.id] += 1.05; if (m.pstats[assister.id]) m.ratings[assister.id] += 0.5;
-          M.ev(m, min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister.id, assist: assister.name, score: m.score.slice() });
+          if (assister && m.pstats[assister.id]) m.pstats[assister.id].assists++;
+          m.ratings[shooter.id] += 1.05; if (assister && m.pstats[assister.id]) m.ratings[assister.id] += 0.5;
+          M.ev(m, min, 'goal', side, { playerId: shooter.id, player: shooter.name, assistId: assister ? assister.id : null, assist: assister ? assister.name : '', score: m.score.slice() });
         } else {
           ostx.saves++;
           if (m.pstats[gk.id]) {
