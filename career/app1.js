@@ -483,6 +483,7 @@
       tactics: { formation: '4-3-3', mentality: 'متوازن', pressing: 'متوسط' },
       history: [], transfers: [], finances: { balance: 0, wageBill: 0, income: 0 },
       seasonStats: { goals: 0, assists: 0, apps: 0, motm: 0, wins: 0, draws: 0, losses: 0 },
+      trust: { coach: 60, board: 60, trend: 0, reason: 'بداية الموسم' },
       unlocked: {}, log: [], country: opts.country || 'EGY', nationality: opts.nationality || opts.country || 'EGY'
     };
 
