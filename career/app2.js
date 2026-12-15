@@ -202,6 +202,9 @@
     this.shake = 0;
     this.camX = PITCH_L / 2;
     this.camY = PITCH_W / 2;
+    this.s3 = null;
+    this._spin = 0;
+    this._lb = null;
     this.resize();
   }
 
@@ -212,6 +215,10 @@
     this.H = Math.max(160, r.height || 240);
     c.width = Math.round(this.W * dpr); c.height = Math.round(this.H * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (this.mode3d && root.Scene3D && !this.s3) {
+      try { this.s3 = new root.Scene3D(this.canvas); } catch (e) { this.s3 = null; }
+    }
+    if (this.s3 && this.s3.ok) this.s3.resize(this);
   };
 
   PitchView.prototype.load = function (sim) {
@@ -670,7 +677,20 @@
   };
 
   PitchView.prototype.draw = function () {
-    if (this.mode3d) return this.draw3D();
+    if (this.mode3d) {
+      if (!this.s3 && root.Scene3D && root.THREE && !this._s3fail) {
+        try { this.s3 = new root.Scene3D(this.canvas); if (!this.s3.ok) { this.s3 = null; this._s3fail = 1; } } catch (e) { this.s3 = null; this._s3fail = 1; }
+      }
+      if (this.s3 && this.s3.ok) {
+        try {
+          this.s3.frame(this);
+          this.ctx.clearRect(0, 0, this.W, this.H);
+          this.drawHud(this.ctx, this.W, this.H);
+          return;
+        } catch (e) { this.s3 = null; this._s3fail = 1; }
+      }
+      return this.draw3D();
+    }
     var ctx = this.ctx, W = this.W, H = this.H;
     ctx.save();
     ctx.clearRect(0, 0, W, H);
@@ -747,94 +767,147 @@
 
   PitchView.prototype.drawPlayer = function (ctx, p) {
     var x = p.x, y = p.y;
-    var running = Math.min(1, p.speedMag / 6);
+    var run = Math.min(1, (p.speedMag || 0) / 6);
     var t = performance.now() / 1000;
-    var bob = Math.abs(Math.sin(t * 9 + p.phase)) * 0.10 * running;
-    var legSwing = Math.sin(t * 9 + p.phase) * (0.35 + running * 0.85);
+    var th = t * 8.5 + p.phase;
     var look = p.look || { skin: '#c98d5b', hair: '#14100c', build: 1, height: 1, hairStyle: 0 };
     var HGT = 2.55 * look.height;
     var WID = look.build;
+    var legLen = HGT * 0.44, thigh = legLen * 0.52, shin = legLen * 0.48;
+    var torsoH = HGT * 0.34, headR = HGT * 0.088;
+    var hipY = y - legLen * 0.94;
+    var bob = Math.abs(Math.sin(th)) * 0.045 * HGT * run;
+    var lean = 0.13 * run;
+    var swing = Math.sin(th) * (0.25 + run * 0.95);
+    var swing2 = Math.sin(th + Math.PI) * (0.25 + run * 0.95);
 
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,0.30)';
-    ctx.beginPath(); ctx.ellipse(x, y + 0.2, 0.85, 0.4, 0, 0, 6.28); ctx.fill();
-
+    ctx.beginPath(); ctx.ellipse(x, y + 0.05, 0.62 * WID, 0.26, 0, 0, 6.28); ctx.fill();
     if (p.down) {
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(x, y, 1.4, 0.65, 0, 0, 6.28); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.26)';
+      ctx.beginPath(); ctx.ellipse(x, y, 1.3, 0.55, 0, 0, 6.28); ctx.fill();
     }
 
-    // legs
-    ctx.strokeStyle = '#151515'; ctx.lineWidth = 0.28; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x - 0.18, y - 0.05); ctx.lineTo(x - 0.36 - legSwing * 0.3, y + 0.02);
-    ctx.moveTo(x + 0.18, y - 0.05); ctx.lineTo(x + 0.36 + legSwing * 0.3, y + 0.02);
-    ctx.stroke();
+    var kit = p.flash > 0 && Math.floor(p.flash * 6) % 2 ? '#ffdd55' : p.color;
+    var skin = look.skin;
 
-    // torso
-    var top = y - HGT * 0.78 + bob;
-    ctx.fillStyle = p.flash > 0 && Math.floor(p.flash * 6) % 2 ? '#ffdd55' : p.color;
+    function seg(ax, ay, bx2, by2, w, col) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx2, by2); ctx.stroke();
+    }
+    // one leg: hip -> knee -> ankle with a knee bend
+    function leg(sign, ang, col, dark) {
+      var hipX = x + sign * 0.12 * WID, hipYY = hipY + bob;
+      var kx = hipX + Math.sin(ang) * thigh, ky = hipYY + Math.cos(ang) * thigh;
+      var bend = Math.max(0, Math.sin(ang + 0.6)) * 0.9;
+      var ax = kx + Math.sin(ang - bend * 0.55) * shin;
+      var ay = ky + Math.cos(ang - bend * 0.55) * shin;
+      if (ay > y) { ay = y; ax = kx + (ax - kx) * 0.85; }
+      ctx.globalAlpha = dark ? 0.78 : 1;
+      seg(hipX, hipYY, kx, ky, 0.2 * WID, col);
+      seg(kx, ky, ax, ay, 0.16 * WID, skin);
+      // boot
+      ctx.fillStyle = '#15181c';
+      ctx.beginPath(); ctx.ellipse(ax + Math.sin(ang) * 0.06, ay + 0.02, 0.13 * WID, 0.07, ang * 0.4, 0, 6.28); ctx.fill();
+      ctx.globalAlpha = 1;
+      return { x: ax, y: ay };
+    }
+    // one arm: shoulder -> elbow -> hand
+    function arm(sign, ang, col) {
+      var sx = x + sign * 0.3 * WID, sy = hipY + bob + torsoH * 0.86;
+      var ex = sx + Math.sin(ang) * 0.34, ey = sy + Math.cos(ang) * 0.34;
+      var hx = ex + Math.sin(ang * 0.45 + 0.5) * 0.3, hy = ey + Math.cos(ang * 0.45 + 0.5) * 0.3;
+      seg(sx, sy, ex, ey, 0.15 * WID, col);
+      seg(ex, ey, hx, hy, 0.13 * WID, skin);
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(hx, hy, 0.075 * WID, 0, 6.28); ctx.fill();
+    }
+
+    // far limbs first
+    leg(-1, swing2 * 0.85, lighten(p.color, -0.12), true);
+    arm(-1, p.celebrating > 0 ? -2.5 : -swing * 0.7, lighten(kit, -0.1));
+
+    // torso with a slight forward lean
+    var topY = hipY + bob - torsoH;
+    ctx.save();
+    ctx.translate(x, hipY + bob);
+    ctx.rotate(lean * (p.dir || 1) * 0.25);
+    ctx.fillStyle = kit;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(x - 0.55 * WID, top, 1.1 * WID, HGT * 0.62, 0.32); else ctx.rect(x - 0.55 * WID, top, 1.1 * WID, HGT * 0.62);
+    var tw = 0.5 * WID, thh = torsoH + 0.06;
+    if (ctx.roundRect) ctx.roundRect(-tw / 2, -thh, tw, thh, 0.18); else ctx.rect(-tw / 2, -thh, tw, thh);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 0.09; ctx.stroke();
-    // shoulder stripe in second colour
-    ctx.fillStyle = p.color2; ctx.globalAlpha = 0.95;
-    ctx.fillRect(x - 0.55 * WID, top + 0.10, 1.1 * WID, 0.2);
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = 0.06; ctx.stroke();
+    ctx.fillStyle = p.color2; ctx.globalAlpha = 0.92;
+    ctx.fillRect(-tw / 2, -thh + 0.1, tw, 0.14);
     ctx.globalAlpha = 1;
-
-    // arms
-    var armSwing = p.celebrating > 0 ? 0 : legSwing * 0.8;
-    ctx.strokeStyle = p.color; ctx.lineWidth = 0.2;
-    ctx.beginPath();
-    if (p.celebrating > 0) {
-      ctx.moveTo(x - 0.42, top + 0.15); ctx.lineTo(x - 0.85, top - 0.55);
-      ctx.moveTo(x + 0.42, top + 0.15); ctx.lineTo(x + 0.85, top - 0.55);
-    } else {
-      ctx.moveTo(x - 0.42, top + 0.15); ctx.lineTo(x - 0.62, top + 0.75 + armSwing * 0.18);
-      ctx.moveTo(x + 0.42, top + 0.15); ctx.lineTo(x + 0.62, top + 0.75 - armSwing * 0.18);
+    // shorts
+    ctx.fillStyle = p.color2 || '#101820';
+    ctx.fillRect(-tw / 2 + 0.02, -0.16, tw - 0.04, 0.22);
+    // number
+    if (p.number) {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.font = '700 ' + (0.42 * WID).toFixed(2) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(p.number), 0, -thh * 0.32);
+      ctx.textAlign = 'start';
     }
-    ctx.stroke();
+    ctx.restore();
 
     // head
-    ctx.fillStyle = look.skin;
-    ctx.beginPath(); ctx.arc(x, top - 0.3, 0.42, 0, 6.28); ctx.fill();
+    var headY = topY - headR * 0.92;
+    ctx.fillStyle = skin;
+    ctx.beginPath(); ctx.arc(x + lean * 0.6, headY, headR, 0, 6.28); ctx.fill();
     ctx.fillStyle = look.hair;
     if (look.hairStyle === 0) {
-      ctx.beginPath(); ctx.arc(x, top - 0.34, 0.4, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + lean * 0.6, headY - headR * 0.12, headR * 0.96, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();
     } else if (look.hairStyle === 1) {
-      ctx.beginPath(); ctx.arc(x, top - 0.3, 0.43, 0, 6.28); ctx.fill();
-      ctx.fillStyle = look.skin;
-      ctx.beginPath(); ctx.arc(x, top - 0.24, 0.34, 0.2, Math.PI - 0.2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + lean * 0.6, headY, headR * 1.02, 0, 6.28); ctx.fill();
+      ctx.fillStyle = skin;
+      ctx.beginPath(); ctx.arc(x + lean * 0.6, headY + headR * 0.18, headR * 0.8, 0.2, Math.PI - 0.2); ctx.fill();
     } else {
-      ctx.beginPath(); ctx.arc(x, top - 0.38, 0.36, Math.PI, 6.28); ctx.fill();
-      ctx.fillRect(x - 0.36, top - 0.4, 0.72, 0.1);
+      ctx.beginPath(); ctx.arc(x + lean * 0.6, headY - headR * 0.2, headR * 0.86, Math.PI, 6.28); ctx.fill();
     }
 
-    // shirt number on the back
-    if (p.number) {
-      ctx.fillStyle = 'rgba(0,0,0,0.55)';
-      ctx.font = '700 ' + (0.85 * WID).toFixed(2) + 'px system-ui, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(String(p.number), x, top + HGT * 0.34);
-    }
+    // near limbs
+    leg(1, swing * 0.85, kit, false);
+    arm(1, p.celebrating > 0 ? -2.5 : swing * 0.7, kit);
 
     // carrier ring
     if (p === this.carrier && !this.action) {
-      ctx.strokeStyle = 'rgba(255,225,120,0.95)'; ctx.lineWidth = 0.14;
-      ctx.beginPath(); ctx.ellipse(x, y + 0.16, 1.0, 0.5, 0, 0, 6.28); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,225,120,0.95)'; ctx.lineWidth = 0.09;
+      ctx.beginPath(); ctx.ellipse(x, y + 0.08, 0.72, 0.32, 0, 0, 6.28); ctx.stroke();
     }
   };
 
   PitchView.prototype.drawBall = function (ctx) {
     var b = this.ball;
-    ctx.fillStyle = 'rgba(0,0,0,0.32)';
-    ctx.beginPath(); ctx.ellipse(b.x, b.y + 0.3, 0.38, 0.18, 0, 0, 6.28); ctx.fill();
     var z = b.z || 0;
+    var sp = Math.sqrt(Math.pow(b.x - (this._lb ? this._lb.x : b.x), 2) + Math.pow(b.y - (this._lb ? this._lb.y : b.y), 2));
+    this._spin += sp / 0.32;
+    this._lb = { x: b.x, y: b.y };
+    var squash = Math.min(0.22, sp * 0.9);
+    var r = 0.34;
+    var cy = b.y - 0.30 - z;
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,' + Math.max(0.12, 0.34 - z * 0.05) + ')';
+    ctx.beginPath(); ctx.ellipse(b.x, b.y + 0.06, r * (1 + z * 0.06), r * 0.42, 0, 0, 6.28); ctx.fill();
+    ctx.save();
+    ctx.translate(b.x, cy);
+    ctx.rotate(this._spin);
+    ctx.scale(1 + squash * 0.5, 1 - squash);
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(b.x, b.y - 0.32 - z, 0.36, 0, 6.28); ctx.fill();
-    ctx.fillStyle = 'rgba(25,25,25,0.9)';
-    ctx.beginPath(); ctx.arc(b.x, b.y - 0.32 - z, 0.14, 0, 6.28); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.28); ctx.fill();
+    ctx.fillStyle = 'rgba(20,20,20,0.92)';
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, 6.28); ctx.fill();
+    for (var i = 0; i < 5; i++) {
+      var a = i * Math.PI * 2 / 5;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.62, Math.sin(a) * r * 0.62, r * 0.2, 0, 6.28); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 0.04;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.28); ctx.stroke();
+    ctx.restore();
   };
 
   PitchView.prototype.drawHud = function (ctx, W, H) {
@@ -2474,3 +2547,376 @@
     UI.go('hub');
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+/* حكاية كورة — 3D match renderer (three.js) */
+(function (root) {
+  var T = null;
+  var L = 105, W = 68;
+
+  function grassTexture() {
+    var c = document.createElement('canvas');
+    c.width = 1024; c.height = 664;
+    var g = c.getContext('2d');
+    var sx = c.width / L, sy = c.height / W;
+    var stripes = 10;
+    for (var i = 0; i < stripes; i++) {
+      g.fillStyle = i % 2 ? '#2e7d4a' : '#276b3f';
+      g.fillRect(i * c.width / stripes, 0, c.width / stripes + 1, c.height);
+    }
+    // subtle wear
+    for (var k = 0; k < 900; k++) {
+      g.fillStyle = 'rgba(255,255,255,' + (0.012 + Math.random() * 0.02) + ')';
+      g.fillRect(Math.random() * c.width, Math.random() * c.height, 3, 2);
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.82)';
+    g.lineWidth = 3;
+    function rect(x, y, w, h) { g.strokeRect(x * sx, y * sy, w * sx, h * sy); }
+    function line(x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1 * sx, y1 * sy); g.lineTo(x2 * sx, y2 * sy); g.stroke(); }
+    function arc(cx, cy, r, a1, a2) { g.beginPath(); g.arc(cx * sx, cy * sy, r * sx, a1 || 0, a2 || Math.PI * 2); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,0.9)';
+    g.lineWidth = 5; rect(0.6, 0.6, L - 1.2, W - 1.2);
+    g.lineWidth = 4; line(L / 2, 0.6, L / 2, W - 0.6);
+    arc(L / 2, W / 2, 9.15);
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.arc(L / 2 * sx, W / 2 * sy, 4, 0, 6.28); g.fill();
+    // boxes
+    rect(0.6, W / 2 - 20.16, 16.5, 40.32);
+    rect(L - 17.1, W / 2 - 20.16, 16.5, 40.32);
+    rect(0.6, W / 2 - 9.16, 5.5, 18.32);
+    rect(L - 6.1, W / 2 - 9.16, 5.5, 18.32);
+    // penalty spots + arcs
+    g.beginPath(); g.arc(11 * sx, W / 2 * sy, 4, 0, 6.28); g.fill();
+    g.beginPath(); g.arc((L - 11) * sx, W / 2 * sy, 4, 0, 6.28); g.fill();
+    arc(11, W / 2, 9.15, -0.93, 0.93);
+    arc(L - 11, W / 2, 9.15, Math.PI - 0.93, Math.PI + 0.93);
+    // corner arcs
+    arc(0.6, 0.6, 1.6, 0, Math.PI / 2);
+    arc(L - 0.6, 0.6, 1.6, Math.PI / 2, Math.PI);
+    arc(0.6, W - 0.6, 1.6, -Math.PI / 2, 0);
+    arc(L - 0.6, W - 0.6, 1.6, Math.PI, Math.PI * 1.5);
+    var tex = new T.CanvasTexture(c);
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function ballTexture() {
+    var c = document.createElement('canvas');
+    c.width = 128; c.height = 64;
+    var g = c.getContext('2d');
+    g.fillStyle = '#f7f7f2'; g.fillRect(0, 0, 128, 64);
+    g.fillStyle = '#1b1b1b';
+    for (var i = 0; i < 6; i++) {
+      var x = 10 + i * 21, y = (i % 2 ? 12 : 34);
+      g.beginPath();
+      for (var a = 0; a < 5; a++) {
+        var ang = -Math.PI / 2 + a * Math.PI * 2 / 5;
+        var px = x + Math.cos(ang) * 8, py = y + Math.sin(ang) * 8;
+        if (a === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+    var tex = new T.CanvasTexture(c);
+    return tex;
+  }
+
+  function mat(color, opts) {
+    var o = { color: color, roughness: 0.85, metalness: 0.02 };
+    if (opts) for (var k in opts) o[k] = opts[k];
+    return new T.MeshLambertMaterial({ color: color });
+  }
+
+  function box(w, h, d, color) {
+    var m = new T.Mesh(new T.BoxGeometry(w, h, d), mat(color));
+    return m;
+  }
+
+  function limb(w, h, d, color) {
+    var g = new T.Group();
+    var m = box(w, h, d, color);
+    m.position.y = -h / 2;
+    g.add(m);
+    return g;
+  }
+
+  function makePlayer(kit, kit2, skin, hair) {
+    var g = new T.Group();
+    var body = new T.Group();
+    g.add(body);
+    // torso
+    var torso = box(0.46, 0.6, 0.26, kit);
+    torso.position.y = 1.16;
+    body.add(torso);
+    // shorts
+    var shorts = box(0.44, 0.24, 0.28, kit2);
+    shorts.position.y = 0.78;
+    body.add(shorts);
+    // head + hair
+    var head = new T.Mesh(new T.SphereGeometry(0.135, 8, 6), mat(skin));
+    head.position.y = 1.6;
+    body.add(head);
+    var hairM = new T.Mesh(new T.SphereGeometry(0.14, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.55), mat(hair));
+    hairM.position.y = 1.62;
+    body.add(hairM);
+    // arms (shoulder pivot -> elbow pivot)
+    function arm(sx) {
+      var sh = new T.Group();
+      sh.position.set(sx * 0.3, 1.42, 0);
+      var up = limb(0.11, 0.32, 0.11, kit);
+      sh.add(up);
+      var el = new T.Group();
+      el.position.y = -0.32;
+      var lo = limb(0.1, 0.3, 0.1, skin);
+      el.add(lo);
+      sh.add(el);
+      sh.userData.elbow = el;
+      body.add(sh);
+      return sh;
+    }
+    // legs (hip pivot -> knee pivot)
+    function leg(lx) {
+      var hip = new T.Group();
+      hip.position.set(lx * 0.13, 0.7, 0);
+      var th = limb(0.15, 0.36, 0.15, skin);
+      hip.add(th);
+      var kn = new T.Group();
+      kn.position.y = -0.36;
+      var sh2 = limb(0.13, 0.34, 0.13, '#f2f5f8');
+      kn.add(sh2);
+      var boot = box(0.14, 0.08, 0.24, '#15181c');
+      boot.position.set(0, -0.36, 0.05);
+      kn.add(boot);
+      hip.add(kn);
+      hip.userData.knee = kn;
+      body.add(hip);
+      return hip;
+    }
+    g.userData = {
+      body: body, torso: torso,
+      armL: arm(-1), armR: arm(1),
+      legL: leg(-1), legR: leg(1)
+    };
+    return g;
+  }
+
+  function Scene3D(canvas2d) {
+    this.ok = false;
+    T = root.THREE;
+    if (!T) return;
+    try {
+      var wrap = canvas2d.parentNode || canvas2d;
+      var c = document.createElement('canvas');
+      c.className = 'pitch3d';
+      c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;border-radius:16px;display:block';
+      wrap.insertBefore(c, canvas2d);
+      canvas2d.style.position = 'relative';
+      canvas2d.style.background = 'transparent';
+      this.canvas = c;
+      this.renderer = new T.WebGLRenderer({ canvas: c, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      this.renderer.setClearColor(0x08110d, 1);
+      this.scene = new T.Scene();
+      this.scene.fog = new T.Fog(0x08110d, 120, 230);
+      this.camera = new T.PerspectiveCamera(52, 1, 0.5, 400);
+      this.scene.add(new T.HemisphereLight(0xcfe6ff, 0x22432f, 0.95));
+      var dl = new T.DirectionalLight(0xffffff, 0.85);
+      dl.position.set(40, 70, 30);
+      this.scene.add(dl);
+      var dl2 = new T.DirectionalLight(0xbfd8ff, 0.25);
+      dl2.position.set(-50, 40, -30);
+      this.scene.add(dl2);
+
+      // ground + pitch
+      var outer = new T.Mesh(new T.PlaneGeometry(190, 150), mat(0x123024));
+      outer.rotation.x = -Math.PI / 2;
+      outer.position.set(L / 2, -0.05, W / 2);
+      this.scene.add(outer);
+      var pitch = new T.Mesh(new T.PlaneGeometry(L, W), new T.MeshLambertMaterial({ map: grassTexture() }));
+      pitch.rotation.x = -Math.PI / 2;
+      pitch.position.set(L / 2, 0, W / 2);
+      this.scene.add(pitch);
+
+      // stands (dark blocks with light specks)
+      var standMat = mat(0x16232b);
+      function stand(w, d, x, z) {
+        var s = new T.Mesh(new T.BoxGeometry(w, 7, d), standMat);
+        s.position.set(x, 3.2, z);
+        this.scene.add(s);
+      }
+      stand(L + 20, 10, L / 2, -7);
+      stand(L + 20, 10, L / 2, W + 7);
+      stand(10, W + 24, -7, W / 2);
+      stand(10, W + 24, L + 7, W / 2);
+
+      // goals
+      var postMat = mat(0xf2f5f8);
+      var netMat = new T.MeshLambertMaterial({ color: 0xdfe8f0, transparent: true, opacity: 0.18, side: T.DoubleSide });
+      function goal(x, dir) {
+        var g = new T.Group();
+        var gw = 7.32, gh = 2.44, gd = 1.9;
+        [-1, 1].forEach(function (s) {
+          var post = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, gh, 6), postMat);
+          post.position.set(x, gh / 2, W / 2 + s * gw / 2);
+          g.add(post);
+          var back = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, gh, 6), postMat);
+          back.position.set(x + dir * gd, gh / 2, W / 2 + s * gw / 2);
+          g.add(back);
+          var top = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, gd, 6), postMat);
+          top.rotation.z = Math.PI / 2;
+          top.position.set(x + dir * gd / 2, gh, W / 2 + s * gw / 2);
+          g.add(top);
+        });
+        var bar = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, gw, 6), postMat);
+        bar.rotation.x = Math.PI / 2;
+        bar.position.set(x, gh, W / 2);
+        g.add(bar);
+        var net = new T.Mesh(new T.PlaneGeometry(gw, gh), netMat);
+        net.rotation.y = Math.PI / 2;
+        net.position.set(x + dir * gd, gh / 2, W / 2);
+        g.add(net);
+        this.scene.add(g);
+      }
+      goal(0, 1); goal(L, -1);
+
+      // ball
+      this.ball = new T.Mesh(new T.SphereGeometry(0.12, 14, 10), new T.MeshLambertMaterial({ map: ballTexture() }));
+      this.scene.add(this.ball);
+      this.ballShadow = new T.Mesh(new T.CircleGeometry(0.16, 10), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32 }));
+      this.ballShadow.rotation.x = -Math.PI / 2;
+      this.scene.add(this.ballShadow);
+
+      this.players = [];
+      this.shadowGeo = new T.CircleGeometry(0.42, 12);
+      this.shadowMat = new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.26 });
+      this.last = 0;
+      this.camPos = new T.Vector3(L / 2, 16, W / 2 + 20);
+      this.ok = true;
+    } catch (e) {
+      this.ok = false;
+      if (root.console) console.warn('3D off', e && e.message);
+    }
+  }
+
+  Scene3D.prototype.syncPlayers = function (view) {
+    var self = this;
+    var need = view.players.length;
+    while (this.players.length < need) {
+      var p = view.players[this.players.length];
+      var kit = p.color || '#2f7de1', kit2 = p.color2 || '#101820';
+      var look = p.look || { skin: '#c98d5b', hair: '#14100c' };
+      var g = makePlayer(kit, kit2, look.skin, look.hair);
+      var sh = new T.Mesh(this.shadowGeo, this.shadowMat);
+      sh.rotation.x = -Math.PI / 2;
+      sh.position.y = 0.02;
+      g.add(sh);
+      g.userData.shadow = sh;
+      this.scene.add(g);
+      this.players.push(g);
+    }
+    for (var i = 0; i < need; i++) {
+      var gp = this.players[i], pl = view.players[i];
+      if (!gp) continue;
+      gp.visible = true;
+      gp.userData.pl = pl;
+    }
+    for (var j = need; j < this.players.length; j++) this.players[j].visible = false;
+  };
+
+  Scene3D.prototype.resize = function (view) {
+    var r = this.canvas.getBoundingClientRect();
+    var w = Math.max(200, Math.round(r.width || view.W));
+    var h = Math.max(160, Math.round(r.height || view.H));
+    var dpr = Math.min(2, root.devicePixelRatio || 1);
+    if (this._w === w && this._h === h && this._d === dpr) return;
+    this._w = w; this._h = h; this._d = dpr;
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.fov = w / h > 1.1 ? 46 : 56;
+    this.camera.updateProjectionMatrix();
+  };
+
+  Scene3D.prototype.frame = function (view) {
+    if (!this.ok) return;
+    this.resize(view);
+    this.syncPlayers(view);
+    var now = (root.performance ? performance.now() : Date.now()) / 1000;
+    var dt = this.last ? Math.min(0.06, now - this.last) : 0.016;
+    this.last = now;
+    var self = this;
+
+    for (var i = 0; i < this.players.length; i++) {
+      var g = this.players[i], p = g.userData.pl;
+      if (!p) continue;
+      var run = Math.min(1, (p.speedMag || 0) / 6);
+      var t = now * 1.0;
+      var sw = Math.sin(t * 8.5 + p.phase) * (0.28 + run * 0.95);
+      g.position.x = p.x;
+      g.position.z = p.y;
+      var bob = Math.abs(Math.sin(t * 8.5 + p.phase)) * 0.05 * run;
+      g.position.y = p.down ? 0.12 : bob;
+      // face the ball
+      var ang = Math.atan2(view.ball.y - p.y, view.ball.x - p.x);
+      g.rotation.y = -ang + Math.PI / 2;
+      var u = g.userData;
+      u.body.rotation.x = p.down ? 0 : 0.1 * run;
+      u.body.rotation.z = p.down ? 1.45 : 0;
+      if (p.down) { u.legL.rotation.x = 0.1; u.legR.rotation.x = -0.1; u.armL.rotation.x = 0.5; u.armR.rotation.x = 0.4; continue; }
+      if (p.celebrating > 0) {
+        u.legL.rotation.x = 0.1 + Math.sin(t * 14) * 0.15;
+        u.legR.rotation.x = -0.1 + Math.cos(t * 14) * 0.15;
+        u.armL.rotation.x = -2.4; u.armR.rotation.x = -2.4;
+        u.armL.rotation.z = 0.5; u.armR.rotation.z = -0.5;
+        u.legL.userData.knee.rotation.x = 0.2;
+        u.legR.userData.knee.rotation.x = 0.2;
+      } else {
+        u.armL.rotation.z = 0.06; u.armR.rotation.z = -0.06;
+        u.legL.rotation.x = sw;
+        u.legR.rotation.x = -sw;
+        u.legL.userData.knee.rotation.x = Math.max(0, -sw) * 1.15;
+        u.legR.userData.knee.rotation.x = Math.max(0, sw) * 1.15;
+        u.armL.rotation.x = -sw * 0.75;
+        u.armR.rotation.x = sw * 0.75;
+        u.armL.userData.elbow.rotation.x = -0.35 - Math.max(0, sw) * 0.7;
+        u.armR.userData.elbow.rotation.x = -0.35 - Math.max(0, -sw) * 0.7;
+      }
+      // carrier ring
+      var isCarrier = p === view.carrier && !view.action;
+      u.shadow.scale.setScalar(isCarrier ? 1.35 : 1);
+      u.shadow.material = u.shadow.material; // shared
+    }
+
+    // ball
+    var b = view.ball;
+    var by = 0.12 + (b.z || 0);
+    this.ball.position.set(b.x, by, b.y);
+    var dx = b.x - (this._bx || b.x), dz = b.y - (this._bz || b.y);
+    var dist = Math.sqrt(dx * dx + dz * dz);
+    if (dist > 0.0005) {
+      var axis = new T.Vector3(dz, 0, -dx).normalize();
+      this.ball.rotateOnWorldAxis(axis, dist / 0.12);
+    }
+    this._bx = b.x; this._bz = b.y;
+    this.ballShadow.position.set(b.x, 0.02, b.y);
+    var sc = Math.max(0.5, 1 - (b.z || 0) * 0.12);
+    this.ballShadow.scale.setScalar(sc);
+    this.ballShadow.material.opacity = 0.32 * sc;
+
+    // camera: behind the ball, following the attack
+    var dir = view.poss === 'home' ? 1 : -1;
+    var tx = b.x - 23 * dir;
+    var tz = Math.max(6, Math.min(W - 6, b.y + 15));
+    var ty = 14.5;
+    var k = Math.min(1, dt * 3.4);
+    this.camPos.x += (tx - this.camPos.x) * k;
+    this.camPos.y += (ty - this.camPos.y) * k;
+    this.camPos.z += (tz - this.camPos.z) * k;
+    this.camera.position.copy(this.camPos);
+    this.camera.lookAt(b.x + 9 * dir, 1.4, b.y * 0.72 + W * 0.14);
+    this.renderer.render(this.scene, this.camera);
+  };
+
+  Scene3D.prototype.dispose = function () {
+    try { this.renderer.dispose(); if (this.canvas && this.canvas.parentNode) this.canvas.parentNode.removeChild(this.canvas); } catch (e) {}
+    this.ok = false;
+  };
+
+  root.Scene3D = Scene3D;
+})(window);
