@@ -1507,7 +1507,7 @@
   UI.mountPitch = function (canvas) {
     var m = UI.pending;
     var st = UI.st;
-    var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation, mode3d: !!(st.settings && st.settings.view3d) });
+    var view = new root.PitchView(canvas, { state: st, formation: st.tactics.formation, mode3d: !(st.settings && st.settings.view3d === false) });
     UI.view = view;
     if (m.match) {
       var live = m.match;
@@ -2295,9 +2295,9 @@
       '<div class="muted small" style="margin-top:6px">كل الأصوات بتتولد جوه اللعبة، مفيش ملفات صوت بتتحمل.</div></div>';
     var v3 = !!(st.settings && st.settings.view3d);
     html += '<div class="card"><h3 class="h3">شكل الماتش</h3><div class="chips">' +
-      '<button class="chip' + (!v3 ? ' on' : '') + '" data-act="view2d">2D (الشكل القديم)</button>' +
-      '<button class="chip' + (v3 ? ' on' : '') + '" data-act="view3d">3D (منظور)</button></div>' +
-      '<div class="muted small" style="margin-top:6px">الـ3D ده منظور مبسط للملعب: الكاميرا بتبص بزاوية واللاعبين بيكبروا ويصغروا حسب بعدهم. مش محرك ثلاثي الأبعاد كامل.</div></div>' +
+      '<button class="chip' + (!v3 ? ' on' : '') + '" data-act="view2d">2D (الرسم المسطح)</button>' +
+      '<button class="chip' + (v3 ? ' on' : '') + '" data-act="view3d">3D (محرك حقيقي)</button></div>' +
+      '<div class="muted small" style="margin-top:6px">الـ3D محرك حقيقي: ملعب مجسم ومرمى بشبكة، واللاعبين مجسمات بأطراف بتتحرك وهم بيجرون، والكاميرا بتتابع الكورة. لو الجهاز مش قادر يشغّله اللعبة بترجع لـ2D لوحدها.</div></div>' +
       '<button class="btn" data-act="ach">🏆 الإنجازات والمكافآت</button>';
     html += '<div class="card"><h3 class="h3">سجل الانتقالات</h3>' +
       (st.transfers.length ? st.transfers.slice(0, 10).map(function (t) {
