@@ -358,21 +358,15 @@ input{font-family:inherit}
 
 </style>
 <style>
-#boot{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#13251b,#070a0d 70%);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+#boot{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#13251b,#06090c 72%);display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .45s}
 #boot.hide{opacity:0;pointer-events:none}
-.boot-in{text-align:center;width:220px}
-.boot-pitch{position:relative;height:96px;border:2px solid rgba(255,255,255,.25);border-radius:10px;background:linear-gradient(180deg,#1d5c37,#2b7d4a);overflow:hidden}
-.boot-line{position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,255,255,.3)}
-.boot-circle{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border:2px solid rgba(255,255,255,.3);border-radius:50%}
-.boot-player{position:absolute;left:8px;bottom:8px;font-size:26px;animation:brun 1.4s ease-in-out infinite}
-.boot-ball2{position:absolute;left:12px;bottom:30px;font-size:15px;animation:bball 1.4s linear infinite}
-@keyframes brun{0%,100%{transform:translateX(0) rotate(-4deg)}50%{transform:translateX(150px) rotate(4deg)}}
-@keyframes bball{0%{left:12px;bottom:30px}50%{bottom:44px}100%{left:170px;bottom:30px}}
-.boot-txt{margin-top:12px;font-size:21px;font-weight:800;color:#e8edf2;letter-spacing:.5px}
-.boot-sub{font-size:12px;color:#8d949b;margin-top:4px}
-.boot-bar{margin:12px auto 0;width:160px;height:5px;border-radius:4px;background:#1c2126;overflow:hidden}
-.boot-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#ffd75e,#2f8a51);animation:bfill 1.2s ease-in-out infinite}
-@keyframes bfill{0%{margin-left:-40%}100%{margin-left:100%}}
+.boot-in{text-align:center;width:340px}
+#boot-canvas{width:320px;height:150px;display:block;margin:0 auto}
+.boot-txt{margin-top:6px;font-size:21px;font-weight:800;color:#e8edf2;letter-spacing:.5px}
+.boot-sub{font-size:12px;color:#8d949b;margin-top:3px}
+.boot-bar{margin:12px auto 0;width:170px;height:5px;border-radius:4px;background:#1b2127;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:38%;background:linear-gradient(90deg,#ffd75e,#2f8a51);animation:bfill 1.15s ease-in-out infinite}
+@keyframes bfill{0%{margin-left:-40%}100%{margin-left:104%}}
 </style>
 <style>
 #boot{position:fixed;inset:0;background:#0b0d10;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s}
@@ -387,16 +381,108 @@ input{font-family:inherit}
 </style>
 </head>
 <body>
-<div id="boot"><div class="boot-in"><div class="boot-pitch"><span class="boot-line"></span><span class="boot-circle"></span><span class="boot-ball2">⚽</span><span class="boot-player">🏃‍♂️</span></div><div class="boot-txt">حكاية كورة</div><div class="boot-sub">بيجهز الملعب…</div><div class="boot-bar"><i></i></div></div></div>
-
+<div id="boot">
+  <div class="boot-in">
+    <canvas id="boot-canvas" width="320" height="150"></canvas>
+    <div class="boot-txt">حكاية كورة</div>
+    <div class="boot-sub">بيجهز الملعب…</div>
+    <div class="boot-bar"><i></i></div>
+  </div>
+</div>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="app1.js?v=27"></script>
-<script src="app2.js?v=27"></script>
+<script src="app1.js?v=28"></script>
+<script src="app2.js?v=28"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('boot-canvas'); if(!cv) return;
+  var ctx=cv.getContext('2d');
+  var W=320,H=150, GROUND=112, R=7;
+  var SPEED=52, STRIDE=0.86;
+  var t0=performance.now(), raf=null, dist=0, last=t0, sw=26;
+  function draw(now){
+    var dt=Math.min(0.05,(now-last)/1000); last=now;
+    dist+=SPEED*dt;
+    var phase=((now-t0)/1000 % STRIDE)/STRIDE;
+    ctx.clearRect(0,0,W,H);
+    var sky=ctx.createLinearGradient(0,0,0,GROUND);
+    sky.addColorStop(0,'#0a1410'); sky.addColorStop(1,'#12241a');
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,GROUND);
+    for(var i=0;i<46;i++){
+      var cx=((i*37)-dist*0.25)%W; if(cx<0)cx+=W;
+      ctx.fillStyle=i%5===0?'rgba(255,215,94,.45)':'rgba(180,190,205,.16)';
+      ctx.fillRect(cx,10+((i*13)%54),2,2);
+    }
+    ctx.fillStyle='#2f8a51'; ctx.fillRect(0,GROUND,W,H-GROUND);
+    ctx.fillStyle='rgba(255,255,255,.05)';
+    var off=dist%(sw*2);
+    for(var x=-sw*2;x<W+sw*2;x+=sw*2){ ctx.fillRect(x-off,GROUND,sw,H-GROUND); }
+    ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,GROUND); ctx.lineTo(W,GROUND); ctx.stroke();
+    var ballX=172, ballY=GROUND-R;
+    var angle=dist/R;
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(ballX,GROUND+1,R*1.05,R*0.32,0,0,6.283); ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fill();
+    ctx.translate(ballX,ballY); ctx.rotate(angle);
+    ctx.beginPath(); ctx.arc(0,0,R,0,6.283); ctx.fillStyle='#f4f6f5'; ctx.fill();
+    ctx.strokeStyle='#20262b'; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='#20262b';
+    ctx.beginPath(); ctx.arc(0,0,R*0.34,0,6.283); ctx.fill();
+    for(var k=0;k<5;k++){ var a=k*1.256; ctx.beginPath(); ctx.arc(Math.cos(a)*R*0.66,Math.sin(a)*R*0.66,R*0.17,0,6.283); ctx.fill(); }
+    ctx.restore();
+    /* motion streaks */
+    ctx.strokeStyle='rgba(255,255,255,.10)'; ctx.lineWidth=2;
+    for(var st=0;st<3;st++){ var sx=hipX-30-st*10, sy=GROUND-34+st*9; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx-14,sy); ctx.stroke(); }
+    /* ---- striker: running with the ball ahead ---- */
+    var hipX=112, hipY=GROUND-48;
+    var swing=Math.sin(phase*Math.PI*2);
+    var swing2=Math.sin(phase*Math.PI*2+Math.PI);
+    var bob=Math.abs(Math.cos(phase*Math.PI*2))*2.4;
+    hipY-=bob;
+    var lean=5, shirt='#f2f5f3', trim='#12241a', skin='#c98d5b';
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(hipX+6,GROUND+1,21,5,0,0,6.283); ctx.fillStyle='rgba(0,0,0,.32)'; ctx.fill();
+    function boot(fx,fy){ ctx.fillStyle='#0b0d10'; ctx.beginPath(); ctx.ellipse(fx+2,fy,5.2,2.6,0,0,6.283); ctx.fill(); }
+    function leg(sw,col,thick){
+      var kneeX=hipX+sw*11, kneeY=hipY+23, footX=kneeX+sw*13, footY=GROUND-2-(Math.max(0,sw)*9);
+      ctx.strokeStyle=col; ctx.lineWidth=thick; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(hipX,hipY); ctx.lineTo(kneeX,kneeY); ctx.stroke();
+      ctx.strokeStyle='#e9edf0'; ctx.lineWidth=thick*0.8;
+      ctx.beginPath(); ctx.moveTo(kneeX,kneeY); ctx.lineTo(footX,footY-2); ctx.stroke();
+      boot(footX,footY);
+    }
+    leg(swing2,'#1a2b22',7);
+    ctx.fillStyle=trim;
+    ctx.beginPath();
+    ctx.moveTo(hipX-7,hipY-6); ctx.lineTo(hipX+8,hipY-6); ctx.lineTo(hipX+9,hipY+6); ctx.lineTo(hipX-6,hipY+6);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle=shirt;
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(hipX-7+lean*0.3, hipY-30, 15, 26, 5); } else { ctx.rect(hipX-7+lean*0.3, hipY-30, 15, 26); }
+    ctx.fill();
+    ctx.strokeStyle=shirt; ctx.lineWidth=5; ctx.lineCap='round';
+    var armSwing=-swing*1.15;
+    ctx.beginPath(); ctx.moveTo(hipX-4+lean*0.3,hipY-26); ctx.lineTo(hipX-10+armSwing*7,hipY-16); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hipX+6+lean*0.3,hipY-26); ctx.lineTo(hipX+12-armSwing*7,hipY-16); ctx.stroke();
+    ctx.strokeStyle=skin; ctx.lineWidth=3.4;
+    ctx.beginPath(); ctx.moveTo(hipX-10+armSwing*7,hipY-16); ctx.lineTo(hipX-13+armSwing*9,hipY-8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(hipX+12-armSwing*7,hipY-16); ctx.lineTo(hipX+15-armSwing*9,hipY-8); ctx.stroke();
+    ctx.fillStyle='#12241a'; ctx.font='bold 8px system-ui,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('9', hipX+0.5+lean*0.3, hipY-14);
+    leg(swing,'#1a2b22',7);
+    ctx.beginPath(); ctx.arc(hipX+2+lean*0.5,hipY-37,7.4,0,6.283); ctx.fillStyle=skin; ctx.fill();
+    ctx.beginPath(); ctx.arc(hipX+2+lean*0.5,hipY-39.5,7.2,Math.PI*1.02,Math.PI*1.98); ctx.fillStyle='#14100c'; ctx.fill();
+    ctx.restore();
+    raf=requestAnimationFrame(draw);
+  }
+  raf=requestAnimationFrame(draw);
+  window.__bootStop=function(){ if(raf) cancelAnimationFrame(raf); raf=null; };
+})();
 </script>
 </body>
 </html>
