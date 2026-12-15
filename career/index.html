@@ -291,6 +291,26 @@ input{font-family:inherit}
 
 .boardcard{border-color:#3a3320}
 
+.calrow{display:flex;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid #23262b}
+.calrow.now{background:#16211a}
+.caldate{min-width:78px;text-align:center}
+.caldate small{display:block;color:#9aa0a6;font-size:11px}
+.calinfo{flex:1;font-size:13px}
+.lbrow{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #23262b}
+.lbinfo small{display:block;color:#9aa0a6;font-size:11px}
+.lbval{color:#ffd75e}
+.awards-stage{text-align:center;background:linear-gradient(180deg,#1a1408,#0d0f12)}
+.audience{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:10px}
+.seat{width:9px;height:9px;border-radius:50%;background:#2b2f34}
+.stage-title{font-size:17px;font-weight:800;color:#ffd75e}
+.award{text-align:center}
+.award.mine{border-color:#ffd75e}
+.paper{display:inline-flex;align-items:center;gap:8px;background:#f4efe3;color:#1b1b1b;padding:8px 14px;border-radius:8px;font-weight:800;box-shadow:0 2px 0 #b9b1a0}
+.paper-fold{font-size:14px}
+.award-name{margin-top:8px;color:#ffd75e;font-weight:700}
+.award-who{font-size:13px;margin-top:2px}
+.btn.gold{background:#ffd75e;color:#1b1b1b}
+
 </style>
 <style>
 #boot{position:fixed;inset:0;background:#0b0d10;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s}
@@ -309,8 +329,8 @@ input{font-family:inherit}
 
 <div id="app"></div>
 <div id="toast"></div>
-<script src="app1.js?v=9"></script>
-<script src="app2.js?v=9"></script>
+<script src="app1.js?v=10"></script>
+<script src="app2.js?v=10"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
