@@ -1451,7 +1451,11 @@
     var status = S.endWeek(st);
     E.save(st);
     UI.params.youth = res;
-    if (res && res.promoted) UI.toast('اترقّيت للفريق الأول!');
+    if (res && res.promoted) {
+      UI.toast('اترقّيت للفريق الأول!');
+      if (root.Sound) { root.Sound.init(); root.Sound.applySettings(st); root.Sound.confirm(); }
+      return UI.go('cutscene', { cut: { kind: 'contract', clubId: st.clubId, player: st.user.name, wage: st.user.wage, years: st.user.contract || 4, next: 'youthresult' } });
+    }
     if (status === 'season_end') {
       st.lastSeason = E.endSeason(st);
       if (root.NT && st.mode === 'player') { var due = root.NT.due(st); if (due) st.lastSeason.tournament = root.NT.runTournament(st, due); }
