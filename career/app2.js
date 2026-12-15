@@ -1515,6 +1515,13 @@
       var c = key === 'europe' ? st.europe : (key === 'cwc' ? st.cwc : st.cups[key]);
       if (!c) return '';
       var h = '<div class="card"><h3 class="h3">' + esc(c.name) + (c.winner ? ' · البطل: ' + esc(E.club(c.winner).short) : '') + '</h3>';
+      var iAmAlive = (c.alive || []).indexOf(st.clubId) >= 0;
+      if (!iAmAlive && !c.winner && c.alive && c.alive.length > 1) {
+        h += '<div class="muted small" style="color:#f08a8a">خرجت من البطولة — بس تقدر تتابع باقي الأدوار والنتايج كلها هنا.</div>';
+      }
+      if (c.winner) {
+        h += '<div class="muted small" style="color:#ffd75e">🏆 البطل: ' + esc(E.club(c.winner).name) + (c.winner === st.clubId ? ' — ناديك!' : '') + '</div>';
+      }
       if (c.ties) {
         h += '<div class="muted small">' + c.roundNames[c.round] + '</div>';
         c.ties.forEach(function (t) {
