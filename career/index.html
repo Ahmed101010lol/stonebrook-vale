@@ -324,7 +324,7 @@ input{font-family:inherit}
 .refrow{display:flex;gap:6px;margin:6px 0}
 
 .cutscene{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#0a1410,#12241a);padding:18px 14px 14px;text-align:center}
-.cut-crowd{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:flex-start;opacity:.35}
+.cut-crowd{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;opacity:.30}
 .cutfan{width:10px;height:10px;margin:3px;border-radius:50%;background:#3a4a3f;animation:fanbob 1.6s ease-in-out infinite}
 @keyframes fanbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 .cut-mid{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 12px}
@@ -361,8 +361,8 @@ input{font-family:inherit}
 
 <div id="app"></div>
 <div id="toast"></div>
-<script src="app1.js?v=20"></script>
-<script src="app2.js?v=20"></script>
+<script src="app1.js?v=21"></script>
+<script src="app2.js?v=21"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
