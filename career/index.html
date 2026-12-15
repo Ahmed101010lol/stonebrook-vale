@@ -323,6 +323,26 @@ input{font-family:inherit}
 
 .refrow{display:flex;gap:6px;margin:6px 0}
 
+.cutscene{position:relative;overflow:hidden;border-radius:14px;background:linear-gradient(180deg,#0a1410,#12241a);padding:18px 14px 14px;text-align:center}
+.cut-crowd{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:flex-start;opacity:.35}
+.cutfan{width:10px;height:10px;margin:3px;border-radius:50%;background:#3a4a3f;animation:fanbob 1.6s ease-in-out infinite}
+@keyframes fanbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.cut-mid{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 12px}
+.cut-crest{filter:drop-shadow(0 4px 10px rgba(0,0,0,.5));animation:crestin .6s ease-out}
+@keyframes crestin{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.cut-shirt{width:92px;height:100px;border-radius:10px 10px 14px 14px;background:linear-gradient(180deg,#f2f5f3,#d8e0da);position:relative;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:shirtin .7s ease-out}
+.cut-shirt:before,.cut-shirt:after{content:'';position:absolute;top:0;width:22px;height:26px;background:#e6ece8;border-radius:6px}
+.cut-shirt:before{left:-18px;transform:skewY(12deg)}
+.cut-shirt:after{right:-18px;transform:skewY(-12deg)}
+@keyframes shirtin{from{transform:translateY(14px) rotate(-6deg);opacity:0}to{transform:translateY(0) rotate(0);opacity:1}}
+.cut-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:#16221b}
+.cut-text{position:relative;font-size:14px;line-height:1.9;color:#e8edf2}
+.cut-transfer .cut-shirt{background:linear-gradient(180deg,#ffe9a8,#f3d072)}
+.cut-award .cut-shirt{background:linear-gradient(180deg,#ffd75e,#c79f2a)}
+.volrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.volrow span{min-width:64px;font-size:13px;color:#c9ced3}
+.volrow input[type=range]{flex:1;accent-color:#ffd75e}
+
 </style>
 <style>
 #boot{position:fixed;inset:0;background:#0b0d10;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .35s}
@@ -341,8 +361,8 @@ input{font-family:inherit}
 
 <div id="app"></div>
 <div id="toast"></div>
-<script src="app1.js?v=16"></script>
-<script src="app2.js?v=16"></script>
+<script src="app1.js?v=17"></script>
+<script src="app2.js?v=17"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
