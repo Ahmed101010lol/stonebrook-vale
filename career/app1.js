@@ -1247,6 +1247,7 @@
     }
 
     S.rivalWeek(st, r);
+    S.boardReview(st);
     S.socialAfter(st, res, { won: won, drew: drew, myGoals: myGoals, oppGoals: oppGoals, isHome: isHome, myMotm: myMotm, compKey: compKey }, r);
     if (st.user) {
       var uu = st.user;
@@ -1667,6 +1668,28 @@
       E.pushFeed(st, { type: 'post', author: rv.name, handle: '@rival', text: l2, likes: 300 + Math.floor(r() * 700), comments: E.comment(r, 'general', 3) });
     }
     if (rv.lines.length > 8) rv.lines.length = 8;
+  };
+
+
+  /* ---------- board objectives ---------- */
+  S.boardTarget = function (st) {
+    var club = E.club(st.clubId);
+    var clubs = E.clubsIn(st.country, club.tier).slice().sort(function (a, b) { return b.rep - a.rep; });
+    var pos = 0;
+    clubs.forEach(function (c, i) { if (c.id === club.id) pos = i + 1; });
+    var target = Math.max(1, Math.round(pos * 0.7));
+    return { target: target, pos: pos, text: 'مجلس الإدارة عايز مركز ' + target + ' أو أحسن' };
+  };
+  S.boardReview = function (st) {
+    if (st.mode !== 'manager') return null;
+    var myLeague = E.leagueOfClub(st.clubId);
+    var rank = E.rankOf(st.leagues[myLeague].table, st.clubId);
+    var bt = S.boardTarget(st);
+    var ok = rank <= bt.target;
+    var gap = rank - bt.target;
+    var mood = E.clamp(70 - gap * 9, 0, 100);
+    st.board = { rank: rank, target: bt.target, mood: mood, ok: ok };
+    return st.board;
   };
 
   root.Season = S;
