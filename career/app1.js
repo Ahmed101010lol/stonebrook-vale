@@ -559,6 +559,19 @@
     return out;
   };
 
+
+  /* ---------- calendar ---------- */
+  E.MONTHS_AR = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  E.DAYS_AR = ['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  E.dateOfWeek = function (st, week) {
+    var w = (week == null ? st.week : week);
+    var year = 2026 + ((st.season || 1) - 1);
+    var base = Date.UTC(year, 7, 15); // 15 August
+    var d = new Date(base + w * 7 * 86400000);
+    var day = E.DAYS_AR[d.getUTCDay()], dd = d.getUTCDate(), mm = E.MONTHS_AR[d.getUTCMonth()];
+    return { y: d.getUTCFullYear(), d: dd, m: mm, day: day, label: day + ' ' + dd + ' ' + mm, full: day + ' ' + dd + ' ' + mm + ' ' + d.getUTCFullYear() };
+  };
+
   /* ---------- ratings ---------- */
   E.teamStrength = function (st, clubId) {
     var xi = E.lineupPlayers(st, clubId);
@@ -680,6 +693,22 @@
       st.squads[c].forEach(function (p) { if (!top || p.seasonGoals > top.seasonGoals) top = p; });
     });
     out.topScorer = top ? { name: top.name, goals: top.seasonGoals } : null;
+    // awards
+    var allP = [];
+    Object.keys(st.squads).forEach(function (c) { st.squads[c].forEach(function (p) { allP.push(p); }); });
+    function contrib(p) { return (p.seasonGoals || 0) + (p.seasonAssists || 0); }
+    var byContrib = allP.slice().sort(function (a, b) { return contrib(b) - contrib(a) || b.overall - a.overall; });
+    var best = byContrib[0] || null;
+    var young = allP.filter(function (p) { return p.age <= 21; }).sort(function (a, b) { return contrib(b) - contrib(a) || b.overall - a.overall; })[0] || null;
+    var champClub = E.club(table[0].id);
+    out.awards = [];
+    if (best) out.awards.push({ key: 'ballon', name: 'الكرة الذهبية', winner: best.name, club: E.club(best.clubId).name, val: contrib(best) + ' مساهمة' });
+    if (best) out.awards.push({ key: 'best', name: 'أحسن لاعب', winner: best.name, club: E.club(best.clubId).name, val: best.seasonGoals + ' هدف · ' + best.seasonAssists + ' صناعة' });
+    if (young) out.awards.push({ key: 'young', name: 'أحسن لاعب شاب', winner: young.name, club: E.club(young.clubId).name, val: young.age + ' سنة · ' + contrib(young) + ' مساهمة' });
+    if (best) out.awards.push({ key: 'contrib', name: 'أكتر مساهمات تهديفية', winner: best.name, club: E.club(best.clubId).name, val: contrib(best) + ' مساهمة' });
+    out.awards.push({ key: 'coach', name: 'أحسن مدرب', winner: (st.mode === 'manager' && st.clubId === table[0].id) ? (st.user && st.user.name ? st.user.name : 'أنت') : 'الجهاز الفني', club: champClub.name, val: 'بطل ' + E.leagueInfo(myLeague).name });
+    out.awards.forEach(function (a) { if (a.key === 'ballon' || a.key === 'best') st.user && (st.user.money = st.user.money); });
+    st.awardShow = out.awards;
 
     // promotion / relegation in every country
     out.moves = [];
