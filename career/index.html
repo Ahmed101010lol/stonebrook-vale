@@ -391,8 +391,28 @@ input{font-family:inherit}
 </div>
 <div id="app"></div>
 <div id="toast"></div>
-<script src="app1.js?v=28"></script>
-<script src="app2.js?v=28"></script>
+<script src="three.pack.js?v=29"></script>
+<script>
+(function(){
+  function ok(){ window.__THREE_OK = 1; }
+  function cdn(){
+    var a=document.createElement('script');
+    a.src='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
+    a.onload=ok;
+    a.onerror=function(){ var b=document.createElement('script'); b.src='https://unpkg.com/three@0.149.0/build/three.min.js'; b.onload=ok; document.head.appendChild(b); };
+    document.head.appendChild(a);
+  }
+  function run(src){ try { (0,eval)(src); ok(); } catch(e) { window.__THREE_ERR = 'eval:' + (e && e.message); cdn(); } }
+  try {
+    if (!window.__THREE_GZ || !window.DecompressionStream) return cdn();
+    var b = atob(window.__THREE_GZ), u = new Uint8Array(b.length);
+    for (var i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+    new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(run).catch(cdn);
+  } catch(e) { window.__THREE_ERR = 'boot:' + (e && e.message); cdn(); }
+})();
+</script>
+<script src="app1.js?v=29"></script>
+<script src="app2.js?v=29"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
@@ -482,6 +502,38 @@ if ('serviceWorker' in navigator) {
   }
   raf=requestAnimationFrame(draw);
   window.__bootStop=function(){ if(raf) cancelAnimationFrame(raf); raf=null; };
+})();
+</script>
+<script>
+(function(){
+  if (!/[?&]t3d=1/.test(location.search)) return;
+  function start(){
+    if (!window.Scene3D || !window.THREE) return setTimeout(start, 200);
+    var wrap=document.createElement('div');
+    wrap.style.cssText='position:fixed;inset:0;background:#000';
+    document.body.innerHTML=''; document.body.appendChild(wrap);
+    var c2=document.createElement('canvas'); c2.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%';
+    wrap.appendChild(c2);
+    var view={W:innerWidth,H:innerHeight,poss:'home',carrier:null,action:null,ball:{x:52,y:34,z:0},players:[]};
+    var kits=[['#c8102e','#ffffff'],['#1f47c8','#0b1a3a']];
+    var slots=[[6,0],[18,-18],[18,0],[18,18],[30,-22],[30,-8],[30,8],[30,22],[42,-14],[46,0],[46,14]];
+    for (var t=0;t<2;t++) for (var i=0;i<11;i++){
+      var bx = t===0 ? slots[i][0]+12 : 105-(slots[i][0]+12);
+      view.players.push({x:bx,y:34+slots[i][1],phase:Math.random()*6.28,speedMag:i%4===0?0.4:5.5,color:kits[t][0],color2:kits[t][1],look:{skin:'#c98d5b',hair:'#14100c'},dir:t===0?1:-1,celebrating:0,down:0,number:i+1});
+    }
+    view.carrier=view.players[9];
+    var s3=new Scene3D(c2);
+    document.title = s3.ok ? 'OK3D' : 'NO3D';
+    var t0=performance.now();
+    (function loop(){
+      var now=performance.now();
+      view.ball.x=52+Math.sin((now-t0)/1400)*8;
+      view.players.forEach(function(p,i){ p.x += Math.cos((now-t0)/900+i)*0.05; });
+      s3.frame(view);
+      requestAnimationFrame(loop);
+    })();
+  }
+  setTimeout(start, 300);
 })();
 </script>
 </body>
