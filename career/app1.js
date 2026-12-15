@@ -1074,6 +1074,13 @@
     return M.finish(m);
   };
 
+  M.extend = function (m, mins) {
+    m.totalMins = (m.totalMins || 90) + (mins || 30);
+    m.done = false;
+    m.extraTime = (m.extraTime || 0) + 1;
+    return m;
+  };
+
   M.penalties = function (r, a, b) {
     var x = 0, y = 0;
     for (var i = 0; i < 5; i++) { if (r() < 0.72 + a / 500) x++; if (r() < 0.72 + b / 500) y++; }
@@ -1167,12 +1174,12 @@
     return null;
   };
 
-  S.resolveCupTie = function (st, compKey, tie, result) {
+  S.resolveCupTie = function (st, compKey, tie, result, pensOverride) {
     tie.played = true;
     tie.score = result.score.slice();
     if (result.score[0] === result.score[1]) {
       var r = E.rng((st.seed + tie.home.length * 7 + st.week) >>> 0);
-      var pens = M.penalties(r, 0, 0);
+      var pens = pensOverride || M.penalties(r, 0, 0);
       tie.pens = pens;
       tie.winner = pens[0] > pens[1] ? tie.home : tie.away;
     } else tie.winner = result.score[0] > result.score[1] ? tie.home : tie.away;
