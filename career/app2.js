@@ -2777,7 +2777,7 @@
       goal(0, 1); goal(L, -1);
 
       // ball
-      this.ball = new T.Mesh(new T.SphereGeometry(0.12, 14, 10), new T.MeshLambertMaterial({ map: ballTexture() }));
+      this.ball = new T.Mesh(new T.SphereGeometry(0.135, 14, 10), new T.MeshLambertMaterial({ map: ballTexture() }));
       this.scene.add(this.ball);
       this.ballShadow = new T.Mesh(new T.CircleGeometry(0.16, 10), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32 }));
       this.ballShadow.rotation.x = -Math.PI / 2;
@@ -2882,7 +2882,6 @@
       // carrier ring
       var isCarrier = p === view.carrier && !view.action;
       u.shadow.scale.setScalar(isCarrier ? 1.35 : 1);
-      u.shadow.material = u.shadow.material; // shared
     }
 
     // ball
@@ -2893,7 +2892,7 @@
     var dist = Math.sqrt(dx * dx + dz * dz);
     if (dist > 0.0005) {
       var axis = new T.Vector3(dz, 0, -dx).normalize();
-      this.ball.rotateOnWorldAxis(axis, dist / 0.12);
+      this.ball.rotateOnWorldAxis(axis, dist / 0.135);
     }
     this._bx = b.x; this._bz = b.y;
     this.ballShadow.position.set(b.x, 0.02, b.y);
@@ -2903,15 +2902,15 @@
 
     // camera: behind the ball, following the attack
     var dir = view.poss === 'home' ? 1 : -1;
-    var tx = b.x - 23 * dir;
-    var tz = Math.max(6, Math.min(W - 6, b.y + 15));
-    var ty = 14.5;
+    var tx = b.x - 15 * dir;
+    var tz = Math.max(4, Math.min(W - 4, b.y + 9));
+    var ty = 9.5;
     var k = Math.min(1, dt * 3.4);
     this.camPos.x += (tx - this.camPos.x) * k;
     this.camPos.y += (ty - this.camPos.y) * k;
     this.camPos.z += (tz - this.camPos.z) * k;
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(b.x + 9 * dir, 1.4, b.y * 0.72 + W * 0.14);
+    this.camera.lookAt(b.x + 6 * dir, 1.1, b.y * 0.9 + 3.2);
     this.renderer.render(this.scene, this.camera);
   };
 
