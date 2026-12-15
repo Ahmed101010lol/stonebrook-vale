@@ -544,7 +544,13 @@
           if (!p || p.isUser) return;
           if (D.POS_GROUP[p.pos] === D.POS_GROUP[st.user.pos] && p.overall < wScore) { wScore = p.overall; weakest = i; }
         });
-        if (weakest >= 0) out[weakest] = st.user.id;
+        var canCompete = true;
+        if (weakest >= 0) {
+          var wk = squad.filter(function (x) { return x.id === out[weakest]; })[0];
+          canCompete = !wk || st.user.overall >= wk.overall - 6;
+          if (canCompete) out[weakest] = st.user.id;
+        }
+        st.user.onBench = !canCompete;
       }
     }
     return out;
@@ -981,6 +987,18 @@
       if (r() < 0.135) { stx.yellow++; m.pstats[fouler.id].yellow++; m.ratings[fouler.id] -= 0.25; M.ev(m, min, 'yellow', side, { playerId: fouler.id, player: fouler.name }); }
       else if (r() < 0.012) { stx.red++; m.pstats[fouler.id].red++; m.ratings[fouler.id] -= 1.4; M.ev(m, min, 'red', side, { playerId: fouler.id, player: fouler.name }); }
     }
+    if (r() < 0.115) {
+      var tk = weighted(r, rolePool(xi, 'foul'));
+      if (tk) { m.pstats[tk.id].tackles++; m.ratings[tk.id] += 0.06; M.ev(m, min, 'tackle', side, { playerId: tk.id, player: tk.name }); }
+    }
+    if (r() < 0.06) {
+      var blk = weighted(r, rolePool(xi, 'foul'));
+      if (blk) { m.ratings[blk.id] += 0.04; M.ev(m, min, 'block', side, { playerId: blk.id, player: blk.name }); }
+    }
+    if (r() < 0.045) {
+      var mk = weighted(r, rolePool(xi, 'foul'));
+      if (mk) { m.ratings[mk.id] -= 0.14; M.ev(m, min, 'mistake', side, { playerId: mk.id, player: mk.name }); }
+    }
     if (r() < 0.022) {
       stx.offsides++;
       var off = weighted(r, rolePool(xi, 'shot'));
@@ -1162,6 +1180,9 @@
       case 'yellow': return 'كارت أصفر لـ' + name;
       case 'red': return 'كارت أحمر! ' + name + ' خارج الملعب';
       case 'offside': return 'أوفسايد على ' + name;
+      case 'tackle': return 'تدخل قوي من ' + name;
+      case 'block': return name + ' يصد الكورة بجسمه';
+      case 'mistake': return 'غلطة من ' + name + '! الكورة اتسرقت';
       case 'injury': return 'إصابة: ' + name + ' مش قادر يكمل';
       default: return '';
     }
@@ -1331,13 +1352,14 @@
           E.pushNews(st, 'كشاف من ' + sc.name + ' يراقب ' + u.name, 'scout');
         }
       }
-      if (u.reputation > 30 && r() < 0.10 + u.reputation / 600) {
-        var buyer = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 4 && c.id !== myClub; });
+      var repCap = 58 + u.reputation * 0.5 + u.overall * 0.15;
+      if (u.reputation > 25 && r() < 0.10 + u.reputation / 600) {
+        var buyer = D.CLUBS.filter(function (c) { return c.rep > E.club(myClub).rep + 4 && c.id !== myClub && c.rep <= repCap; });
         if (buyer.length) {
           var b = buyer[Math.floor(r() * buyer.length)];
           st.offers.unshift({
             id: 'o' + Date.now().toString(36) + Math.floor(r() * 999),
-            clubId: b.id, fee: Math.round(u.value * (1.1 + r() * 0.8)),
+            clubId: b.id, fee: Math.round(u.value * (1.1 + r() * 0.8) * (1 + u.reputation / 220)),
             wage: Math.round(u.wage * (1.4 + r() * 1.2)), week: st.week
           });
           E.pushNews(st, b.name + ' يقدم عرض رسمي لضم ' + u.name, 'transfer');
