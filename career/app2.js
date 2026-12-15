@@ -2902,15 +2902,16 @@
 
     // camera: behind the ball, following the attack
     var dir = view.poss === 'home' ? 1 : -1;
-    var tx = b.x - 15 * dir;
-    var tz = Math.max(4, Math.min(W - 4, b.y + 9));
-    var ty = 9.5;
+    var CAM = root.__CAM || [9, 6.2, 5];
+    var tx = b.x - CAM[0] * dir;
+    var tz = Math.max(3, Math.min(W - 3, b.y + CAM[0] * 0.55));
+    var ty = CAM[1];
     var k = Math.min(1, dt * 3.4);
     this.camPos.x += (tx - this.camPos.x) * k;
     this.camPos.y += (ty - this.camPos.y) * k;
     this.camPos.z += (tz - this.camPos.z) * k;
     this.camera.position.copy(this.camPos);
-    this.camera.lookAt(b.x + 6 * dir, 1.1, b.y * 0.9 + 3.2);
+    this.camera.lookAt(b.x + CAM[2] * dir, 1.0, b.y + 1.2);
     this.renderer.render(this.scene, this.camera);
   };
 
