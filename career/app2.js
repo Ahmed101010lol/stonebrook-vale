@@ -1867,7 +1867,7 @@
       document.removeEventListener('pointerdown', once);
     }, { passive: true });
     var bootEl = document.getElementById('boot');
-    if (bootEl) { setTimeout(function () { bootEl.classList.add('hide'); setTimeout(function () { if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 420); }, 500); }
+    if (bootEl) { setTimeout(function () { bootEl.classList.add('hide'); setTimeout(function () { if (root.__bootStop) root.__bootStop(); if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 420); }, 500); }
     document.addEventListener('click', function (e) {
       var el = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!el) return;
