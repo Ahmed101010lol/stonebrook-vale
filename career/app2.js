@@ -608,7 +608,7 @@
     var k = Math.min(W / (PITCH_L * 1.18), H / (PITCH_W * 0.72));
     var dx = x - camX, dy = y - camY;
     var f = 1 / (1 + dy / 120);
-    return { x: W / 2 + dx * k * f, y: H * 0.36 + dy * k * 0.60 * f, f: f * 1.6 };
+    return { x: W / 2 + dx * k * f, y: H * 0.36 + dy * k * 0.60 * f, f: f, k: k };
   };
 
   PitchView.prototype.draw3D = function () {
@@ -650,16 +650,17 @@
     ents.sort(function (a, b) { return a.y - b.y; });
     ents.forEach(function (e) {
       var q = self.proj(e.x, e.y);
+      var s = q.k * q.f * 1.9;
       if (e.isBall) {
         ctx.fillStyle = 'rgba(0,0,0,0.35)';
-        ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, 4 * q.f, 1.6 * q.f, 0, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(q.x, q.y + 1, 2.2 * s * 0.35, 0.9 * s * 0.35, 0, 0, 6.283); ctx.fill();
         ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(q.x, q.y - 2 * q.f - (e.z || 0), 3 * q.f, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(q.x, q.y - 1.2 * s * 0.35 - (e.z || 0), 1.6 * s * 0.35, 0, 6.283); ctx.fill();
         return;
       }
       ctx.save();
       ctx.translate(q.x, q.y);
-      ctx.scale(q.f, q.f);
+      ctx.scale(s, s);
       ctx.translate(-e.x, -e.y);
       self.drawPlayer(ctx, e);
       ctx.restore();
