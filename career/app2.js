@@ -605,10 +605,10 @@
   PitchView.prototype.proj = function (x, y) {
     var W = this.W, H = this.H;
     var camX = E.clamp(this.camX, 30, PITCH_L - 30), camY = E.clamp(this.camY, 14, PITCH_W - 14);
-    var k = Math.min(W / 62, H / 34);
+    var k = Math.min(W / (PITCH_L * 1.18), H / (PITCH_W * 0.72));
     var dx = x - camX, dy = y - camY;
     var f = 1 / (1 + dy / 120);
-    return { x: W / 2 + dx * k * f, y: H * 0.40 + dy * k * 0.52 * f, f: f * 1.05 };
+    return { x: W / 2 + dx * k * f, y: H * 0.36 + dy * k * 0.60 * f, f: f * 1.6 };
   };
 
   PitchView.prototype.draw3D = function () {
