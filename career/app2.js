@@ -945,6 +945,8 @@
   UI.afterRender = function () {
     var c = document.getElementById('pitch-canvas');
     if (c && UI.pending) UI.mountPitch(c);
+    var stc = document.getElementById('stadium-canvas');
+    if (stc) UI.drawStadium(stc);
     var inp = document.getElementById('name-input');
     if (inp && UI._nameDraft) inp.value = UI._nameDraft;
   };
@@ -998,6 +1000,82 @@
       '</div>';
   };
 
+
+
+  UI.trustCard = function (st) {
+    var t = st.trust || { coach: 60, board: 60, trend: 0, reason: '' };
+    var isPlayer = st.mode === 'player';
+    var val = isPlayer ? t.coach : t.board;
+    var label = isPlayer ? 'ثقة المدرب فيك' : 'ثقة مجلس الإدارة';
+    var trend = t.trend || 0;
+    var arrow = trend > 0 ? '▲ +' + trend : (trend < 0 ? '▼ ' + trend : '— 0');
+    var cls = trend > 0 ? 'good' : (trend < 0 ? 'bad' : '');
+    var b = (!isPlayer && st.board) ? st.board : null;
+    return '<div class="card trustcard">' +
+      '<div class="row between"><b>' + label + '</b><span class="trustpct">' + Math.round(val) + '%</span></div>' +
+      '<div class="trustbar"><div style="width:' + Math.round(val) + '%"></div></div>' +
+      '<div class="row between" style="margin-top:6px"><span class="muted small">آخر تغيير: <b class="' + cls + '">' + arrow + '</b></span>' +
+      '<span class="muted small">' + esc(t.reason || 'لسه مفيش ماتشات') + '</span></div>' +
+      (b ? '<div class="muted small" style="margin-top:6px">هدف الموسم: مركز <b>' + b.target + '</b> أو أحسن · انت دلوقتي <b>' + b.rank + '</b> ' + (b.ok ? '✅' : '⚠️') + '</div>' : '') +
+      '</div>';
+  };
+
+  UI.drawStadium = function (canvas) {
+    var st = UI.st;
+    if (!st) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = canvas.clientWidth || 340, H = 200;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var lv = st.stadium || {};
+    var pitchLv = lv.pitch || 1, gymLv = lv.gym || 1, acaLv = lv.academy || 1, shopLv = lv.shop || 1;
+    var standH = 26 + (pitchLv - 1) * 9;
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#05080c'); sky.addColorStop(1, '#0d1a14');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    if (gymLv > 1) {
+      ctx.fillStyle = 'rgba(255,240,180,' + (0.05 + gymLv * 0.03) + ')';
+      ctx.beginPath(); ctx.moveTo(W * 0.2, 0); ctx.lineTo(W * 0.42, H); ctx.lineTo(W * 0.02, H); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(W * 0.8, 0); ctx.lineTo(W * 0.98, H); ctx.lineTo(W * 0.58, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = '#1c2530';
+    ctx.fillRect(0, H * 0.34, W, standH);
+    var rows = 2 + pitchLv;
+    for (var r = 0; r < rows; r++) {
+      for (var i = 0; i < W / 7; i++) {
+        if (Math.random() > 0.35 + pitchLv * 0.08) continue;
+        ctx.fillStyle = ['#e0e6ea', '#c9d4dc', '#ffd75e', '#7fb3d5'][i % 4];
+        ctx.globalAlpha = 0.5 + Math.random() * 0.4;
+        ctx.fillRect(3 + i * 7, H * 0.34 + 5 + r * 7, 3, 3);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (pitchLv >= 3) { ctx.fillStyle = '#2b3a48'; ctx.fillRect(0, H * 0.30, W, 6); }
+    var g = ctx.createLinearGradient(0, H * 0.34 + standH, 0, H);
+    g.addColorStop(0, '#2a7d4a'); g.addColorStop(1, '#37a05f');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.06, H * 0.34 + standH); ctx.lineTo(W * 0.94, H * 0.34 + standH);
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    for (var s = 0; s < 8; s++) {
+      if (s % 2) continue;
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.beginPath();
+      var x1 = W * (0.06 + s * 0.11), x2 = W * (0.06 + (s + 1) * 0.11);
+      ctx.moveTo(x1, H * 0.34 + standH); ctx.lineTo(x2, H * 0.34 + standH);
+      ctx.lineTo(x2 * 1.12, H); ctx.lineTo(x1 * 0.9, H); ctx.closePath(); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2, H * 0.34 + standH); ctx.lineTo(W / 2, H); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(W / 2, H * 0.72, W * 0.16, H * 0.14, 0, 0, 6.283); ctx.stroke();
+    if (shopLv > 1) { ctx.fillStyle = '#ffd75e'; ctx.fillRect(W * 0.86, H * 0.34 + standH - 12, 26, 10); }
+    if (acaLv > 1) { ctx.fillStyle = '#7fb3d5'; ctx.fillRect(W * 0.04, H * 0.34 + standH - 10, 22, 8); }
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(0, H - 22, W, 22);
+    ctx.fillStyle = '#e8edf2'; ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('ملعب ' + (E.club(st.clubId).stadium || '') + ' · سعة ' + E.fmtMoney(E.club(st.clubId).cap || 0), W - 8, H - 7);
+  };
 
   /* ---------------- screens ---------------- */
   UI.screens = {};
@@ -1084,6 +1162,13 @@
     var html = UI.topbar() +
       '<div class="screen">' +
       (st.startNote ? '<div class="card notice">' + esc(st.startNote) + '<button class="mini" data-act="dismiss-note" style="margin-right:8px">تمام</button></div>' : '') +
+      '<div class="tilegrid">' +
+        [['squad', 'الفريق', '⛹'], ['transfers', 'انتقالات', '🔁'], ['stadium', 'الاستاد', '🏟'],
+         ['table', 'الجدول', '▤'], ['social', 'السوشيال', '💬'], ['profile', 'ملفي', '🎽'],
+         ['ach', 'إنجازات', '🏆'], ['calendar', 'التقويم', '📅']].map(function (t) {
+          return '<button class="tile" data-act="go" data-screen="' + t[0] + '"><span class="tile-ic">' + t[2] + '</span><span>' + t[1] + '</span></button>';
+        }).join('') + '</div>' +
+      UI.trustCard(st) +
       '<div class="row" style="gap:8px;margin-bottom:8px"><button class="chip" data-act="calendar">📅 التقويم</button><button class="chip" data-act="stats">📊 الهدافين</button><button class="chip" data-act="watch">👁️ شاهد ماتش</button></div>';
 
     if (u) {
@@ -1097,6 +1182,7 @@
         '<div><b>' + (u.apps ? (u.ratingSum / u.apps).toFixed(1) : '—') + '</b><small>تقييم</small></div>' +
         '<div><b>' + E.fmtMoney(u.followers) + '</b><small>متابع</small></div>' +
         '</div>' +
+        (u.injury > 0 ? '<div class="injbar">🚑 مصاب — مش متاح للماتش لمدة ' + u.injury + ' أسبوع. مينفعش تتدرب ولا تتختار لحد ما تخلص الإصابة.</div>' : '') +
         '<div class="hero-foot">' + (u.injury > 0 ? '<span class="tag-red">مصاب ' + u.injury + ' أسبوع</span>' : u.ban > 0 ? '<span class="tag-red">موقوف</span>' : '<span class="tag-green">جاهز</span>') +
         '<span class="muted small">قيمة سوقية ' + E.fmtMoney(u.value) + '</span></div>' +
         (st.formLog && st.formLog.length ? '<div class="formrow">' + st.formLog.map(function (x) {
@@ -1993,6 +2079,8 @@
     var _b = _st.mode === 'manager' ? S.boardReview(_st) : null;
     if (_b) { UI._boardHtml = '<div class="card boardcard"><div class="row between"><b>🎯 هدف مجلس الإدارة</b><span class="pill">' + (_b.ok ? 'مرتاحين' : 'غاضبين') + '</span></div>' +
       '<div class="row between" style="margin-top:8px"><span>مركزك ' + _b.rank + '</span><span>المطلوب ' + _b.target + ' أو أحسن</span></div>' +
+      '<div class="trustbar" style="margin-top:6px"><div style="width:' + Math.max(4, Math.min(100, Math.round(100 * _b.target / Math.max(1, _b.rank)))) + '%"></div></div>' +
+      '<div class="muted small" style="margin-top:4px">ثقة المجلس: ' + _b.mood + '% · ' + (_b.ok ? 'الهدف في المتناول' : 'محتاج تتحسن') + '</div>' +
       '<div class="muted small" style="margin-top:6px">' + (_b.ok ? 'النتايج ماشية زي ما المجلس عايز. كمّل كده.' : 'لو الموسم خلص وأنت برّه المركز ' + _b.target + '، المجلس ممكن يقرر يشيلك.') + '</div></div>'; }
 
     var st = UI.st;
@@ -2000,7 +2088,10 @@
     var html = UI.topbar('الاستاد', true) + '<div class="screen">' +
       '<div class="card"><div class="row between"><b>ميزانية الانتقالات</b><b class="gold">' + E.fmtMoney(st.finances.balance) + '</b></div>' +
       (st.finances.lastWeek ? '<div class="muted small">آخر أسبوع: دخل ' + E.fmtMoney(st.finances.lastWeek.gate + st.finances.lastWeek.shop) + ' · رواتب ' + E.fmtMoney(st.finances.lastWeek.wages) + ' · صافي ' + E.fmtMoney(st.finances.lastWeek.net) + '</div>' : '') +
-      '</div>' + (UI._boardHtml || '');
+      '</div>' +
+      '<div class="card nopad"><canvas id="stadium-canvas" class="stadium-canvas"></canvas>' +
+      '<div class="muted small" style="padding:8px 12px">الملعب بيتغير مع كل تطوير: المدرجات بتكبر، الكشافات بتشتغل، والجمهور بيزيد.</div></div>' +
+      (UI._boardHtml || '');
     UI._boardHtml = null;
     keys.forEach(function (k) {
       var lv = st.stadium[k] || 1;
