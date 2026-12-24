@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#0b0e12" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="STEEL DUEL" />
+<meta name="mobile-web-app-capable" content="yes" />
+<title>Steel Duel — AI Tank Battle</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- top HUD -->
+  <div id="hud">
+    <div class="tankcard left" id="cardA">
+      <div class="row">
+        <span class="name" id="nameA">VIPER</span>
+        <span class="score" id="scoreA">0</span>
+      </div>
+      <div class="pips" id="pipsA"><i></i><i></i><i></i></div>
+      <div class="rate"><span class="lbl">FIRE</span><div class="bar"><b id="rateA"></b></div></div>
+    </div>
+
+    <div class="center">
+      <div class="round" id="roundLabel">ROUND 1</div>
+      <div class="timer" id="timer">0:00</div>
+      <div class="ramp" id="rampLabel">RELOAD 1.60s</div>
+      <div class="seriesline" id="seriesLine">SERIES 0 - 0</div>
+    </div>
+
+    <div class="tankcard right" id="cardB">
+      <div class="row">
+        <span class="score" id="scoreB">0</span>
+        <span class="name" id="nameB">HAVOC</span>
+      </div>
+      <div class="pips right" id="pipsB"><i></i><i></i><i></i></div>
+      <div class="rate"><span class="lbl">FIRE</span><div class="bar"><b id="rateB"></b></div></div>
+    </div>
+  </div>
+
+  <div id="feed"></div>
+
+  <!-- bottom bar: tactical minimap + status -->
+  <div id="bottombar">
+    <div class="mapwrap">
+      <canvas id="minimap" width="200" height="200"></canvas>
+      <div class="maplabel" id="mapName">ARENA</div>
+    </div>
+    <div class="status">
+      <div class="st1">SPECTATING</div>
+      <div class="st2">AI vs AI · AUTO ROUNDS</div>
+    </div>
+  </div>
+
+  <!-- controls -->
+  <div id="tools">
+    <button id="btnSound" class="tbtn" aria-label="sound">SOUND OFF</button>
+    <button id="btnSpeed" class="tbtn" aria-label="speed">1x</button>
+    <button id="btnPause" class="tbtn" aria-label="pause">PAUSE</button>
+  </div>
+
+  <!-- round intro banner -->
+  <div id="banner" class="hidden"><span id="bannerText"></span></div>
+
+  <!-- winner overlay -->
+  <div id="result" class="hidden">
+    <div class="panel">
+      <div class="tag">ROUND <span id="rNum">1</span> OVER</div>
+      <div class="winner" id="winnerName">VIPER WINS</div>
+      <div class="cause" id="winCause">direct hit</div>
+      <div class="stats" id="stats"></div>
+      <div class="series" id="series">SERIES 0 - 0</div>
+      <button id="btnNext" class="next">NEXT ROUND</button>
+      <div class="hint" id="autoHint">starting in 5…</div>
+    </div>
+  </div>
+
+  <div id="start" class="hidden">
+    <div class="panel">
+      <div class="logo">STEEL<span>DUEL</span></div>
+      <div class="sub">two AIs. one arena. no mercy.</div>
+      <button id="btnStart" class="next">WATCH</button>
+    </div>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="ai.js"></script>
+<script src="render.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
