@@ -160,7 +160,6 @@
     }
     var sp;
     for (var bi = 0; bi < 15; bi++) { sp = freeSpot(30); if (sp) drawBarrel(g, sp.x, sp.y, 8 + rng() * 3.5, rng()); }
-    for (var si = 0; si < 11; si++) { sp = freeSpot(34); if (sp) drawSandbags(g, sp.x, sp.y, rng); }
     for (var pi = 0; pi < 7; pi++) { sp = freeSpot(30); if (sp) drawPallet(g, sp.x, sp.y, rng() * Math.PI); }
     for (var ri = 0; ri < 16; ri++) { sp = freeSpot(20); if (sp) drawRubble(g, sp.x, sp.y, rng); }
     for (var ci = 0; ci < 40; ci++) {
@@ -429,13 +428,13 @@
     g.rotate(M.angWrap(t.turret - t.angle));
     // barrel
     g.fillStyle = '#2a2d31';
-    g.fillRect(10 - rec, -3.4, 30, 6.8);
+    g.fillRect(10 - rec, -3.6, 40, 7.2);
     g.fillStyle = 'rgba(255,255,255,0.10)';
-    g.fillRect(10 - rec, -3.4, 30, 1.6);
+    g.fillRect(10 - rec, -3.6, 40, 1.7);
     g.fillStyle = '#3a3e44';
-    g.fillRect(34 - rec, -4.6, 8, 9.2);       // muzzle brake
+    g.fillRect(44 - rec, -5, 9, 10);          // muzzle brake
     g.fillStyle = 'rgba(0,0,0,0.6)';
-    g.fillRect(41 - rec, -3.2, 2, 6.4);
+    g.fillRect(52 - rec, -3.4, 2.4, 6.8);
 
     // turret body
     var tg = g.createRadialGradient(-3, -4, 2, 0, 0, 17);
@@ -460,7 +459,7 @@
     if (t.muzzle > 0) {
       var mf = t.muzzle / 0.09;
       g.save();
-      g.translate(42 - rec, 0);
+      g.translate(54 - rec, 0);
       var fg = g.createRadialGradient(0, 0, 0, 0, 0, 26 * mf);
       fg.addColorStop(0, 'rgba(255,246,210,' + (0.95 * mf) + ')');
       fg.addColorStop(0.4, 'rgba(255,180,80,' + (0.55 * mf) + ')');

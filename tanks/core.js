@@ -318,11 +318,11 @@
 
   Battle.prototype.fire = function (t) {
     var other = this.tanks[1 - t.id];
-    var bx = t.x + Math.cos(t.turret) * 34;
-    var by = t.y + Math.sin(t.turret) * 34;
+    var bx = t.x + Math.cos(t.turret) * 50;
+    var by = t.y + Math.sin(t.turret) * 50;
     // don't let a barrel inside a wall spawn a shell through it
     for (var i = 0; i < this.walls.length; i++) {
-      if (circleRect(bx, by, 3, this.walls[i])) { bx = t.x + Math.cos(t.turret) * 22; by = t.y + Math.sin(t.turret) * 22; break; }
+      if (circleRect(bx, by, 3, this.walls[i])) { bx = t.x + Math.cos(t.turret) * 26; by = t.y + Math.sin(t.turret) * 26; break; }
     }
     var spread = (this.ai[t.id].aimJitter || 0) * rand(-1, 1);
     var b = new Bullet(t.id, bx, by, t.turret + spread, SD.BULLET_SPEED * (1 + Math.min(0.35, this.time * 0.0026)));

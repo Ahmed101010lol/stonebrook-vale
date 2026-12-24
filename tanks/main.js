@@ -189,7 +189,7 @@
     var rows = [
       ['ROUND TIME', battle.time.toFixed(1) + 's'],
       ['SHOTS FIRED', (a.shots + b.shots)],
-      ['SHELLS BOUNCED', (a.bounces + b.bounces)],
+      ['RICOCHETS', (a.bounces + b.bounces)],
       ['DODGES', (battle.ai[0].dodged + battle.ai[1].dodged)],
       ['VIPER ACC', pct(a.hits, a.shots)],
       ['HAVOC ACC', pct(b.hits, b.shots)]
