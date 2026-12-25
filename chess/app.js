@@ -12,6 +12,7 @@ import { t, p as T, pl, getLang, isAr, setLang, toggleLang } from './i18n.js';
 import { mountBoard } from './board.js';
 import { TACTICS } from './tactics.js';
 import { sfx, moveSound, verdictSound, isMuted, toggleMute, unlock } from './sound.js';
+import * as AC from './accounts.js';
 
 const LESSONS = [...LESSONS1, ...LESSONS2];
 
@@ -29,7 +30,7 @@ try {
 } catch (e) { /* no URL access */ }
 
 const LEVEL_ELO = { 1: 400, 2: 600, 3: 850, 4: 1100, 5: 1400, 6: 1750 };
-const SAVE = 'chess.save.v1';
+const saveKeyNow = () => AC.saveKey(AC.currentId());
 const START_RATING = 400;
 
 const defaults = () => ({
@@ -44,13 +45,17 @@ const defaults = () => ({
 });
 
 let S = defaults();
-try {
-  const raw = localStorage.getItem(SAVE);
-  if (raw) S = Object.assign(defaults(), JSON.parse(raw));
-} catch (e) { /* private mode: keep in memory */ }
+function reloadSave() {
+  S = defaults();
+  try {
+    const raw = localStorage.getItem(saveKeyNow());
+    if (raw) S = Object.assign(defaults(), JSON.parse(raw));
+  } catch (e) { /* private mode: keep in memory */ }
+}
+reloadSave();
 
 function save() {
-  try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {}
+  try { localStorage.setItem(saveKeyNow(), JSON.stringify(S)); } catch (e) {}
 }
 
 // ---------------- Elo ----------------
@@ -137,7 +142,14 @@ function tabbar(active) {
 }
 
 function ratingPill() {
-  el('ratingPill').innerHTML = `⭐ <b>${S.rating}</b>`;
+  const pill = el('ratingPill');
+  const ac = AC.current();
+  pill.innerHTML = ac
+    ? `<span class="av" style="background:${ac.color}">${esc(ac.name.trim().slice(0, 1).toUpperCase())}</span><b>${S.rating}</b>`
+    : `<b>${S.rating}</b><span class="av plus">+</span>`;
+  pill.title = ac ? ac.name : t('اعمل حساب','Create an account');
+  pill.style.cursor = 'pointer';
+  pill.onclick = () => go('account');
   const sb = el('sndBtn');
   if (sb) {
     const on = !isMuted();
@@ -150,7 +162,12 @@ function ratingPill() {
   if (b) {
     b.textContent = isAr() ? 'EN' : 'عربي';
     b.title = isAr() ? 'Switch to English' : 'Switch to Arabic';
-    b.onclick = () => { toggleLang(); rerender(); };
+    b.onclick = () => {
+      toggleLang();
+      const acn = AC.current();
+      if (acn) AC.update(acn.id, { lang: getLang() });
+      rerender();
+    };
   }
 }
 
@@ -665,6 +682,7 @@ function render(route) {
   else if (r === 'learn') renderLessons();
   else if (r === 'stats') renderStats();
   else if (r === 'tactics') renderTactics();
+  else if (r === 'account') renderAccount();
   ratingPill();
 }
 
@@ -689,6 +707,10 @@ function renderHome() {
         <div class="tile"><b>${wins()}</b><span>${t('انتصارات','Wins')}</span></div>
       </div>
     </div>
+    ${AC.current() ? '' : `<button class="acct-banner" data-go="account">
+      <span class="av plus">+</span>
+      <span class="btxt"><b>${t('اعمل حسابك','Make an account')}</b><span>${t('تقدمك وتقييمك يتحفظوا باسمك، وتقدر تعمل أكتر من حساب','Your progress and rating saved under your name. You can keep more than one.')}</span></span>
+    </button>`}
     ${S.game && S.game.sans && S.game.sans.length ? `<button class="btn ghost" data-act="resume">${t('كمّل اللعبة اللي وقفتها (','Resume your game (')}${S.game.sans.length} ${t('نقلة)','moves)')}</button>` : ''}
     ${next ? `<div class="section-title"><h3>${t('الحصة اللي بعدها','Next lesson')}</h3><a href="#/learn">${t('كل الحصص','All lessons')}</a></div>
       <button class="lesson-row next" data-lesson="${next.id}">
@@ -999,6 +1021,169 @@ function tacticsDone() {
   return TACTICS.filter((c) => (S.tactics[c.id] || {}).solved >= c.puzzles.length).length;
 }
 
+// ---------------- accounts ----------------
+let pickedColor = AC.COLORS[0];
+
+function avHTML(ac, size) {
+  const c = ac ? ac.color : '#5a5a5a';
+  const ch = ac ? esc(ac.name.trim().slice(0, 1).toUpperCase()) : '?';
+  const sz = size ? `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.44)}px` : '';
+  return `<span class="av" style="background:${c};${sz}">${ch}</span>`;
+}
+
+function readSaveOf(id) {
+  try { return JSON.parse(localStorage.getItem(AC.saveKey(id)) || '{}') || {}; } catch (e) { return {}; }
+}
+
+function acctStats(id) {
+  const d = readSaveOf(id);
+  const games = Array.isArray(d.games) ? d.games : [];
+  const lessons = d.lessons || {};
+  const tactics = d.tactics || {};
+  return {
+    rating: typeof d.rating === 'number' ? d.rating : START_RATING,
+    games: games.length,
+    wins: games.filter((g) => g.result === 'win').length,
+    lessons: Object.keys(lessons).filter((k) => lessons[k] && lessons[k].done).length,
+    puzzles: Object.keys(d.puzzles || {}).length,
+    tactics: Object.keys(tactics).filter((k) => tactics[k] && (tactics[k].done || tactics[k].solved || (tactics[k].solvedCount || 0) > 0)).length,
+  };
+}
+
+function enterAccount() {
+  const a = AC.current();
+  if (a && a.lang) setLang(a.lang);
+  reloadSave();
+  rerender();
+}
+
+function askPin(ac, cb) {
+  const ov = el('overlay');
+  ov.innerHTML = `<div class="sheet"><div class="card pin-card">
+    <h3>${avHTML(ac, 34)} ${esc(ac.name)}</h3>
+    <p>${t('اكتب الرمز السري بتاع الحساب.','Enter this account\'s PIN.')}</p>
+    <input id="pinIn" class="pinin" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div class="btn-row"><button class="btn" id="pinOk">${t('دخول','Enter')}</button>
+      <button class="btn alt" id="pinNo">${t('إلغاء','Cancel')}</button></div>
+  </div></div>`;
+  const submit = () => {
+    const v = (el('pinIn').value || '').trim();
+    if (AC.signIn(ac.id, v)) { ov.innerHTML = ''; cb(); }
+    else { el('pinIn').value = ''; el('pinIn').placeholder = t('الرمز غلط','Wrong PIN'); }
+  };
+  el('pinOk').onclick = submit;
+  el('pinIn').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+  el('pinNo').onclick = () => { ov.innerHTML = ''; };
+  setTimeout(() => { try { el('pinIn').focus(); } catch (e) {} }, 60);
+}
+
+function renderAccount() {
+  tabbar('home');
+  const ac = AC.current();
+  const list = AC.accounts();
+  const note = t('الحسابات بتتحفظ في المتصفح ده بس، لأن اللعبة شغالة من غير سيرفر. مفيش مزامنة بين الأجهزة، والرمز السري قفل على الجهاز ده مش حماية على النت.', 'Accounts are saved in this browser only. The game runs with no server, so nothing syncs between devices, and the PIN is a lock on this device rather than online security.');
+
+  if (!ac) {
+    el('screen').innerHTML = `<div class="screen">
+      <h2>${t('حسابك','Your account')}</h2>
+      <p class="note">${note}</p>
+      ${list.length ? `<div class="section-title"><h3>${t('اختار حساب','Pick an account')}</h3></div>
+      <div class="acct-list">${list.map((a) => `<button class="acct-row" data-in="${a.id}">
+        ${avHTML(a)}
+        <span class="aname"><b>${esc(a.name)}</b><span>${AC.ratingOf(a.id) == null ? START_RATING : AC.ratingOf(a.id)} · ${t('تقييم','rating')}</span></span>
+        <span class="aarrow">${a.pin ? t('رمز','PIN') : '›'}</span>
+      </button>`).join('')}</div>` : ''}
+      <div class="section-title"><h3>${t('حساب جديد','New account')}</h3></div>
+      <div class="card acct-form">
+        <label class="fl"><span>${t('الاسم','Name')}</span><input id="acName" maxlength="18" autocomplete="off" placeholder="${t('اسمك','Your name')}"></label>
+        <div class="fl"><span>${t('اللون','Colour')}</span><div class="swatches">${AC.COLORS.map((c) => `<button class="sw${c === pickedColor ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+        <label class="fl"><span>${t('رمز سري (اختياري)','PIN (optional)')}</span><input id="acPin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+        <button class="btn" id="acCreate">${t('اعمل الحساب','Create account')}</button>
+        ${AC.hasLegacy() ? `<p class="muted small">${t('تقدمك الحالي هيتنقل للحساب الجديد.','Your current progress moves into the new account.')}</p>` : ''}
+      </div>
+    </div>`;
+    el('screen').querySelectorAll('[data-in]').forEach((b) => b.onclick = () => {
+      const a = AC.byId(b.dataset.in);
+      if (!a) return;
+      if (a.pin) askPin(a, enterAccount);
+      else { AC.signIn(a.id); enterAccount(); }
+    });
+    el('screen').querySelectorAll('.sw').forEach((b) => b.onclick = () => { pickedColor = b.dataset.c; renderAccount(); });
+    el('acCreate').onclick = () => {
+      const name = (el('acName').value || '').trim();
+      const pin = (el('acPin').value || '').trim();
+      if (!name) { toast(t('اكتب اسم الأول','Write a name first')); el('acName').focus(); return; }
+      if (pin && !/^[0-9]{4}$/.test(pin)) { toast(t('الرمز ٤ أرقام','The PIN is four digits')); return; }
+      AC.create({ name, color: pickedColor, pin: pin || null });
+      enterAccount();
+      toast(t('اتعمل الحساب','Account created'));
+    };
+    return;
+  }
+
+  const st = acctStats(ac.id);
+  const others = list.filter((a) => a.id !== ac.id);
+  el('screen').innerHTML = `<div class="screen">
+    <div class="profile">
+      ${avHTML(ac, 64)}
+      <div class="pmeta"><h2>${esc(ac.name)}</h2><span>${st.rating} ${t('تقييم','rating')} · ${st.games} ${t('ماتش','games')}</span></div>
+      <button class="btn ghost sm" id="acOut">${t('خروج','Sign out')}</button>
+    </div>
+    <div class="tiles">
+      <div class="tile"><b>${st.wins}</b><span>${t('انتصارات','Wins')}</span></div>
+      <div class="tile"><b>${st.lessons}/${LESSONS.length}</b><span>${t('حصص','Lessons')}</span></div>
+      <div class="tile"><b>${st.puzzles}</b><span>${t('ألغاز','Puzzles')}</span></div>
+      <div class="tile"><b>${st.tactics}</b><span>${t('أنماط','Patterns')}</span></div>
+    </div>
+    <div class="section-title"><h3>${t('إعدادات الحساب','Account settings')}</h3></div>
+    <div class="card acct-form">
+      <label class="fl"><span>${t('الاسم','Name')}</span><input id="acName2" maxlength="18" value="${esc(ac.name)}"></label>
+      <div class="fl"><span>${t('اللون','Colour')}</span><div class="swatches">${AC.COLORS.map((c) => `<button class="sw${c === ac.color ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <button class="btn" id="acSave">${t('احفظ','Save')}</button>
+    </div>
+    ${others.length ? `<div class="section-title"><h3>${t('حسابات تانية','Other accounts')}</h3></div>
+      <div class="acct-list">${others.map((a) => `<button class="acct-row" data-in="${a.id}">
+        ${avHTML(a)}
+        <span class="aname"><b>${esc(a.name)}</b><span>${AC.ratingOf(a.id) == null ? START_RATING : AC.ratingOf(a.id)} · ${t('تقييم','rating')}</span></span>
+        <span class="aarrow">${a.pin ? t('رمز','PIN') : '›'}</span>
+      </button>`).join('')}</div>` : ''}
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn alt" id="acNew">${t('حساب جديد','New account')}</button>
+      <button class="btn danger" id="acDel">${t('امسح الحساب','Delete account')}</button>
+    </div>
+    <p class="note">${note}</p>
+  </div>`;
+
+  el('acOut').onclick = () => { AC.signOut(); reloadSave(); renderAccount(); ratingPill(); };
+  el('acNew').onclick = () => { AC.signOut(); renderAccount(); ratingPill(); };
+  el('acSave').onclick = () => {
+    const name = (el('acName2').value || '').trim();
+    if (name) AC.update(ac.id, { name });
+    const cur = el('screen').querySelector('.sw.on');
+    if (cur) AC.update(ac.id, { color: cur.dataset.c });
+    renderAccount();
+    ratingPill();
+    toast(t('اتحفظ','Saved'));
+  };
+  el('screen').querySelectorAll('.sw').forEach((b) => b.onclick = () => {
+    el('screen').querySelectorAll('.sw').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+  el('screen').querySelectorAll('[data-in]').forEach((b) => b.onclick = () => {
+    const a = AC.byId(b.dataset.in);
+    if (!a) return;
+    if (a.pin) askPin(a, enterAccount);
+    else { AC.signIn(a.id); enterAccount(); }
+  });
+  el('acDel').onclick = () => {
+    if (!window.confirm(t('هتمسح الحساب وكل تقدمه من الجهاز. متأكد؟', 'This deletes the account and all its progress from this device. Sure?'))) return;
+    AC.remove(ac.id);
+    reloadSave();
+    renderAccount();
+    ratingPill();
+  };
+}
+
 function renderTactics() {
   tabbar('learn');
   el('screen').innerHTML = `<div class="screen">
@@ -1277,3 +1462,51 @@ if (!devAuto()) boot();
 
 // test hook: drive the app from a screenshot run
 window.__app = { go, newGame, openCoach, closeCoach, advice, get G() { return G; }, get S() { return S; }, renderGame };
+
+// ---------------- dev hooks: accounts (headless checks only) ----------------
+function acctTest() {
+  const out = [];
+  try {
+    localStorage.clear();
+    localStorage.setItem('chess.save.v1', JSON.stringify({ rating: 777, games: [{ result: 'win' }], elo: [], lessons: {}, puzzles: {}, drills: {}, tactics: {}, game: null }));
+    const a = AC.create({ name: 'Ahmed', color: AC.COLORS[0], pin: '1234' });
+    out.push('createdA:' + !!a.id);
+    out.push('migrated:' + AC.ratingOf(a.id));
+    out.push('legacyGone:' + !localStorage.getItem('chess.save.v1'));
+    const b = AC.create({ name: 'Ziad', color: AC.COLORS[1], pin: null });
+    out.push('twoAccounts:' + AC.accounts().length);
+    out.push('currentIsB:' + (AC.currentId() === b.id));
+    out.push('pinWrong:' + AC.signIn(a.id, '0000'));
+    out.push('pinRight:' + AC.signIn(a.id, '1234'));
+    out.push('backOnA:' + (AC.currentId() === a.id));
+    out.push('isolated:' + AC.ratingOf(a.id) + '/' + AC.ratingOf(b.id));
+    AC.update(a.id, { name: 'Ahmed M' });
+    out.push('renamed:' + AC.current().name);
+    AC.signOut();
+    out.push('signedOut:' + (AC.current() === null));
+    out.push('stillListed:' + AC.accounts().length);
+  } catch (e) { out.push('ERR ' + (e && e.message)); }
+  const d = document.createElement('pre');
+  d.id = 'actest';
+  d.style.cssText = 'position:fixed;top:0;left:0;z-index:99999;background:#000;color:#0f0;font:10px monospace;padding:2px;white-space:pre-wrap';
+  d.textContent = 'ACT:' + out.join(' | ');
+  document.body.appendChild(d);
+  document.title = 'ACT done';
+}
+
+{
+  const qd = new URLSearchParams(location.search);
+  if (qd.has('actest')) setTimeout(acctTest, 400);
+  if (qd.has('acscreen')) setTimeout(() => {
+    try { localStorage.clear(); } catch (e) {}
+    localStorage.setItem('chess.save.v1', JSON.stringify({ rating: 512, games: [{ result: 'win' }, { result: 'loss' }], elo: [], lessons: { l1: { done: true } }, puzzles: { p1: 1, p2: 1 }, drills: {}, tactics: {}, game: null }));
+    AC.create({ name: 'Ahmed', color: AC.COLORS[0], pin: '1234' });
+    AC.create({ name: 'Ziad', color: AC.COLORS[3], pin: null });
+    AC.signIn(AC.accounts()[0].id, '1234');
+    reloadSave(); renderAccount(); ratingPill();
+  }, 400);
+  if (qd.has('acnew')) setTimeout(() => {
+    try { localStorage.clear(); } catch (e) {}
+    go('account'); renderAccount(); ratingPill();
+  }, 400);
+}
