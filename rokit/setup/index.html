@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoKit server setup — one click, then two dashboard clicks</title>
+<meta name="description" content="Deploy the RoKit backend Worker to your own Cloudflare account in three steps: the deploy button, a KV store and an admin key, then paste the URL into the extension.">
+<meta name="theme-color" content="#0d0f12">
+<link rel="icon" href="../icon128.png" type="image/png">
+<style>
+  * { box-sizing: border-box; }
+  html { background: #0d0f12; overflow-x: clip; }
+  body {
+    margin: 0;
+    background: radial-gradient(900px 420px at 50% -140px, rgba(124,92,255,.10), rgba(124,92,255,0) 70%), #0d0f12;
+    color: #e8eaed;
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
+    font-size: 15px; line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  a { color: #a993ff; }
+  :focus-visible { outline: 2px solid #b9a8ff; outline-offset: 2px; }
+  .wrap { width: 100%; max-width: 860px; margin: 0 auto; padding: 32px 20px 72px; display: flex; flex-direction: column; gap: 40px; }
+
+  .top { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .top a { color: #6b747e; text-decoration: none; }
+  .top a:hover { color: #9aa3ad; }
+  .top img { width: 22px; height: 22px; border-radius: 6px; }
+
+  h1 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; color: #f5f7f9; }
+  .lede { margin: 10px 0 0; color: #9aa3ad; max-width: 62ch; }
+
+  .group { display: flex; flex-direction: column; gap: 18px; }
+  .group-label { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; color: #7c5cff; }
+  h2 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; color: #f5f7f9; }
+
+  .step { border: 1px solid #23272e; border-radius: 16px; background: #121418; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .step-head { display: flex; align-items: center; gap: 12px; }
+  .num { flex: none; width: 28px; height: 28px; border-radius: 9px; display: flex; align-items: center; justify-content: center;
+         background: rgba(124,92,255,.14); color: #a993ff; font-size: 13px; font-weight: 700; }
+  .step-title { font-size: 16px; font-weight: 600; color: #e8eaed; }
+  .step p { margin: 0; color: #9aa3ad; font-size: 14px; line-height: 23px; }
+  .step p strong { color: #e8eaed; font-weight: 600; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px;
+         border: 1px solid transparent; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600;
+         text-decoration: none; cursor: pointer; }
+  .btn--primary { background: #7c5cff; border-color: #7c5cff; color: #04121c; box-shadow: 0 8px 24px rgba(124,92,255,.22); }
+  .btn--primary:hover { background: #9b82ff; border-color: #9b82ff; }
+  .btn--ghost { background: #1b1f24; border-color: #2f353d; color: #e8eaed; }
+  .btn--ghost:hover { background: #232830; }
+
+  .copy { display: flex; gap: 8px; align-items: stretch; }
+  .copy input { flex: 1 1 auto; min-width: 0; font: inherit; font-size: 13px; color: #cfd4da; background: #0f1114;
+                border: 1px solid #23272e; border-radius: 10px; padding: 9px 11px; }
+  .copy button { flex: none; font: inherit; font-size: 13px; font-weight: 600; color: #e8eaed; background: #1b1f24;
+                 border: 1px solid #2f353d; border-radius: 10px; padding: 0 14px; cursor: pointer; }
+  .copy button:hover { background: #232830; }
+  .copy button.done { color: #35c07d; border-color: #2c6140; }
+
+  .shot { display: block; width: 100%; border: 1px solid #23272e; border-radius: 12px; background: #000; }
+  .cap { font-size: 12px; color: #6b747e; margin: 0; }
+
+  .callout { border: 1px solid #3a3320; background: #17150e; border-radius: 14px; padding: 16px 18px; }
+  .callout p { margin: 0; font-size: 14px; line-height: 23px; color: #d8cba6; }
+  .callout strong { color: #ffd166; }
+
+  .path { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; counter-reset: p; }
+  .path li { position: relative; padding-left: 26px; font-size: 14px; line-height: 23px; color: #9aa3ad; }
+  .path li::before { counter-increment: p; content: counter(p); position: absolute; left: 0; top: 1px;
+                     width: 18px; height: 18px; border-radius: 6px; background: #1b1f24; color: #9aa3ad;
+                     font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .path code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px;
+                      background: #1b1f24; border: 1px solid #2f353d; border-radius: 6px; padding: 1px 6px; color: #b9a8ff; }
+
+  .hint { margin: 0; font-size: 12.5px; line-height: 21px; color: #6b747e; }
+  footer { border-top: 1px solid #1d2126; padding-top: 20px; font-size: 13px; color: #6b747e; }
+  footer a { color: #6b747e; }
+  @media (min-width: 640px) { .wrap { padding: 48px 28px 88px; } h1 { font-size: 40px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <div class="top">
+    <img src="../icon128.png" alt="">
+    <a href="../">RoKit</a>
+    <span aria-hidden="true" style="color:#2f353d">/</span>
+    <span style="color:#9aa3ad">Server setup</span>
+  </div>
+
+  <header>
+    <h1>Your own RoKit server</h1>
+    <p class="lede">The extension works without this. A server adds the three things that need somewhere to store data: the badge list next to names, the bug reports panel, and the marks file. One Worker, one KV store, one secret, and Cloudflare's free tier is enough.</p>
+  </header>
+
+  <section class="group">
+    <p class="group-label">Step 1</p>
+    <h2>Deploy the worker</h2>
+    <div class="step">
+      <p>Press the button. Cloudflare asks you to sign in, copies <span class="mono">worker.js</span> and its config into your own account, and deploys it. You finish with a worker address like <span class="mono">https://rokit-backend.your-name.workers.dev</span>.</p>
+      <p>
+        <a class="btn btn--primary" href="https://deploy.workers.cloudflare.com/?url=https://github.com/Ahmed101010lol/stonebrook-vale/tree/main/rokit/worker" target="_blank" rel="noopener">Deploy to Cloudflare</a>
+      </p>
+      <div class="copy">
+        <input id="deploy-url" readonly value="https://deploy.workers.cloudflare.com/?url=https://github.com/Ahmed101010lol/stonebrook-vale/tree/main/rokit/worker" aria-label="Deploy link">
+        <button type="button" data-copy="#deploy-url">Copy</button>
+      </div>
+      <img class="shot" src="step1-signin.png" alt="Cloudflare's sign-in screen, opened by the deploy button" width="1280" height="720">
+      <p class="cap">This is the real first screen: the button opens Cloudflare's sign-in. After you sign in, the deploy screen already has this repo and this worker filled in, and you only press Deploy.</p>
+      <p class="cap">If the button opens an empty page, sign in at Cloudflare first and press it again.</p>
+    </div>
+  </section>
+
+  <section class="group">
+    <p class="group-label">Step 2</p>
+    <h2>Add the KV store and the admin key</h2>
+    <div class="callout">
+      <p><strong>The deploy button cannot do this part.</strong> A KV namespace and a secret belong to your account, and Cloudflare only lets you create them in the dashboard. It is two dashboard screens, about two minutes, and it takes effect straight away with no second deploy.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="num">2a</span><span class="step-title">Create the KV namespace and bind it as RNX</span></div>
+      <ol class="path">
+        <li>In the Cloudflare dashboard open <strong>Storage &amp; Databases</strong> then <strong>KV</strong>, and press <strong>Create instance</strong>. Name it <span class="mono">rokit</span>.</li>
+        <li>Go to <strong>Workers &amp; Pages</strong>, open the worker you just deployed, then <strong>Settings</strong> and <strong>Bindings</strong>.</li>
+        <li>Press <strong>Add</strong>, choose <strong>KV namespace</strong>, set the variable name to <span class="mono">RNX</span> and pick the <span class="mono">rokit</span> namespace. Save.</li>
+      </ol>
+      <p class="hint">The name matters: the worker looks for exactly <span class="mono">RNX</span>.</p>
+    </div>
+    <div class="step">
+      <div class="step-head"><span class="num">2b</span><span class="step-title">Add ADMIN_KEY as a secret</span></div>
+      <ol class="path">
+        <li>Same worker, still in <strong>Settings</strong>, open <strong>Variables and Secrets</strong>.</li>
+        <li>Press <strong>Add</strong>, choose type <strong>Secret</strong>, name it <span class="mono">ADMIN_KEY</span>, and give it a long value you make up. Save.</li>
+      </ol>
+      <p>That value is the key for the owner panel inside the extension. Keep it somewhere safe; you can change it later in the same screen.</p>
+    </div>
+  </section>
+
+  <section class="group">
+    <p class="group-label">Step 3</p>
+    <h2>Point the extension at it</h2>
+    <div class="step">
+      <p>Copy the worker address from the worker's own page in the dashboard, open <span class="mono">roblox.com</span>, open the RoKit panel and go to <strong>Server</strong>. Paste the address there.</p>
+      <p>The panel checks it on the spot: it calls the worker's health route and shows green when the worker answers, so you see it working before you trust it with anything.</p>
+      <p class="hint">Paste the plain address, with no trailing slash and no path after it.</p>
+    </div>
+  </section>
+
+  <section class="group">
+    <p class="group-label">If something looks wrong</p>
+    <h2>The three usual causes</h2>
+    <div class="step">
+      <ol class="path">
+        <li><strong>Red health check.</strong> The binding name is not exactly <span class="mono">RNX</span>, or the KV namespace was never created.</li>
+        <li><strong>Owner panel refuses the key.</strong> The secret is named something other than <span class="mono">ADMIN_KEY</span>, or it has a trailing space.</li>
+        <li><strong>Nothing saves.</strong> The address pasted into the extension is the dashboard page address rather than the worker address.</li>
+      </ol>
+      <p class="hint">Everything else in the extension keeps working with no server at all: themes, the server browser, trades, stats and the page theme.</p>
+    </div>
+  </section>
+
+  <footer>
+    RoKit, built by Ahmed167l. The worker's source is in the same repo, at <a href="https://github.com/Ahmed101010lol/stonebrook-vale/tree/main/rokit/worker">rokit/worker</a>, and it is open source like the rest.
+  </footer>
+
+</main>
+<script>
+  (function () {
+    document.querySelectorAll('[data-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var field = document.querySelector(btn.getAttribute('data-copy'));
+        if (!field) return;
+        var text = field.value || field.textContent;
+        function done() {
+          var was = btn.textContent;
+          btn.textContent = 'Copied';
+          btn.classList.add('done');
+          setTimeout(function () { btn.textContent = was; btn.classList.remove('done'); }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { field.select(); done(); });
+        } else {
+          field.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          done();
+        }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
