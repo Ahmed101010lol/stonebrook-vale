@@ -8,6 +8,7 @@
      for a date window in the visitor's Cairo date, and back off after it, with no publish.
      Change the window here only: from 1 December to 26 December, every year. */
   (function () {
+    document.documentElement.className += ' js';
     var FROM = { month: 12, day: 1 }, TO = { month: 12, day: 26 };
     function cairoDate(when) {
       try {
@@ -38,10 +39,10 @@
     }
   })();
 </script>
-<title>RoKit 3.1.4 — نزّل الإكستنشن</title>
+<title>RoKit 3.1.5 — نزّل الإكستنشن</title>
 <meta name="description" content="RoKit، إكستنشن Chrome بيعدّل شكل موقع روبلوكس ويزوّد سيرفرات وتريدات وإحصائيات. نزّل النسخة 2.7.0 وخطوات التركيب.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 3.1.4">
+<meta property="og:title" content="RoKit 3.1.5">
 <meta property="og:description" content="إكستنشن Chrome لموقع روبلوكس: 12 ثيم، خلفية من جهازك، سيرفرات بصور اللاعبين، تريدات، وإحصائيات.">
 <meta property="og:image" content="RoKit-cover.png">
 <link rel="icon" href="icon128.png" type="image/png">
@@ -504,6 +505,19 @@
 
   .log-notes li::marker { color: #a993ff; }
 
+  /* an entry can group its bullets under Added / Fixed / Design, like the extension's own log */
+  .log-groups { display: flex; flex-direction: column; gap: 13px; }
+  .log-sub {
+    margin: 0 0 3px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+  .log-sub--add { color: #35c07d; }
+  .log-sub--fix { color: #e0a106; }
+  .log-sub--design { color: #9b82ff; }
+
   /* ---------- footer ---------- */
 
   .closing {
@@ -544,102 +558,202 @@
     .feats { grid-template-columns: 1fr 1fr; }
   }
 
-  /* ---------- Christmas skin (limited, date-gated) ---------- */
-  /* Nothing here applies unless the head script put .xmas on <html>. */
+  /* ---------- motion polish ---------- */
+  /* Entrance and hover. Only active when the head script marked <html> with .js, so a
+     no-JS visitor always sees the finished page, never a hidden one. */
 
-  html.xmas { background: #0a1310; }
+  .btn { transition: background-color .16s ease, border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+
+  .feat, .step, .log-item { transition: background-color .18s ease; }
+  .feat:hover, .step:hover, .log-item:hover { background: #16191d; }
+  html.xmas .feat:hover, html.xmas .step:hover, html.xmas .log-item:hover { background: #16382a; }
+
+  .js .hero .logo,
+  .js .hero .title,
+  .js .hero .pill,
+  .js .hero .tag,
+  .js .hero .dl,
+  .js .hero .dl-note { animation: riseIn .58s cubic-bezier(.22,.61,.36,1) both; }
+  .js .hero .title { animation-delay: .05s; }
+  .js .hero .pill { animation-delay: .10s; }
+  .js .hero .tag { animation-delay: .14s; }
+  .js .hero .dl { animation-delay: .18s; }
+  .js .hero .dl-note { animation-delay: .24s; }
+
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(9px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .js .group { animation: riseIn .5s cubic-bezier(.22,.61,.36,1) both; }
+  .js .group:nth-of-type(2) { animation-delay: .08s; }
+  .js .group:nth-of-type(3) { animation-delay: .14s; }
+  .js .group:nth-of-type(4) { animation-delay: .20s; }
+
+  /* ---------- Christmas skin (limited, date-gated) ---------- */
+  /* Nothing here applies unless the head script put .xmas on <html>.
+     Palette copied from the extension's own Christmas page theme so the two match:
+     bg #0c1d14, surface #12301f, line #1f4a30, line-2 #2c6140, text #eaf6ee,
+     mute #9dc2ac, accent #e23b3b, button #1d5c3a, gold #ffd166. */
+
+  html.xmas { background: #0c1d14; }
 
   html.xmas body {
     background:
-      radial-gradient(900px 420px at 50% -140px, rgba(63, 191, 127, 0.14), rgba(63, 191, 127, 0) 70%),
-      radial-gradient(700px 380px at 50% 108%, rgba(192, 57, 47, 0.10), rgba(192, 57, 47, 0) 72%),
-      #0a1310;
-  }
-
-  /* light snow, two layers at different speeds; nothing interactive */
-  html.xmas body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background-image:
-      radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.7px),
-      radial-gradient(circle, rgba(255, 255, 255, 0.30) 1px, transparent 1.5px);
-    background-size: 180px 260px, 260px 380px;
-    background-position: 0 0, 40px 60px;
-    animation: xmasSnow 26s linear infinite;
-  }
-
-  @keyframes xmasSnow {
-    to { background-position: 60px 260px, -20px 440px; }
+      radial-gradient(900px 420px at 50% -140px, rgba(53, 192, 125, 0.12), rgba(53, 192, 125, 0) 70%),
+      radial-gradient(700px 380px at 50% 108%, rgba(226, 59, 59, 0.09), rgba(226, 59, 59, 0) 72%),
+      #0c1d14;
+    color: #eaf6ee;
   }
 
   html.xmas .glow {
-    background: radial-gradient(closest-side, rgba(63, 191, 127, 0.22), rgba(240, 200, 98, 0.06), rgba(63, 191, 127, 0) 72%);
+    background: radial-gradient(closest-side, rgba(53, 192, 125, 0.20), rgba(255, 209, 102, 0.07), rgba(53, 192, 125, 0) 72%);
   }
 
   /* the mark is a purple keycap; rotating its hue turns the tile evergreen, the R stays white */
   html.xmas .logo {
     filter: hue-rotate(-112deg) saturate(1.05);
-    box-shadow: 0 10px 34px rgba(240, 200, 98, 0.28);
+    box-shadow: 0 10px 34px rgba(255, 209, 102, 0.26);
   }
 
-  html.xmas a { color: #f0c862; }
-  html.xmas :focus-visible { outline-color: #f0c862; }
+  html.xmas a { color: #ffd166; }
+  html.xmas :focus-visible { outline-color: #ffd166; }
+
+  html.xmas .title,
+  html.xmas .group-title,
+  html.xmas .dl-name,
+  html.xmas .step-title,
+  html.xmas .feat-name { color: #eaf6ee; }
+
+  html.xmas .tag,
+  html.xmas .body-text,
+  html.xmas .step-desc,
+  html.xmas .feat-desc,
+  html.xmas .log-notes li { color: #9dc2ac; }
 
   html.xmas .pill {
-    border-color: #24352c;
-    background: #101a15;
-    color: #9faea6;
+    border-color: #1f4a30;
+    background: #12301f;
+    color: #9dc2ac;
   }
 
-  html.xmas .pill i { background: #cf4436; box-shadow: 0 0 10px #cf4436; }
+  html.xmas .pill i { background: #e23b3b; box-shadow: 0 0 10px #e23b3b; }
 
   html.xmas .dl {
-    border-color: #24352c;
-    background: linear-gradient(180deg, #131f19, #101a15);
+    border-color: #1f4a30;
+    background: linear-gradient(180deg, #12301f, #0f2718);
   }
+
+  html.xmas .dl-meta,
+  html.xmas .hint,
+  html.xmas .log-date { color: #9dc2ac; }
 
   html.xmas .btn--primary {
-    background: #c0392f;
-    border-color: #c0392f;
-    color: #fff3e6;
-    box-shadow: 0 8px 24px rgba(192, 57, 47, 0.26);
+    background: #1d5c3a;
+    border-color: #2c6140;
+    color: #eaf6ee;
+    box-shadow: 0 8px 24px rgba(29, 92, 58, 0.34);
   }
 
-  html.xmas .btn--primary:hover { background: #d24636; border-color: #d24636; }
+  html.xmas .btn--primary:hover { background: #236b45; border-color: #2c6140; }
 
-  html.xmas .btn--ghost { background: #131f19; border-color: #2a3b31; }
-  html.xmas .btn--ghost:hover { background: #182721; border-color: #35503f; }
+  html.xmas .btn--ghost { background: #12301f; border-color: #1f4a30; color: #cfe6d8; }
+  html.xmas .btn--ghost:hover { background: #16382a; border-color: #2c6140; }
 
-  html.xmas .group-label { color: #f0c862; }
-  html.xmas .factline { color: #f0c862; }
+  html.xmas .group-label,
+  html.xmas .factline { color: #ffd166; }
 
-  html.xmas .links a { color: #f0c862; border-bottom-color: rgba(240, 200, 98, 0.38); }
-  html.xmas .links a:hover { color: #f6d98a; border-bottom-color: #f6d98a; }
+  html.xmas .links a { color: #ffd166; border-bottom-color: rgba(255, 209, 102, 0.38); }
+  html.xmas .links a:hover { color: #ffe0a0; border-bottom-color: #ffe0a0; }
 
   html.xmas .steps,
   html.xmas .feats,
-  html.xmas .log { border-color: #24352c; background: #24352c; }
+  html.xmas .log { border-color: #1f4a30; background: #1f4a30; }
 
   html.xmas .step,
   html.xmas .feat,
-  html.xmas .log-item { background: #101a15; }
+  html.xmas .log-item { background: #12301f; }
 
-  html.xmas .num { background: rgba(240, 200, 98, 0.14); color: #f0c862; }
+  html.xmas .num { background: rgba(226, 59, 59, 0.16); color: #ffd166; }
 
-  html.xmas code { border-color: #2a3b31; background: #131f19; color: #f0c862; }
+  html.xmas code { border-color: #1f4a30; background: #0f2718; color: #ffd166; }
 
-  html.xmas .player { border-color: #24352c; }
+  html.xmas .player { border-color: #1f4a30; }
 
-  html.xmas .log-ver { background: #c0392f; color: #fff3e6; }
-  html.xmas .log-notes li::marker { color: #f0c862; }
+  html.xmas .log-ver { background: #e23b3b; color: #ffffff; }
+  html.xmas .log-notes li::marker { color: #ffd166; }
+  html.xmas .log-sub--design { color: #ffd166; }
 
-  html.xmas .closing { border-top-color: #1a2a22; }
+  html.xmas .closing { border-top-color: #1f4a30; }
+  html.xmas .closing a { color: #9dc2ac; }
+
+  /* the tree stands beside the mark in the hero; it collapses to nothing out of season */
+  .hero-marks {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .xmas-tree {
+    display: none;
+    width: 62px;
+    height: 93px;
+    transform-origin: 50% 100%;
+    animation: treeSway 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  html.xmas .xmas-tree { display: block; }
+
+  @keyframes treeSway {
+    0%, 100% { transform: rotate(-1.1deg); }
+    50% { transform: rotate(1.1deg); }
+  }
+
+  .xmas-tree .orn { animation: twinkle 3.4s ease-in-out infinite; }
+  .xmas-tree .orn:nth-of-type(2) { animation-delay: .7s; }
+  .xmas-tree .orn:nth-of-type(3) { animation-delay: 1.4s; }
+  .xmas-tree .orn:nth-of-type(4) { animation-delay: 2.1s; }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+  }
+
+  /* the snow: two fixed layers, the cover (erasable) under the falling flakes */
+  .xmas-snow {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  html.xmas .xmas-snow { display: block; }
+  html.xmas #snow-fall { z-index: 4; }
+
+  @media (max-width: 480px) {
+    .xmas-tree { width: 50px; height: 75px; }
+    .hero-marks { gap: 12px; }
+  }
 
   @media (prefers-reduced-motion: reduce) {
-    html.xmas body::before { animation: none; }
+    .js .hero .logo,
+    .js .hero .title,
+    .js .hero .pill,
+    .js .hero .tag,
+    .js .hero .dl,
+    .js .hero .dl-note { animation: none; }
+    .js .group { animation: none; }
+    .btn, .feat, .step, .log-item { transition: none; }
+    .btn:hover { transform: none; }
+    .xmas-tree, .xmas-tree .orn { animation: none; }
   }
 </style>
 </head>
@@ -648,19 +762,37 @@
 
   <header class="hero">
     <div class="glow" aria-hidden="true"></div>
-    <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
+    <div class="hero-marks">
+      <svg class="xmas-tree" viewBox="0 0 64 96" aria-hidden="true" focusable="false">
+        <ellipse cx="32" cy="92" rx="19" ry="2.6" fill="rgba(0,0,0,0.32)"/>
+        <rect x="28.5" y="80" width="7" height="11" rx="1.5" fill="#4a3320"/>
+        <polygon points="32,9 17,40 47,40" fill="#1d5c3a"/>
+        <polygon points="32,26 12,60 52,60" fill="#216b43"/>
+        <polygon points="32,44 7,83 57,83" fill="#1d5c3a"/>
+        <polygon points="32,9 17,40 47,40" fill="none" stroke="#2c6140" stroke-width="1"/>
+        <polygon points="32,26 12,60 52,60" fill="none" stroke="#2c6140" stroke-width="1"/>
+        <polygon points="32,44 7,83 57,83" fill="none" stroke="#2c6140" stroke-width="1"/>
+        <polygon points="32,0 34.4,5.2 40,5.9 35.9,9.6 37,15 32,12.2 27,15 28.1,9.6 24,5.9 29.6,5.2" fill="#ffd166"/>
+        <circle class="orn" cx="26" cy="33" r="2.1" fill="#e23b3b"/>
+        <circle class="orn" cx="39" cy="50" r="2.1" fill="#ffd166"/>
+        <circle class="orn" cx="22" cy="64" r="2.1" fill="#ffd166"/>
+        <circle class="orn" cx="43" cy="70" r="2.1" fill="#e23b3b"/>
+        <circle class="orn" cx="30" cy="76" r="1.9" fill="#ffd166"/>
+      </svg>
+      <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
+    </div>
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.1.4</span></span>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.1.5</span></span>
     <p class="tag">كل حاجة الإكستنشن بيعملها، وكل ملفاته، في صفحة واحدة تفتحها من الكمبيوتر.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.1.4.zip</span>
-        <span class="dl-meta"><span id="dl-size">178 كيلوبايت</span> · Chrome 111 أو أحدث</span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.1.5.zip</span>
+        <span class="dl-meta"><span id="dl-size">188 كيلوبايت</span> · Chrome 111 أو أحدث</span>
         <span class="dl-meta">آخر تحديث: <span id="dl-date">25 ديسمبر 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.1.4.zip">
-        نزّل النسخة <span id="btn-ver">3.1.4</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.1.5.zip">
+        نزّل النسخة <span id="btn-ver">3.1.5</span>
       </a>
     </div>
     <p class="hint dl-note">صفوف اللاعبين جوه السيرفرات بتطلع عادي من غير تسجيل دخول، لأنها بيانات عامة. اللي محتاج تسجيل دخول في روبلوكس هو رصيد المحفظة وقايمة أصحابك.</p>
@@ -686,7 +818,7 @@
           <span class="dot">·</span>
           <a href="RoKit-cover.png" download="RoKit-cover.png">نزّل الغلاف</a>
         </p>
-        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">3.1.4</span>. الشكل والشغل اتغيّروا بعد الفيديو كتير، فاللي في الصفحة دي هو الأحدث.</p>
+        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">3.1.5</span>. الشكل والشغل اتغيّروا بعد الفيديو كتير، فاللي في الصفحة دي هو الأحدث.</p>
       </div>
     </div>
   </section>
@@ -793,6 +925,36 @@
     <p class="hint">Every version, newest first. Each entry is one line in the list below, so the next build gets one more entry on top.</p>
     <!-- New version: copy one <li class="log-item"> block and put it at the top of this list. -->
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">3.1.5</span><span class="log-date">December 25, 2026</span></div>
+        <div class="log-groups">
+          <div>
+            <p class="log-sub log-sub--add">Added</p>
+            <ul class="log-notes">
+              <li>Twelve page themes, including a limited Christmas one.</li>
+              <li>A page theme picker, separate from the panel theme.</li>
+              <li>The mark beside the name now shows on the profile header.</li>
+              <li>The Badges tab says in one line why the mark is or is not showing.</li>
+              <li>The update log is split into Added and Fixed for each version.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--fix">Fixed</p>
+            <ul class="log-notes">
+              <li>The logo drew a white tile over its own tile and vanished, in the tour, the hub header, the dock and the popup.</li>
+              <li>The name mark was hidden by a width guard measured against the name instead of the row.</li>
+              <li>marks.json was not read unless the backend was configured.</li>
+              <li>The switch now turns itself on when the id is already on the list.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--design">Design</p>
+            <ul class="log-notes">
+              <li>Main UI pass: one primary button per row, real switch controls, a proper sidebar header, section micro-labels with hairline rules, one radius and one hairline across cards and rows, and the tab strip as a segmented control.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">3.1.4</span><span class="log-date">December 25, 2026</span></div>
         <ul class="log-notes">
@@ -934,7 +1096,7 @@
   </section>
 
   <footer class="closing">
-    RoKit <span id="foot-ver">3.1.4</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
+    RoKit <span id="foot-ver">3.1.5</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
   </footer>
 
 </main>
@@ -966,6 +1128,136 @@
         document.title = 'RoKit ' + v.version + ' \u2014 \u0646\u0632\u0651\u0644 \u0627\u0644\u0625\u0643\u0633\u062a\u0646\u0634\u0646';
       })
       .catch(function () { /* static fallback already in the markup */ });
+  })();
+</script>
+<canvas class="xmas-snow" id="snow-cover" aria-hidden="true"></canvas>
+<canvas class="xmas-snow" id="snow-fall" aria-hidden="true"></canvas>
+<script>
+  // Snow. The cover is a still layer the pointer wipes away; the flakes fall above it.
+  // Nothing runs out of season, and nothing runs at all under reduced motion.
+  (function () {
+    if (!document.documentElement.classList.contains('xmas')) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduce && reduce.matches) return;
+
+    var cover = document.getElementById('snow-cover');
+    var fall = document.getElementById('snow-fall');
+    if (!cover || !fall || !cover.getContext) return;
+    var cctx = cover.getContext('2d');
+    var fctx = fall.getContext('2d');
+
+    var W = 0, H = 0, dpr = 1, flakes = [], raf = 0, last = 0, running = true;
+    var pointer = { x: -999, y: -999, moved: false };
+
+    function buildCover() {
+      cctx.setTransform(1, 0, 0, 1, 0, 0);
+      cctx.clearRect(0, 0, cover.width, cover.height);
+      cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var g = cctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, 'rgba(234,246,238,0.055)');
+      g.addColorStop(0.55, 'rgba(234,246,238,0.03)');
+      g.addColorStop(1, 'rgba(234,246,238,0.045)');
+      cctx.fillStyle = g;
+      cctx.fillRect(0, 0, W, H);
+      var n = Math.min(1100, Math.round((W * H) / 2400)); // hard cap on the cover
+      cctx.fillStyle = '#ffffff';
+      for (var i = 0; i < n; i++) {
+        cctx.globalAlpha = 0.24 + Math.random() * 0.42;
+        cctx.beginPath();
+        cctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.4 + 0.5, 0, 6.2832);
+        cctx.fill();
+      }
+      cctx.globalAlpha = 1;
+    }
+
+    function buildFlakes() {
+      var n = W < 640 ? 26 : 64; // phone stays light
+      flakes = [];
+      for (var i = 0; i < n; i++) {
+        flakes.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.7 + 0.7,
+          vy: 12 + Math.random() * 26,
+          vx: -6 + Math.random() * 12,
+          a: 0.35 + Math.random() * 0.5
+        });
+      }
+    }
+
+    function size() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+      [cover, fall].forEach(function (c) {
+        c.width = Math.floor(W * dpr);
+        c.height = Math.floor(H * dpr);
+      });
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      buildCover();
+      buildFlakes();
+    }
+
+    function wipe() {
+      if (!pointer.moved) return;
+      pointer.moved = false;
+      var r = W < 640 ? 54 : 78;
+      var g = cctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, r);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.55, 'rgba(0,0,0,0.85)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      cctx.save();
+      cctx.globalCompositeOperation = 'destination-out';
+      cctx.fillStyle = g;
+      cctx.beginPath();
+      cctx.arc(pointer.x, pointer.y, r, 0, 6.2832);
+      cctx.fill();
+      cctx.restore();
+    }
+
+    function frame(now) {
+      if (!running) return;
+      var dt = last ? Math.min((now - last) / 1000, 0.05) : 0.016;
+      last = now;
+      wipe();
+      fctx.clearRect(0, 0, W, H);
+      fctx.fillStyle = '#ffffff';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt;
+        f.x += f.vx * dt;
+        if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+        if (f.x < -4) f.x = W + 4; else if (f.x > W + 4) f.x = -4;
+        fctx.globalAlpha = f.a;
+        fctx.beginPath();
+        fctx.arc(f.x, f.y, f.r, 0, 6.2832);
+        fctx.fill();
+      }
+      fctx.globalAlpha = 1;
+      raf = requestAnimationFrame(frame);
+    }
+
+    function onMove(e) {
+      var t = e.touches ? e.touches[0] : e;
+      if (!t) return;
+      pointer.x = t.clientX;
+      pointer.y = t.clientY;
+      pointer.moved = true;
+    }
+
+    size();
+    window.addEventListener('resize', function () {
+      clearTimeout(size.t);
+      size.t = setTimeout(size, 180);
+    });
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    document.addEventListener('visibilitychange', function () {
+      running = !document.hidden;
+      if (running) { last = 0; raf = requestAnimationFrame(frame); }
+      else cancelAnimationFrame(raf);
+    });
+    raf = requestAnimationFrame(frame);
   })();
 </script>
 </body>
