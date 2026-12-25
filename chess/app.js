@@ -306,7 +306,7 @@ async function playerMove(m) {
 
   const status = gameStatus(parseFEN(G.fen), G.keys);
   const coachP = coachFor(st, m).then((facts) => {
-    if (facts) { addHistory(san, facts); showCoach(facts); }
+    if (facts) { addHistory(san, facts); showCoach(facts, m); }
     return facts;
   });
   if (status.over) {
@@ -353,7 +353,7 @@ function coachHTML(f) {
     <div class="ctext">${esc(T(f.text))}<small>${T(L)}${f.bestSan && !f.isBest ? ` · ${t('الأحسن كان','best was')} ${esc(f.bestSan)}` : ''}</small></div>`;
 }
 
-function showCoach(f) {
+function showCoach(f, m) {
   if (!G) return;
   G.coach = f;
   if (f.label === 'blunder') G.blunders++;
@@ -366,6 +366,9 @@ function showCoach(f) {
   card.innerHTML = coachHTML(f);
   card.classList.add('pop');
   setTimeout(() => card.classList.remove('pop'), 420);
+  const bd = boardEl();
+  const vlabel = LABELS[f.label] || LABELS.good;
+  if (bd && m) bd.setVerdict(f.label, m.from, m.to, vlabel.color, vlabel.icon);
 }
 
 function renderMoveList() {

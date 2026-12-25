@@ -16,6 +16,7 @@ export function mountBoard(host, cfg) {
     ids: new Array(64).fill(-1),
     els: new Map(),
     check: !!cfg.showCheck,
+    verdict: null,
   };
 
   const rankTxt = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join('');
@@ -96,6 +97,15 @@ export function mountBoard(host, cfg) {
     if (state.hintSq >= 0) {
       const { x, y } = xy(state.hintSq);
       html += `<div class="hl hint" style="left:${x}%;top:${y}%"></div>`;
+    }
+    if (state.verdict) {
+      const v = state.verdict;
+      for (const sq of [v.from, v.to]) {
+        const { x, y } = xy(sq);
+        html += `<div class="hl vd ${v.label}" style="left:${x}%;top:${y}%;--vc:${v.color}"></div>`;
+      }
+      const t2 = xy(v.to);
+      html += `<div class="vbadge" style="left:${t2.x}%;top:${t2.y}%"><span style="background:${v.color}">${v.icon}</span></div>`;
     }
     if (state.check && inCheck(s)) {
       const k = kingSquare(s, s.turn);
@@ -269,6 +279,10 @@ export function mountBoard(host, cfg) {
     setFen,
     reset(fen) { state.fen = fen || cfg.fen; state.last = null; rebuild(); },
     hint(sq) { state.hintSq = sq; paintHL(); },
+    setVerdict(label, from, to, color, icon) {
+      state.verdict = label ? { label, from, to, color, icon } : null;
+      paintHL();
+    },
     clearHint() { state.hintSq = -1; paintHL(); },
     flash(sq) {
       const { x, y } = xy(sq);

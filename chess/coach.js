@@ -177,7 +177,9 @@ export function analyzeMove(st, move, opts = {}) {
   else if (hangNet >= 200) label = 'mistake';
   else if (isBest || lossCp <= 40) {
     const sac = materialGiven(st, move);
-    label = isBest && sac >= 200 && scoreAfter > -50 ? 'brilliant' : isBest ? 'best' : 'good';
+    // brilliant: a real sacrifice that is still as good as the engine's choice
+    const nearBest = isBest || lossCp <= 25;
+    label = nearBest && sac >= 180 && scoreAfter > -100 ? 'brilliant' : isBest ? 'best' : 'good';
   } else if (lossCp <= 120) label = 'good';
   else if (lossCp <= 250) label = 'inaccuracy';
   else if (scoreAfter < -100) label = 'mistake';
