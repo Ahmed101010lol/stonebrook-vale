@@ -1,0 +1,12 @@
+# RoKit backend — Cloudflare Worker.
+# Deploy it with the button on /rokit/setup/, or by hand: npx wrangler deploy
+name = "rokit-backend"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+
+# Two things are NOT here on purpose, because no deploy flow can create them:
+#   1. a KV namespace bound as RNX
+#   2. a secret named ADMIN_KEY
+# Both are added in the Cloudflare dashboard after the first deploy, under
+# Settings -> Bindings and Settings -> Variables and Secrets.
+# They take effect straight away, with no second deploy.
