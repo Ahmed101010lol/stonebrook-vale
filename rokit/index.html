@@ -3,6 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+  /* Seasonal look. The page is normal by default; the Christmas skin switches itself on
+     for a date window in the visitor's Cairo date, and back off after it, with no publish.
+     Change the window here only: from 1 December to 26 December, every year. */
+  (function () {
+    var FROM = { month: 12, day: 1 }, TO = { month: 12, day: 26 };
+    function cairoDate(when) {
+      try {
+        var parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Africa/Cairo', month: 'numeric', day: 'numeric'
+        }).formatToParts(when || new Date());
+        var out = {};
+        for (var i = 0; i < parts.length; i++) out[parts[i].type] = parts[i].value;
+        return { month: +out.month, day: +out.day };
+      } catch (e) {
+        var d = when || new Date();
+        return { month: d.getMonth() + 1, day: d.getDate() };
+      }
+    }
+    function inWindow(when) {
+      var d = cairoDate(when);
+      if (d.month !== FROM.month) return false;
+      return d.day >= FROM.day && d.day <= TO.day;
+    }
+    window.rokitXmasInWindow = inWindow;
+    if (inWindow()) {
+      document.documentElement.classList.add('xmas');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', '#0a1310');
+    }
+  })();
+</script>
 <title>RoKit 3.1.4 — نزّل الإكستنشن</title>
 <meta name="description" content="RoKit، إكستنشن Chrome بيعدّل شكل موقع روبلوكس ويزوّد سيرفرات وتريدات وإحصائيات. نزّل النسخة 2.7.0 وخطوات التركيب.">
 <meta name="theme-color" content="#0d0f12">
@@ -507,6 +539,104 @@
     .player { max-width: 282px; }
     .video-side { padding-top: 4px; }
     .feats { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ---------- Christmas skin (limited, date-gated) ---------- */
+  /* Nothing here applies unless the head script put .xmas on <html>. */
+
+  html.xmas { background: #0a1310; }
+
+  html.xmas body {
+    background:
+      radial-gradient(900px 420px at 50% -140px, rgba(63, 191, 127, 0.14), rgba(63, 191, 127, 0) 70%),
+      radial-gradient(700px 380px at 50% 108%, rgba(192, 57, 47, 0.10), rgba(192, 57, 47, 0) 72%),
+      #0a1310;
+  }
+
+  /* light snow, two layers at different speeds; nothing interactive */
+  html.xmas body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image:
+      radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.7px),
+      radial-gradient(circle, rgba(255, 255, 255, 0.30) 1px, transparent 1.5px);
+    background-size: 180px 260px, 260px 380px;
+    background-position: 0 0, 40px 60px;
+    animation: xmasSnow 26s linear infinite;
+  }
+
+  @keyframes xmasSnow {
+    to { background-position: 60px 260px, -20px 440px; }
+  }
+
+  html.xmas .glow {
+    background: radial-gradient(closest-side, rgba(63, 191, 127, 0.22), rgba(240, 200, 98, 0.06), rgba(63, 191, 127, 0) 72%);
+  }
+
+  /* the mark is a purple keycap; rotating its hue turns the tile evergreen, the R stays white */
+  html.xmas .logo {
+    filter: hue-rotate(-112deg) saturate(1.05);
+    box-shadow: 0 10px 34px rgba(240, 200, 98, 0.28);
+  }
+
+  html.xmas a { color: #f0c862; }
+  html.xmas :focus-visible { outline-color: #f0c862; }
+
+  html.xmas .pill {
+    border-color: #24352c;
+    background: #101a15;
+    color: #9faea6;
+  }
+
+  html.xmas .pill i { background: #cf4436; box-shadow: 0 0 10px #cf4436; }
+
+  html.xmas .dl {
+    border-color: #24352c;
+    background: linear-gradient(180deg, #131f19, #101a15);
+  }
+
+  html.xmas .btn--primary {
+    background: #c0392f;
+    border-color: #c0392f;
+    color: #fff3e6;
+    box-shadow: 0 8px 24px rgba(192, 57, 47, 0.26);
+  }
+
+  html.xmas .btn--primary:hover { background: #d24636; border-color: #d24636; }
+
+  html.xmas .btn--ghost { background: #131f19; border-color: #2a3b31; }
+  html.xmas .btn--ghost:hover { background: #182721; border-color: #35503f; }
+
+  html.xmas .group-label { color: #f0c862; }
+  html.xmas .factline { color: #f0c862; }
+
+  html.xmas .links a { color: #f0c862; border-bottom-color: rgba(240, 200, 98, 0.38); }
+  html.xmas .links a:hover { color: #f6d98a; border-bottom-color: #f6d98a; }
+
+  html.xmas .steps,
+  html.xmas .feats,
+  html.xmas .log { border-color: #24352c; background: #24352c; }
+
+  html.xmas .step,
+  html.xmas .feat,
+  html.xmas .log-item { background: #101a15; }
+
+  html.xmas .num { background: rgba(240, 200, 98, 0.14); color: #f0c862; }
+
+  html.xmas code { border-color: #2a3b31; background: #131f19; color: #f0c862; }
+
+  html.xmas .player { border-color: #24352c; }
+
+  html.xmas .log-ver { background: #c0392f; color: #fff3e6; }
+  html.xmas .log-notes li::marker { color: #f0c862; }
+
+  html.xmas .closing { border-top-color: #1a2a22; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html.xmas body::before { animation: none; }
   }
 </style>
 </head>

@@ -12,6 +12,7 @@ Files in this folder:
 | `RoKit-promo.mp4` | The promo video. |
 | `RoKit-cover.png` | The video poster and the social preview image. |
 | `icon128.png` | The extension icon, used as the logo and the favicon. |
+| `marks.json` | The RoKit list: the Roblox user ids that get the mark beside their name. The extension fetches this exact path. |
 
 ## Ship a new build (three steps)
 
@@ -26,4 +27,6 @@ GitHub Pages publishes from the `main` branch, usually within a minute of the co
 ## Notes
 
 - The promo video was recorded on version 2.4.0. If it is re-recorded, update the note under the video in `index.html` so it still says which build the video shows.
-- The page works with no JavaScript: it shows 2.7.0 from the markup, and `version.json` only refreshes the numbers.
+- The page works with no JavaScript: it shows 3.1.4 from the markup, and `version.json` only refreshes the numbers.
+- The Christmas skin is date-gated, not a publish: a small script in the page head adds `.xmas` to `<html>` from 1 December to 26 December every year, using the visitor's Cairo date, and stops adding it after that, so the page is normal again on 27 December with nothing to do. All of its styling is one block at the end of the stylesheet and every rule in it is scoped to `html.xmas`, so the normal page is untouched. Change the window in that script only (`FROM` / `TO`). With JavaScript off the page is simply normal.
+- `marks.json` is edited on its own, not as part of a build: `{"ids": [{"id": "<roblox user id>", "since": "YYYY-MM-DD"}, ...], "updated": "YYYY-MM-DD"}`. `since` is the date that person was added; the extension turns it into the day-count chip beside the mark. It also still accepts the older bare-string form (`["<id>", ...]`), but the object form is what the page ships. Keep the shape and the path, and update `updated` when the ids change.
