@@ -13,6 +13,7 @@ import { mountBoard } from './board.js';
 import { TACTICS } from './tactics.js';
 import { sfx, moveSound, verdictSound, isMuted, toggleMute, unlock } from './sound.js';
 import * as AC from './accounts.js';
+import * as ON from './online.js';
 
 const LESSONS = [...LESSONS1, ...LESSONS2];
 
@@ -186,6 +187,7 @@ function rerender() {
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
   if (route === 'replays') { renderReplays(); return; }
+  if (route.startsWith('online')) { renderOnline(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 }
@@ -282,10 +284,12 @@ function newGame(botId) {
   sfx('start');
   const bot = botById(botId);
   const tc = typeof S.tc === 'number' ? S.tc : 10; // minutes; 0 = untimed
+  const side = S.side === 'random' ? (Math.random() < 0.5 ? 'w' : 'b') : (S.side === 'b' ? 'b' : 'w');
   G = {
     bot: bot.id, level: bot.level, fen: START_FEN, keys: [], sans: [], last: null,
     over: false, blunders: 0, mistakes: 0, moves: 0, history: [], botHistory: [], coach: null, thinking: false,
     clock: { tc, me: tc * 60000, bot: tc * 60000, at: Date.now() },
+    side,
   };
   saveGame();
   go('game');
@@ -325,6 +329,33 @@ function restoreGame() {
   return true;
 }
 
+async function botOpening() {
+  if (!G || G.over || G.thinking || G.online || G.sans.length) return;
+  G.thinking = true;
+  setStatus(t('بيفكر…','Thinking…'));
+  const bot = botById(G.bot);
+  const ai = await ask('ai', { fen: G.fen, level: G.level, style: bot.style });
+  if (!G || G.over) { if (G) G.thinking = false; return; }
+  const st = parseFEN(G.fen);
+  const mv = legalMoves(st).find((x) => ai && ai.move && x.from === ai.move.from && x.to === ai.move.to && (x.promo || '') === (ai.move.promo || ''));
+  G.thinking = false;
+  if (!mv) return;
+  const san = moveToSAN(st, mv);
+  G.keys.push(positionKey(st));
+  G.last = [mv.from, mv.to];
+  G.sans.push(san);
+  G.fen = toFEN(makeMove(st, mv));
+  const bd = boardEl();
+  if (bd) bd.setFen(G.fen, G.last, mv);
+  renderMoveList();
+  saveGame();
+  sfx(moveSound(san));
+  queueBotAnalysis(st, mv, san);
+  const st2 = gameStatus(parseFEN(G.fen), G.keys);
+  if (st2.over) { endGame(st2); return; }
+  setStatus(t('دورك','Your move'));
+}
+
 async function endGame(status) {
   stopClock();
   G.over = true;
@@ -332,8 +363,8 @@ async function endGame(status) {
   S.game = null;
   const playerWon = status.winner === 'w';
   const score = status.winner === 'w' ? 1 : status.winner === 'b' ? 0 : 0.5;
-  const delta = eloChange(score, G.level);
-  const bot = botById(G.bot);
+  const delta = G.online ? 0 : eloChange(score, G.level);
+  const bot = G.online ? ONLINE_BOT : botById(G.bot);
   const result = playerWon ? 'win' : status.winner === 'b' ? 'loss' : 'draw';
   sfx(result === 'win' ? 'win' : result === 'loss' ? 'loss' : 'draw');
   S.games.push({
@@ -348,6 +379,7 @@ async function endGame(status) {
     const old = S.games[i];
     if (old && old.sans) { delete old.sans; delete old.hist; }
   }
+  if (G.online) ON.send('end', { reason: status.reason || 'resign' });
   S.elo.push({ r: S.rating, at: Date.now() });
   save();
   ratingPill();
@@ -485,6 +517,7 @@ async function playerMove(m) {
   if (!G || G.over || G.thinking) return;
   G.thinking = true;
   const st = parseFEN(G.fen);
+  if (G.side && colorOf(st.board[m.from]) !== G.side) return;
   const san = moveToSAN(st, m);
   G.keys.push(positionKey(st));
   const fen1 = toFEN(makeMove(st, m));
@@ -499,6 +532,13 @@ async function playerMove(m) {
   setStatus(t('بيفكر…','Thinking…'));
 
   const status = gameStatus(parseFEN(G.fen), G.keys);
+  if (G.online) {
+    G.thinking = false;
+    ON.send('move', { san });
+    if (status.over) { endGame(status); return; }
+    setStatus(t('دور الخصم','Opponent move'));
+    return;
+  }
   const coachP = coachFor(st, m).then((facts) => {
     if (facts) { addHistory(san, facts); showCoach(facts, m); }
     return facts;
@@ -651,12 +691,19 @@ function renderGame() {
     fen: G.fen,
     mode: 'play',
     showCheck: true,
+    flip: G.side === 'b' || !!(G.online && G.online.role === 'guest'),
+    only: G.side || 'w',
     last: G.last,
     onMove: (m) => playerMove(m),
     onPromote: pickPromotion,
   });
+  if (G.online) {
+    ['undo', 'hint', 'watchBtn', 'coach', 'openCoach'].forEach((id) => { const n = el(id); if (n) n.style.display = 'none'; });
+    setStatus(G.over ? '' : parseFEN(G.fen).turn === (G.online.role === 'host' ? 'w' : 'b') ? t('دورك','Your move') : t('دور الخصم','Opponent move'));
+  }
   renderMoveList();
   startClock();
+  if (!G.online && G.side === 'b' && !G.over && !G.thinking && !G.sans.length) setTimeout(botOpening, 400);
   setStatus(G.over ? '' : G.thinking ? t('بيفكر…','Thinking…') : t('دورك','Your move'));
   el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm(t('تسيب اللعبة وتغيّر الخصم؟','Leave this game and change opponent?'))) return; } go('play'); };
   el('watchBtn').onclick = toggleWatch;
@@ -774,6 +821,7 @@ function render(route) {
   else if (r === 'tactics') renderTactics();
   else if (r === 'account') renderAccount();
   else if (r === 'replays') renderReplays();
+  else if (r === 'online') renderOnline();
   ratingPill();
 }
 
@@ -834,6 +882,9 @@ function wire() {
   el('screen').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   el('screen').querySelectorAll('[data-lesson]').forEach((b) => b.onclick = () => go('lesson/' + b.dataset.lesson));
   el('screen').querySelectorAll('[data-drill]').forEach((b) => b.onclick = () => go('drill/' + b.dataset.drill));
+  el('screen').querySelectorAll('[data-side]').forEach((b) => b.onclick = () => { S.side = b.dataset.side; save(); renderBots(); });
+  const ol = el('goOnline');
+  if (ol) ol.onclick = () => go('online');
   el('screen').querySelectorAll('[data-tc]').forEach((b) => b.onclick = () => { S.tc = Number(b.dataset.tc); save(); renderBots(); });
   el('screen').querySelectorAll('[data-bot]').forEach((b) => b.onclick = () => newGame(b.dataset.bot));
   el('screen').querySelectorAll('[data-tac]').forEach((b) => b.onclick = () => go('tactic/' + b.dataset.tac));
@@ -849,6 +900,8 @@ function renderBots() {
   }
   el('screen').innerHTML = `<div class="screen">
     <div class="section-title"><h3>${t('اختار اللي تلعب ضده','Choose your opponent')}</h3><span class="pill">${t('تقييمك','Your rating')} <b>${S.rating}</b></span></div>
+    <button class="btn alt" id="goOnline" style="width:100%;margin:0 0 12px">${t('لعب أونلاين ضد حد تاني','Play online against someone')}</button>
+    <div class="side-row">${[['w', t('أبيض','White')], ['b', t('أسود','Black')], ['random', t('عشوائي','Random')]].map(([k, n]) => `<button class="tc${(S.side || 'w') === k ? ' on' : ''}" data-side="${k}">${n}</button>`).join('')}</div>
     <div class="tc-row">${[3, 5, 10, 30, 0].map((m) => `<button class="tc${(typeof S.tc === 'number' ? S.tc : 10) === m ? ' on' : ''}" data-tc="${m}">${m ? m + ' ' + t('دقيقة','min') : t('بدون وقت','Untimed')}</button>`).join('')}</div>
     <p class="lead">${t('فوق خالص أنا — أعلى تقييم في اللعبة وأصعب خصم. بعد كده الأسهل فوق والأقوى تحت.','I sit at the top: the highest rating here and the hardest opponent. Below me, easiest first, strongest last.')}</p>
     <div class="bot-grid">${BOTS.map((b) => {
@@ -1364,6 +1417,115 @@ function toggleWatch() {
   renderGame();
 }
 
+// ---------------- online: two humans over WebRTC ----------------
+const ONLINE_BOT = {
+  id: 'online',
+  name: { ar: 'لاعب أونلاين', en: 'Online player' },
+  style: 'solid',
+  blurb: { ar: 'حد تاني بيلعب معاك من جهاز تاني.', en: 'Another person playing from another device.' },
+  say: { start: { ar: '', en: '' }, win: { ar: '', en: '' }, lose: { ar: '', en: '' } },
+};
+
+function botOf(g) {
+  return g && g.bot === 'online' ? ONLINE_BOT : botById(g && g.bot);
+}
+
+function renderOnline() {
+  tabbar('play');
+  const hash = location.hash || '';
+  const qs = hash.includes('?') ? hash.split('?')[1] : '';
+  const pre = new URLSearchParams(qs).get('code') || '';
+  el('screen').innerHTML = `<div class="screen">
+    <h2>${t('لعب أونلاين','Play online')}</h2>
+    <p class="note">${t('اتنين بيلعبوا من جهازين. الاتصال مباشر بين المتصفحين، ومحتاج الاتنين يكونوا فاتحين الصفحة في نفس الوقت. مفيش مدرب ولا تلميحات ولا ألوان حكم في الأونلاين — لعب عادل للطرفين.','Two people on two devices. The connection is direct between the browsers and both have to keep the page open. No coach, no hints, no verdict colours online: fair play for both sides.')}</p>
+    <div class="section-title"><h3>${t('افتح غرفة','Open a room')}</h3></div>
+    <div class="card acct-form">
+      <button class="btn" id="olHost">${t('افتح غرفة وهات كود','Open a room and get a code')}</button>
+      <p class="muted small" id="olStatus"></p>
+    </div>
+    <div class="section-title"><h3>${t('ادخل بكود','Join with a code')}</h3></div>
+    <div class="card acct-form">
+      <label class="fl"><span>${t('الكود','Code')}</span><input id="olCode" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC12" value="${esc(pre)}"></label>
+      <button class="btn alt" id="olJoin">${t('ادخل الغرفة','Join the room')}</button>
+    </div>
+  </div>`;
+  const status = (msg) => { const n = el('olStatus'); if (n) n.textContent = msg; };
+  el('olHost').onclick = async () => {
+    status(t('بفتح الغرفة…','Opening the room…'));
+    try {
+      const code = await ON.host();
+      const link = ON.roomLink(code);
+      status('');
+      el('screen').innerHTML = `<div class="screen">
+        <h2>${t('غرفتك جاهزة','Your room is ready')}</h2>
+        <p class="note">${t('ابعت الكود ده لصاحبك، وأول ما يدخل اللعبة تبدأ لوحدها.','Send this code to the other player. The game starts by itself the moment they join.')}</p>
+        <div class="roomcode">${code}</div>
+        <div class="btn-row"><button class="btn alt" id="olCopy">${t('انسخ اللينك','Copy the link')}</button>
+          <button class="btn ghost" id="olCancel">${t('إلغاء','Cancel')}</button></div>
+        <p class="note" id="olWait">${t('مستني حد يدخل…','Waiting for someone to join…')}</p>
+      </div>`;
+      el('olCopy').onclick = () => {
+        try { navigator.clipboard.writeText(link); toast(t('اتنسخ','Copied')); } catch (e) { toast(link, 4000); }
+      };
+      el('olCancel').onclick = () => { ON.close(); renderOnline(); };
+      ON.on('ready', () => startOnline('host'));
+    } catch (e) {
+      status(t('مش قادر أفتح غرفة دلوقتي. اتأكد من النت وجرّب تاني.','Could not open a room right now. Check the connection and try again.'));
+    }
+  };
+  el('olJoin').onclick = async () => {
+    const code = (el('olCode').value || '').trim();
+    if (!code) { toast(t('اكتب الكود','Type the code')); return; }
+    status(t('بدور على الغرفة…','Looking for the room…'));
+    try {
+      await ON.join(code);
+      startOnline('guest');
+    } catch (e) {
+      status(t('مش لاقي الغرفة دي. اتأكد من الكود إن صاحبك لسه فاتح الصفحة.','Could not find that room. Check the code, and that the other player still has the page open.'));
+    }
+  };
+}
+
+function startOnline(role) {
+  G = {
+    bot: 'online', level: 6, fen: START_FEN, keys: [], sans: [], last: null, over: false,
+    blunders: 0, mistakes: 0, moves: 0, history: [], botHistory: [], coach: null, thinking: false, clock: null,
+    online: { role, name: '' },
+  };
+  ON.on('move', applyRemoteMove);
+  ON.on('end', (reason) => {
+    if (G && !G.over) endGame({ over: true, reason: reason || 'resign', winner: G.online.role === 'host' ? 'w' : 'b' });
+  });
+  ON.on('closed', () => {
+    if (G && !G.over) {
+      G.over = true;
+      toast(t('الاتصال اتقطع. اللعبة وقفت.','The connection dropped. The game stopped.'), 4000);
+      renderGame();
+    }
+  });
+  saveGame();
+  go('game');
+}
+
+function applyRemoteMove(san) {
+  if (!G || !G.online || G.over) return;
+  const st = parseFEN(G.fen);
+  const mv = findMove(st, san);
+  if (!mv) return;
+  G.keys.push(positionKey(st));
+  G.last = [mv.from, mv.to];
+  G.sans.push(san);
+  G.fen = toFEN(makeMove(st, mv));
+  const bd = boardEl();
+  if (bd) bd.setFen(G.fen, G.last, mv);
+  renderMoveList();
+  saveGame();
+  sfx(moveSound(san));
+  const st2 = gameStatus(parseFEN(G.fen), G.keys);
+  if (st2.over) { endGame(st2); return; }
+  setStatus(inCheck(parseFEN(G.fen)) ? t('كش! دورك','Check! Your move') : t('دورك','Your move'));
+}
+
 // ---------------- replays ----------------
 const RESULT_TXT = {
   win: { ar: 'كسبت', en: 'Won', cls: 'rwin' },
@@ -1390,7 +1552,7 @@ function renderReplays() {
     <h2>${t('ماتشاتك','Your games')}</h2>
     <p class="note">${t('كل ماتش بيتحفظ بنقلاته، وتقدر تفتحه وتتنقل نقلة نقلة، وتشوف حكم المدرب على كل نقلة على الرقعة نفسها.','Every game is kept with its moves. Open one and step through it: the coach verdict shows on the board for each move.')}</p>
     ${rows.length ? `<div class="replay-list">${rows.map(({ g, i }) => {
-      const bot = botById(g.bot);
+      const bot = botOf(g);
       const rt = RESULT_TXT[g.result] || RESULT_TXT.draw;
       return `<button class="replay-row" data-replay="${i}">
         <div class="avatar opp" style="width:34px;height:34px">${avatarSVG(bot)}</div>
@@ -1406,7 +1568,7 @@ function renderReplay(i) {
   const g = S.games[Number(i)];
   if (!g || !Array.isArray(g.sans) || !g.sans.length) { go('replays'); return; }
   tabbar('home');
-  const bot = botById(g.bot);
+  const bot = botOf(g);
   const steps = [{ fen: START_FEN, san: null, from: null, to: null, h: null }];
   const byPly = {};
   (g.hist || []).forEach((h) => { byPly[h.ply] = h; });
@@ -1588,7 +1750,7 @@ window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise
 initWorker();
 
 // ---------------- build stamp + self-update ----------------
-const BUILD = 'v11';
+const BUILD = 'v13';
 const BUILD_KEY = 'chess.build.seen';
 
 function stampBuild() {
@@ -1665,6 +1827,7 @@ function boot2() {
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
   if (route === 'replays') { renderReplays(); return; }
+  if (route.startsWith('online')) { renderOnline(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } render('game'); return; }
   render(route || 'home');
 }
@@ -1677,6 +1840,7 @@ window.addEventListener('hashchange', () => {
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
   if (route === 'replays') { renderReplays(); return; }
+  if (route.startsWith('online')) { renderOnline(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 });
@@ -1684,6 +1848,7 @@ window.addEventListener('hashchange', () => {
 function devAuto() {
   const q = new URLSearchParams(location.search);
   if (!q.has('dev')) return false;
+  if (q.has('side')) { S.side = q.get('side'); }
   const lvl = Number(q.get('level') || 3);
   const pick = BOTS.find((b) => b.level === lvl) || BOTS[0];
   newGame(q.get('bot') || pick.id);
@@ -1916,6 +2081,9 @@ function seedReplay() {
       document.title = 'REP open moves:' + mv + ' step:' + (document.getElementById('repStep') || {}).textContent;
     }, 300);
   }, 400);
+  if (qw.has('plies')) setTimeout(() => {
+    document.title = 'PLIES ' + (G ? G.sans.length : -1) + ' side:' + (G ? G.side : '?') + ' turn:' + (G ? parseFEN(G.fen).turn : '?');
+  }, Number(qw.get('pms') || 8000));
   if (qw.has('clocktest')) setTimeout(() => {
     try { localStorage.clear(); } catch (e) {}
     reloadSave();

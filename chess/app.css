@@ -671,3 +671,5 @@ button.coach { border: 1px solid var(--line); width: 100%; cursor: pointer; font
 .tc-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 .tc { flex: 1 1 auto; padding: 9px 8px; border-radius: 9px; background: #2b2926; border: 1px solid rgba(255,255,255,.07); color: #cfc9bd; font-size: 12px; font-weight: 700; cursor: pointer; }
 .tc.on { background: #7fa650; color: #14180f; border-color: transparent; }
+
+.side-row { display: flex; gap: 6px; margin: 0 0 8px; }

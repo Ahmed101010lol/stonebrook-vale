@@ -19,8 +19,11 @@ export function mountBoard(host, cfg) {
     verdict: null,
   };
 
-  const rankTxt = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join('');
-  const fileTxt = FILES.split('').map((c) => `<span>${c}</span>`).join('');
+  const flip = !!cfg.flip;
+  const ranks = flip ? [1, 2, 3, 4, 5, 6, 7, 8] : [8, 7, 6, 5, 4, 3, 2, 1];
+  const files = flip ? FILES.split('').reverse() : FILES.split('');
+  const rankTxt = ranks.map((n) => `<span>${n}</span>`).join('');
+  const fileTxt = files.map((c) => `<span>${c}</span>`).join('');
   host.innerHTML = `<div class="bd-outer">
     <div class="bd"><div class="bd-layer bd-sq"></div><div class="bd-layer bd-hl"></div><div class="bd-layer bd-pieces"></div><div class="bd-layer bd-fx"></div></div>
     <div class="bd-ranks">${rankTxt}</div><div class="bd-files">${fileTxt}</div>
@@ -36,12 +39,20 @@ export function mountBoard(host, cfg) {
   for (let sq = 0; sq < 64; sq++) {
     const r = sq >> 3, f = sq & 7;
     const light = (r + f) % 2 === 0;
-    sqHTML += `<div class="sq ${light ? 'l' : 'd'}" data-sq="${sq}" style="left:${f * 12.5}%;top:${r * 12.5}%"></div>`;
+    const col = flip ? 7 - f : f;
+    const row = flip ? 7 - r : r;
+    sqHTML += `<div class="sq ${light ? 'l' : 'd'}" data-sq="${sq}" style="left:${col * 12.5}%;top:${row * 12.5}%"></div>`;
   }
   sqLayer.innerHTML = sqHTML;
 
   const st = () => parseFEN(state.fen);
-  const xy = (sq) => ({ x: (sq & 7) * 12.5, y: (sq >> 3) * 12.5 });
+  // which colour this player is allowed to pick up: his own, always
+  const only = cfg.only || (cfg.mode === 'moves' ? st().turn : null);
+  const xy = (sq) => {
+    const f = sq & 7;
+    const r = sq >> 3;
+    return { x: (flip ? 7 - f : f) * 12.5, y: (flip ? 7 - r : r) * 12.5 };
+  };
 
   function makePiece(sq, type, color, id) {
     const d = document.createElement('div');
@@ -236,6 +247,7 @@ export function mountBoard(host, cfg) {
     if (cfg.mode === 'name') { cfg.onSquare && cfg.onSquare(sqName(sq)); return; }
     const s = st();
     if (state.sel >= 0 && state.moves.some((m) => m.to === sq)) { tryMove(sq); return; }
+    if (only && s.board[sq] && colorOf(s.board[sq]) !== only) { state.sel = -1; state.moves = []; paintHL(); return; }
     if (s.board[sq] && colorOf(s.board[sq]) === s.turn) {
       select(sq);
       const id = state.ids[sq];
