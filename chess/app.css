@@ -656,3 +656,5 @@ button.coach { border: 1px solid var(--line); width: 100%; cursor: pointer; font
 .gate-top p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #a8a49b; }
 
 .pill[hidden], .btn[hidden], button[hidden] { display: none !important; }
+
+.buildstamp { position: fixed; bottom: 2px; left: 6px; font-size: 9px; color: #6f6c66; letter-spacing: .02em; pointer-events: none; z-index: 5; }

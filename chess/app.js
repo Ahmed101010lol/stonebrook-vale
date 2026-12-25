@@ -1520,9 +1520,63 @@ window.addEventListener('error', (e) => window.__errs.push(String((e && e.messag
 window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + String((e && e.reason && e.reason.message) || (e && e.reason))));
 initWorker();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+// ---------------- build stamp + self-update ----------------
+const BUILD = 'v9';
+const BUILD_KEY = 'chess.build.seen';
+
+function stampBuild() {
+  let n = document.getElementById('buildStamp');
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'buildStamp';
+    n.className = 'buildstamp';
+    document.body.appendChild(n);
+  }
+  n.textContent = 'build ' + BUILD;
 }
+
+async function checkForNewBuild() {
+  try {
+    const res = await fetch('./build.json?ts=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const j = await res.json();
+    if (!j || !j.build || j.build === BUILD) return;
+    const seen = sessionStorage.getItem(BUILD_KEY);
+    if (seen === j.build) return;
+    sessionStorage.setItem(BUILD_KEY, j.build);
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    } catch (e) { /* no worker */ }
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (e) { /* no cache */ }
+    location.replace(location.pathname + '?fresh=' + encodeURIComponent(j.build));
+  } catch (e) { /* offline: stay on this build */ }
+}
+
+if ('serviceWorker' in navigator) {
+  let hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+      if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+      reg.update().catch(() => {});
+      setInterval(() => reg.update().catch(() => {}), 15 * 60 * 1000);
+    }).catch(() => {});
+    checkForNewBuild();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkForNewBuild();
+  });
+}
+stampBuild();
 
 function boot() {
   try { boot2(); } catch (e) { document.title = 'ERR ' + (e && e.message); }
