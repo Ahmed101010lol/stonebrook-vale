@@ -184,7 +184,7 @@ function newGame(botId) {
   const bot = botById(botId);
   G = {
     bot: bot.id, level: bot.level, fen: START_FEN, keys: [], sans: [], last: null,
-    over: false, blunders: 0, mistakes: 0, moves: 0, history: [], coach: null, thinking: false,
+    over: false, blunders: 0, mistakes: 0, moves: 0, history: [], botHistory: [], coach: null, thinking: false,
   };
   saveGame();
   go('game');
@@ -215,7 +215,7 @@ function restoreGame() {
   G = {
     bot: bot.id, level: bot.level, fen: toFEN(st), keys, sans: g.sans.slice(), last: null, over: false,
     blunders: g.blunders || 0, mistakes: g.mistakes || 0, moves: g.sans.length,
-    history: g.history || [], coach: null,
+    history: g.history || [], botHistory: [], coach: null,
   };
   const status = gameStatus(st, keys);
   G.over = status.over;
@@ -223,7 +223,7 @@ function restoreGame() {
   return true;
 }
 
-function endGame(status) {
+async function endGame(status) {
   G.over = true;
   G.status = status;
   S.game = null;
@@ -253,18 +253,52 @@ function endGame(status) {
   };
   const kind = result;
   const line = bot.say && T(bot.say[kind === 'win' ? 'lose' : kind === 'loss' ? 'win' : 'lose']);
+
+  // let the last of the opponent's moves finish being judged before we show numbers
+  await botJob.catch(() => {});
+  const myAcc = accuracyOf(G.history);
+  const botAcc = accuracyOf(G.botHistory);
+  const myCounts = countLabels(G.history);
+  const botCounts = countLabels(G.botHistory);
+  const order = ['brilliant', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
+  const worst = (G.history || [])
+    .filter((h) => (h.lossCp || 0) >= 100)
+    .sort((a, b) => b.lossCp - a.lossCp)
+    .slice(0, 2);
+  const clsRows = order.map((k) => {
+    const L2 = LABELS[k];
+    const mine = myCounts[k] || 0;
+    const theirs = botCounts[k] || 0;
+    if (!mine && !theirs) return '';
+    return `<div class="clsrow">
+      <span class="clbadge" style="background:${L2.color}">${L2.icon}</span>
+      <span class="clname">${esc(T(L2))}</span>
+      <span class="clme">${mine}</span>
+      <span class="clbot">${theirs}</span>
+    </div>`;
+  }).join('');
+
   const ov = el('overlay');
-  ov.innerHTML = `<div class="sheet"><div class="card">
+  ov.innerHTML = `<div class="sheet"><div class="card endsheet">
     <div class="endhead"><div class="endface">${avatarSVG(bot)}</div>
       <div><h3>${titles[kind][0]}</h3><p style="margin:0">${esc(reasons[status.reason] || '')} — ${titles[kind][1]}</p></div>
     </div>
     ${line ? `<div class="quote">«${esc(line)}» <span>— ${esc(T(bot.name))}</span></div>` : ''}
-    <div class="tiles" style="margin:12px 0">
-      <div class="tile"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>${t('تقييمك','Your rating')}</span></div>
-      <div class="tile"><b>${S.rating}</b><span>${t('التقييم الجديد','New rating')}</span></div>
-      <div class="tile"><b>${G.blunders + G.mistakes}</b><span>${t('أخطاء','Mistakes')}</span></div>
+    <div class="accrow">
+      <div class="accbox me"><b>${myAcc == null ? '—' : myAcc + '%'}</b><span>${t('دقتك','Your accuracy')}</span></div>
+      <div class="accbox bot"><b>${botAcc == null ? '—' : botAcc + '%'}</b><span>${t('دقة الخصم','Opponent')}</span></div>
+      <div class="accbox rt"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>${t('تقييمك','Rating')} · ${S.rating}</span></div>
     </div>
-    <div class="btn-row">
+    ${clsRows ? `<div class="clstable">
+      <div class="clshead"><span></span><span>${t('انت','You')}</span><span>${t('الخصم','Bot')}</span></div>
+      ${clsRows}
+    </div>` : ''}
+    ${worst.length ? `<h4 class="wtitle">${worst.length > 1 ? t('أغلى غلطتين','The costliest moves') : t('أغلى غلطة','What cost you most')}</h4>
+      <div class="worst">${worst.map((w) => `<div class="wrow">
+        <div class="wmove"><b>${esc(w.san)}</b>${w.bestSan && !w.isBest ? ` <span>→ ${esc(w.bestSan)}</span>` : ''}</div>
+        <p>${esc(T(w.text))}</p>
+      </div>`).join('')}</div>` : `<p class="muted" style="font-size:12px">${t('مفيش غلطة كبيرة في اللعبة دي.','No big mistakes in this one.')}</p>`}
+    <div class="btn-row" style="margin-top:14px">
       <button class="btn alt" data-act="levels">${t('خصم تاني','Another opponent')}</button>
       <button class="btn" data-act="again">${t('نفس الخصم','Same opponent')}</button>
     </div>
@@ -277,9 +311,53 @@ function addHistory(san, facts) {
   if (!G || !facts) return;
   G.history.push({
     ply: G.sans.length, san, label: facts.label, text: facts.text,
-    bestSan: facts.bestSan, isBest: facts.isBest,
+    bestSan: facts.bestSan, isBest: facts.isBest, lossCp: facts.lossCp || 0,
+    scoreAfter: typeof facts.scoreAfter === 'number' ? facts.scoreAfter : 0, side: 'me',
   });
   saveGame();
+}
+
+// the opponent's moves get judged too, quietly, so the post-game summary is real
+let botJob = Promise.resolve();
+function addBotHistory(san, facts) {
+  if (!G || !facts) return;
+  G.botHistory = G.botHistory || [];
+  G.botHistory.push({ ply: G.sans.length, san, label: facts.label, text: facts.text, bestSan: facts.bestSan, isBest: facts.isBest, lossCp: facts.lossCp || 0, scoreAfter: typeof facts.scoreAfter === 'number' ? facts.scoreAfter : 0, side: 'bot' });
+}
+function queueBotAnalysis(st, mv, san) {
+  botJob = botJob
+    .then(() => coachFor(st, mv))
+    .then((f) => { if (f) addBotHistory(san, f); })
+    .catch(() => {});
+  return botJob;
+}
+
+// Accuracy the way Lichess measures it: each move costs win-percentage points,
+// and the drop in win chance is turned into an accuracy figure.
+// win% = 50 + 50 * (2 / (1 + e^(-0.00368208 * cp)) - 1)
+// acc  = 103.1668 * e^(-0.04354 * drop) - 3.1669
+const winPct = (cp) => {
+  const c = Math.max(-1200, Math.min(1200, cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * c)) - 1);
+};
+function accuracyOf(entries) {
+  const moves = (entries || []).filter((e) => typeof e.lossCp === 'number');
+  if (!moves.length) return null;
+  let sum = 0;
+  for (const e of moves) {
+    const after = typeof e.scoreAfter === 'number' ? e.scoreAfter : 0;
+    const before = after + (e.lossCp || 0);
+    const drop = Math.max(0, winPct(before) - winPct(after));
+    const acc = 103.1668 * Math.exp(-0.04354 * drop) - 3.1669;
+    sum += Math.max(0, Math.min(100, acc));
+  }
+  return Math.round(sum / moves.length);
+}
+
+function countLabels(entries) {
+  const out = {};
+  for (const e of entries || []) out[e.label] = (out[e.label] || 0) + 1;
+  return out;
 }
 
 function coachFor(st, m) {
@@ -334,6 +412,7 @@ async function playerMove(m) {
   renderMoveList();
   saveGame();
   G.thinking = false;
+  queueBotAnalysis(st2, mv, aiSan);
   const st3 = gameStatus(parseFEN(G.fen), G.keys);
   if (st3.over) { endGame(st3); return; }
   setStatus(inCheck(parseFEN(G.fen)) ? t('كش! دورك','Check! Your move') : t('دورك','Your move'));
@@ -1060,6 +1139,22 @@ function devAuto() {
       d.textContent = JSON.stringify({ worker: !!worker, werr: window.__workerError || null, plies: G ? G.sans.length : -1, over: G ? G.over : null, rating: S.rating, games: S.games.length, coach: (document.querySelector('.ctext') || {}).textContent });
       document.body.appendChild(d);
     }, 150);
+  }
+  if (q.has('fakeend')) {
+    setTimeout(() => {
+      G.history = [
+        { ply: 2, san: 'Qxf7+', label: 'blunder', text: { ar: '\u063a\u0644\u0637\u0629 \u0643\u0628\u064a\u0631\u0629', en: 'A blunder' }, bestSan: 'Bc4', isBest: false, lossCp: 420, side: 'me' },
+        { ply: 4, san: 'Nf3', label: 'best', text: { ar: '\u0623\u062d\u0633\u0646 \u0646\u0642\u0644\u0629', en: 'Best move' }, bestSan: 'Nf3', isBest: true, lossCp: 0, side: 'me' },
+        { ply: 6, san: 'd4', label: 'good', text: { ar: '\u0643\u0648\u064a\u0633\u0629', en: 'Good' }, bestSan: 'd4', isBest: true, lossCp: 18, side: 'me' },
+        { ply: 8, san: 'Bg5', label: 'mistake', text: { ar: '\u063a\u0644\u0637\u0629', en: 'Mistake' }, bestSan: 'Be2', isBest: false, lossCp: 190, side: 'me' },
+      ];
+      G.botHistory = [
+        { ply: 1, san: 'e5', label: 'good', text: { ar: '\u0643\u0648\u064a\u0633\u0629', en: 'Good' }, lossCp: 20, side: 'bot' },
+        { ply: 3, san: 'Nc6', label: 'inaccuracy', text: { ar: '\u0645\u0634 \u062f\u0642\u064a\u0642\u0629', en: 'Inaccuracy' }, lossCp: 90, side: 'bot' },
+        { ply: 5, san: 'Nf6', label: 'best', text: { ar: '\u0623\u0641\u0636\u0644 \u0646\u0642\u0644\u0629', en: 'Best move' }, lossCp: 0, side: 'bot' },
+      ];
+      endGame({ over: true, reason: 'checkmate', winner: 'w' });
+    }, 700);
   }
   if (q.has('sheet')) {
     const which = q.get('sheet');
