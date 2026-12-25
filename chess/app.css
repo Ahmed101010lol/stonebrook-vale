@@ -646,3 +646,13 @@ button.coach { border: 1px solid var(--line); width: 100%; cursor: pointer; font
 .mv.vd-inaccuracy { color: #f7c631; }
 .mv.vd-mistake { color: #e58f2a; }
 .mv.vd-blunder { color: #e0706c; }
+
+/* ---------- first screen ---------- */
+.gate { padding-top: 6px; }
+.gate-top { text-align: center; margin: 6px 0 14px; }
+.gate-mark { width: 62px; height: 62px; margin: 0 auto 10px; background: #3d6349; border-radius: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.gate-mark svg { width: 40px; height: 40px; }
+.gate-top h2 { margin: 0 0 6px; font-size: 23px; }
+.gate-top p { margin: 0; font-size: 12.5px; line-height: 1.6; color: #a8a49b; }
+
+.pill[hidden], .btn[hidden], button[hidden] { display: none !important; }

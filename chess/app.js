@@ -147,6 +147,13 @@ function ratingPill() {
   pill.innerHTML = ac
     ? `<span class="av" style="background:${ac.color}">${esc(ac.name.trim().slice(0, 1).toUpperCase())}</span><b>${S.rating}</b>`
     : `<b>${S.rating}</b><span class="av plus">+</span>`;
+  const ob = el('outBtn');
+  if (ob) {
+    ob.hidden = !ac;
+    ob.title = t('خروج من الحساب','Sign out');
+    ob.setAttribute('aria-label', ob.title);
+    ob.onclick = () => { AC.signOut(); reloadSave(); renderGate(); ratingPill(); };
+  }
   pill.title = ac ? ac.name : t('اعمل حساب','Create an account');
   pill.style.cursor = 'pointer';
   pill.onclick = () => go('account');
@@ -693,6 +700,7 @@ function go(route) {
 
 function render(route) {
   const r = route || 'home';
+  if (!AC.current() && !gateOff()) { renderGate(); return; }
   if (r === 'home') renderHome();
   else if (r === 'play') renderBots();
   else if (r === 'game') renderGame();
@@ -1096,6 +1104,63 @@ function askPin(ac, cb) {
   setTimeout(() => { try { el('pinIn').focus(); } catch (e) {} }, 60);
 }
 
+// ---------------- first screen: make an account or sign in ----------------
+function gateOff() {
+  const q = new URLSearchParams(location.search);
+  return q.has('dev') || q.has('noworker') || q.has('gateoff');
+}
+
+function renderGate() {
+  const tabs = el('tabbar');
+  if (tabs) tabs.innerHTML = '';
+  const nav = el('topnav');
+  if (nav) nav.innerHTML = '';
+  const list = AC.accounts();
+  el('screen').innerHTML = `<div class="screen gate">
+    <div class="gate-top">
+      <div class="gate-mark">${pieceSVG('n', 'w')}</div>
+      <h2>${t('أهلاً بيك','Welcome')}</h2>
+      <p>${t('اعمل حساب باسمك الأول، وتقييمك وماتشاتك ودروسك وكل حاجة هتتحفظ على الحساب ده. تقدر تعمل أكتر من حساب وتنقل بينهم في أي وقت.','Make your account first. Your rating, games, lessons and everything else are saved on it. You can keep more than one account and switch whenever you like.')}</p>
+    </div>
+    ${list.length ? `<div class="section-title"><h3>${t('ادخل على حساب موجود','Sign in to an account')}</h3></div>
+      <div class="acct-list">${list.map((a) => `<button class="acct-row" data-in="${a.id}">
+        ${avHTML(a)}
+        <span class="aname"><b>${esc(a.name)}</b><span>${AC.ratingOf(a.id) == null ? START_RATING : AC.ratingOf(a.id)} · ${t('تقييم','rating')}</span></span>
+        <span class="aarrow">${a.pin ? t('رمز','PIN') : '›'}</span>
+      </button>`).join('')}</div>` : ''}
+    <div class="section-title"><h3>${t('حساب جديد','New account')}</h3></div>
+    <div class="card acct-form">
+      <label class="fl"><span>${t('الاسم','Name')}</span><input id="gateName" maxlength="18" autocomplete="off" placeholder="${t('اكتب اسمك','Type your name')}"></label>
+      <div class="fl"><span>${t('اللون','Colour')}</span><div class="swatches">${AC.COLORS.map((c) => `<button class="sw${c === pickedColor ? ' on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div></div>
+      <label class="fl"><span>${t('رمز سري (اختياري)','PIN (optional)')}</span><input id="gatePin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+      <button class="btn" id="gateCreate">${t('اعمل الحساب وابدأ','Create account and start')}</button>
+      ${AC.hasLegacy() ? `<p class="muted small">${t('تقدمك الحالي هيتنقل على الحساب الجديد.','Your current progress moves into the new account.')}</p>` : ''}
+    </div>
+    <p class="note">${t('الحسابات بتتحفظ في المتصفح ده بس، لأن اللعبة شغالة من غير سيرفر. مفيش مزامنة بين الأجهزة، والرمز السري قفل على الجهاز ده مش حماية على النت.','Accounts are saved in this browser only. The game runs with no server, so nothing syncs between devices, and the PIN is a lock on this device rather than online security.')}</p>
+  </div>`;
+
+  el('screen').querySelectorAll('[data-in]').forEach((b) => b.onclick = () => {
+    const a = AC.byId(b.dataset.in);
+    if (!a) return;
+    if (a.pin) askPin(a, enterAccount);
+    else { AC.signIn(a.id); enterAccount(); }
+  });
+  el('screen').querySelectorAll('.sw').forEach((b) => b.onclick = () => {
+    pickedColor = b.dataset.c;
+    el('screen').querySelectorAll('.sw').forEach((x) => x.classList.remove('on'));
+    b.classList.add('on');
+  });
+  el('gateCreate').onclick = () => {
+    const name = (el('gateName').value || '').trim();
+    const pin = (el('gatePin').value || '').trim();
+    if (!name) { toast(t('اكتب اسم الأول','Write a name first')); el('gateName').focus(); return; }
+    if (pin && !/^[0-9]{4}$/.test(pin)) { toast(t('الرمز ٤ أرقام','The PIN is four digits')); return; }
+    AC.create({ name, color: pickedColor, pin: pin || null });
+    enterAccount();
+    toast(t('اتعمل الحساب','Account created'));
+  };
+}
+
 function renderAccount() {
   tabbar('home');
   const ac = AC.current();
@@ -1472,6 +1537,7 @@ function boot2() {
   if (sub) sub.textContent = t('اتعلم والعب على مستواك', 'Learn and play at your level');
   el('brandMark').innerHTML = pieceSVG('n', 'w');
   ratingPill();
+  if (!AC.current() && !gateOff()) { renderGate(); return; }
   const route = (location.hash || '#/home').replace('#/', '');
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
@@ -1483,6 +1549,7 @@ function boot2() {
 }
 
 window.addEventListener('hashchange', () => {
+  if (!AC.current() && !gateOff()) { renderGate(); return; }
   const route = (location.hash || '#/home').replace('#/', '');
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
@@ -1744,3 +1811,14 @@ function seedReplay() {
     }, Number(qw.get('wms') || 14000));
   }, 500);
 }
+
+// dev hook: walk the first screen for real (headless check only)
+if (new URLSearchParams(location.search).has('gatetest')) setTimeout(() => {
+  const nameEl = el('gateName');
+  if (!nameEl) { document.title = 'GATE missing:' + (document.querySelector('.screen') ? 'screen' : 'none'); return; }
+  nameEl.value = 'Ahmed';
+  el('gateCreate').click();
+  setTimeout(() => {
+    document.title = 'GATE after:' + (AC.current() ? AC.current().name : 'none') + '|' + (document.querySelector('.gate') ? 'gate' : 'home') + '|out:' + (el('outBtn') ? !el('outBtn').hidden : 'no');
+  }, 400);
+}, 700);
