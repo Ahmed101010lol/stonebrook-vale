@@ -1159,12 +1159,12 @@
       g.addColorStop(1, 'rgba(234,246,238,0.045)');
       cctx.fillStyle = g;
       cctx.fillRect(0, 0, W, H);
-      var n = Math.min(1100, Math.round((W * H) / 2400)); // hard cap on the cover
+      var n = Math.min(1500, Math.round((W * H) / 1500)); // hard cap on the cover
       cctx.fillStyle = '#ffffff';
       for (var i = 0; i < n; i++) {
         cctx.globalAlpha = 0.24 + Math.random() * 0.42;
         cctx.beginPath();
-        cctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.4 + 0.5, 0, 6.2832);
+        cctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.6 + 0.5, 0, 6.2832);
         cctx.fill();
       }
       cctx.globalAlpha = 1;
