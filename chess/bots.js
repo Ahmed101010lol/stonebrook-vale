@@ -111,6 +111,15 @@ const AV = {
 
 export const BOTS = [
   {
+    id: 'instinct', name: { ar: 'Instinct', en: 'Instinct' }, level: 7, face: 'instinct', style: 'assistant',
+    blurb: { ar: 'أنا، وأعلى تقييم في اللعبة. بحسب أعمق من أي حد، وبحاسب على كل قطعة سايبة، وبقولك رأيي في النقلة أول ما تلعبها.', en: 'Me, the highest rating in the game. I search deeper than anyone here, punish every loose piece, and tell you what I think of a move as soon as you play it.' },
+    say: { start: { ar: 'يلا بينا. أنا مش هسيب لك قطعة سايبة.', en: 'Let us go. I will not leave a loose piece alone.' }, win: { ar: 'قربت أوي. راجع النقلات اللي سبت فيها قطعة مكشوفة.', en: 'You were close. Look at the moves where you left a piece loose.' }, lose: { ar: 'كسبتني بجد. النقلة اللي عملتها كانت أحسن من اللي كنت متوقع.', en: 'You beat me properly. That was better than I expected.' } },
+    chat: {
+      ar: ['بحاسب على كل قطعة سايبة.', 'خد وقتك، أنا مش مستعجل.', 'النقلة دي بتفتح عليك ملكك.', 'شوف القطعة اللي مش محمية دي.', 'لو سبت الحصان ده كده هاخده.', 'الوسط بيتحكم في اللعبة.'],
+      en: ['I punish every loose piece.', 'Take your time, I am not in a hurry.', 'That move opens your king.', 'Look at the piece with nothing defending it.', 'Leave that knight there and I will take it.', 'The centre decides the game.'],
+    },
+  },
+  {
     id: 'salma', name: { ar: 'سلمى', en: 'Salma' }, level: 1, face: 'salma', style: 'random',
     blurb: { ar: 'لسه بتتعلم. بتسيب قطع كتير وبتفرح لما تاخد حاجة.', en: 'Still learning. Leaves pieces hanging and lights up when she wins one.' },
     say: { start: { ar: 'يلا نلعب! أنا لسه بتعلم.', en: 'Let’s play! I’m still learning.' }, win: { ar: 'كسبت؟! مش مصدقة نفسي.', en: 'I won?! I don’t believe it.' }, lose: { ar: 'مبروك! علمني إزاي عملتها.', en: 'Well done! Teach me how you did that.' } },
@@ -155,15 +164,6 @@ export const BOTS = [
     blurb: { ar: 'أقوى واحد. بيحسب ٥ نقلات قدام ومش بيرحم.', en: 'The strongest one. Looks five moves ahead and doesn’t let go.' },
     say: { start: { ar: 'الرقعة بتتكلم. اسمعها.', en: 'The board talks. Listen to it.' }, win: { ar: 'الدرس ده هتفتكره.', en: 'You’ll remember this lesson.' }, lose: { ar: 'أنت أحسن من اللي كنت متوقع.', en: 'You’re better than I expected.' } },
   },
-  {
-    id: 'instinct', name: { ar: 'المنسّق', en: 'Instinct' }, level: 6, face: 'instinct', style: 'assistant',
-    blurb: { ar: 'أنا. بلعب بجد، بحاسب على كل قطعة سايبة، وبقولك رأيي في النقلة أول ما تلعبها.', en: 'Me. I play it straight, punish loose pieces, and tell you what I think of a move as soon as you play it.' },
-    say: { start: { ar: 'يلا بينا. أنا مش هسيب لك قطعة سايبة.', en: 'Let us go. I will not leave a loose piece alone.' }, win: { ar: 'قربت أوي. راجع النقلات اللي سبت فيها قطعة مكشوفة.', en: 'You were close. Look at the moves where you left a piece loose.' }, lose: { ar: 'كسبتني بجد. النقلة اللي عملتها كانت أحسن من اللي كنت متوقع.', en: 'You beat me properly. That was better than I expected.' } },
-    chat: {
-      ar: ['بحاسب على كل قطعة سايبة.', 'خد وقتك، أنا مش مستعجل.', 'النقلة دي بتفتح عليك ملكك.', 'شوف القطعة اللي مش محمية دي.', 'لو سبت الحصان ده كده هاخده.', 'الوسط بيتحكم في اللعبة.'],
-      en: ['I punish every loose piece.', 'Take your time, I am not in a hurry.', 'That move opens your king.', 'Look at the piece with nothing defending it.', 'Leave that knight there and I will take it.', 'The centre decides the game.'],
-    },
-  },
 ];
 
 export const STYLE = {
@@ -182,7 +182,7 @@ export function botById(id) {
 
 // Search config for a bot: its level's strength plus its own character.
 export function botConfig(bot) {
-  const lv = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6 }[bot.level] || 3;
+  const lv = { 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7 }[bot.level] || 3;
   const base = {
     1: { depth: 1, noise: 400, random: 0.35, time: 200 },
     2: { depth: 1, noise: 150, random: 0.12, time: 300 },
@@ -190,12 +190,13 @@ export function botConfig(bot) {
     4: { depth: 3, noise: 25, random: 0, time: 1200 },
     5: { depth: 4, noise: 0, random: 0, time: 2200 },
     6: { depth: 5, noise: 0, random: 0, time: 3500 },
+    7: { depth: 6, noise: 0, random: 0, time: 2000 },
   }[lv];
   const fn = STYLES[bot.style];
   const cfg = { ...base, id: lv };
   if (fn) {
     cfg.bias = fn;
-    cfg.styleWindow = lv <= 2 ? 0 : lv === 3 ? 90 : lv === 4 ? 70 : 50;
+    cfg.styleWindow = lv <= 2 ? 0 : lv === 3 ? 90 : lv === 4 ? 70 : lv === 7 ? 22 : 50;
   }
   return cfg;
 }

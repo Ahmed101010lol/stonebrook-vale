@@ -658,3 +658,16 @@ button.coach { border: 1px solid var(--line); width: 100%; cursor: pointer; font
 .pill[hidden], .btn[hidden], button[hidden] { display: none !important; }
 
 .buildstamp { position: fixed; bottom: 2px; left: 6px; font-size: 9px; color: #6f6c66; letter-spacing: .02em; pointer-events: none; z-index: 5; }
+
+.bot-card.lv7 { border-color: rgba(27,172,166,.5); background: linear-gradient(180deg, rgba(27,172,166,.10), rgba(0,0,0,0)); }
+.bot-card.lv7 .bplay { background: #1baca6; box-shadow: 0 2px 0 #12746f; }
+.bot-card.lv7 .bname em { color: #6fd8d3; }
+
+/* ---------- match clock ---------- */
+.clk { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 14px; padding: 4px 9px; border-radius: 7px; background: #211f1c; color: #8b8884; letter-spacing: .02em; }
+.clk.ticking { background: #3a3733; color: #efeee9; }
+.clk.low { background: #5a2b2b; color: #ffd9d9; animation: clkPulse 1s infinite; }
+@keyframes clkPulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+.tc-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
+.tc { flex: 1 1 auto; padding: 9px 8px; border-radius: 9px; background: #2b2926; border: 1px solid rgba(255,255,255,.07); color: #cfc9bd; font-size: 12px; font-weight: 700; cursor: pointer; }
+.tc.on { background: #7fa650; color: #14180f; border-color: transparent; }

@@ -29,7 +29,7 @@ try {
   if (lq) setLang(lq);
 } catch (e) { /* no URL access */ }
 
-const LEVEL_ELO = { 1: 400, 2: 600, 3: 850, 4: 1100, 5: 1400, 6: 1750 };
+const LEVEL_ELO = { 1: 400, 2: 600, 3: 850, 4: 1100, 5: 1400, 6: 1750, 7: 2200 };
 const saveKeyNow = () => AC.saveKey(AC.currentId());
 const START_RATING = 400;
 
@@ -217,6 +217,62 @@ function pickPromotion(color, cb) {
 // ---------------- game ----------------
 let G = null;
 
+// ---------------- match clock ----------------
+let clockTimer = null;
+
+function stopClock() {
+  if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+}
+
+function fmtClock(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  const sec = total % 60;
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function paintClocks() {
+  const me = el('clkMe');
+  const bt = el('clkBot');
+  if (!G || !G.clock || !G.clock.tc) {
+    if (me) me.textContent = '';
+    if (bt) bt.textContent = '';
+    return;
+  }
+  if (me) {
+    me.textContent = fmtClock(G.clock.me);
+    me.classList.toggle('low', G.clock.me <= 20000);
+    me.classList.toggle('ticking', !G.over && parseFEN(G.fen).turn === 'w');
+  }
+  if (bt) {
+    bt.textContent = fmtClock(G.clock.bot);
+    bt.classList.toggle('low', G.clock.bot <= 20000);
+    bt.classList.toggle('ticking', !G.over && parseFEN(G.fen).turn === 'b');
+  }
+}
+
+function startClock() {
+  stopClock();
+  if (!G || !G.clock || !G.clock.tc || G.over) { paintClocks(); return; }
+  G.clock.at = Date.now();
+  clockTimer = setInterval(() => {
+    if (!G || G.over || !G.clock || !G.clock.tc) { stopClock(); return; }
+    const now = Date.now();
+    const dt = now - G.clock.at;
+    G.clock.at = now;
+    const mine = parseFEN(G.fen).turn === 'w';
+    const side = mine ? 'me' : 'bot';
+    G.clock[side] = Math.max(0, G.clock[side] - dt);
+    paintClocks();
+    if (G.clock[side] <= 0) {
+      stopClock();
+      endGame({ over: true, reason: 'time', winner: mine ? 'b' : 'w' });
+    }
+  }, 250);
+  paintClocks();
+}
+
+
 function boardEl() {
   const h = el('boardHost');
   return h && h.__board ? h.__board : null;
@@ -225,9 +281,11 @@ function boardEl() {
 function newGame(botId) {
   sfx('start');
   const bot = botById(botId);
+  const tc = typeof S.tc === 'number' ? S.tc : 10; // minutes; 0 = untimed
   G = {
     bot: bot.id, level: bot.level, fen: START_FEN, keys: [], sans: [], last: null,
     over: false, blunders: 0, mistakes: 0, moves: 0, history: [], botHistory: [], coach: null, thinking: false,
+    clock: { tc, me: tc * 60000, bot: tc * 60000, at: Date.now() },
   };
   saveGame();
   go('game');
@@ -237,7 +295,7 @@ function saveGame() {
   if (!G) { S.game = null; save(); return; }
   S.game = {
     bot: G.bot, level: G.level, sans: G.sans.slice(), blunders: G.blunders, mistakes: G.mistakes,
-    history: G.history.slice(-60),
+    history: G.history.slice(-60), clock: G.clock ? { ...G.clock } : null,
   };
   save();
 }
@@ -259,6 +317,7 @@ function restoreGame() {
     bot: bot.id, level: bot.level, fen: toFEN(st), keys, sans: g.sans.slice(), last: null, over: false,
     blunders: g.blunders || 0, mistakes: g.mistakes || 0, moves: g.sans.length,
     history: g.history || [], botHistory: [], coach: null,
+    clock: g.clock ? { ...g.clock, at: Date.now() } : null,
   };
   const status = gameStatus(st, keys);
   G.over = status.over;
@@ -267,19 +326,21 @@ function restoreGame() {
 }
 
 async function endGame(status) {
+  stopClock();
   G.over = true;
   G.status = status;
   S.game = null;
-  const playerWon = status.reason === 'checkmate' && status.winner === 'w';
-  const score = playerWon ? 1 : status.reason === 'checkmate' ? 0 : 0.5;
+  const playerWon = status.winner === 'w';
+  const score = status.winner === 'w' ? 1 : status.winner === 'b' ? 0 : 0.5;
   const delta = eloChange(score, G.level);
   const bot = botById(G.bot);
-  const result = playerWon ? 'win' : status.reason === 'checkmate' ? 'loss' : 'draw';
+  const result = playerWon ? 'win' : status.winner === 'b' ? 'loss' : 'draw';
   sfx(result === 'win' ? 'win' : result === 'loss' ? 'loss' : 'draw');
   S.games.push({
     bot: bot.id, level: G.level, result, delta, rating: S.rating, blunders: G.blunders,
     mistakes: G.mistakes, plies: G.sans.length, at: Date.now(), reason: status.reason,
     sans: G.sans.slice(),
+    tc: G.clock ? G.clock.tc : 0,
     hist: (G.history || []).map((h) => ({ ply: h.ply, san: h.san, label: h.label, text: h.text, bestSan: h.bestSan, lossCp: h.lossCp })),
   });
   // keep the full move lists on the recent games only, so storage stays small
@@ -301,6 +362,7 @@ async function endGame(status) {
     fifty: t('٥٠ نقلة من غير أخذ ولا بيدق اتحرك','Fifty moves with no capture and no pawn move'),
     repetition: t('نفس الوضع اتكرر ٣ مرات','The same position came up three times'),
     material: t('القطع مش كفاية لكش مات','Not enough material left to mate'),
+    time: t('الوقت خلص','Out of time'),
   };
   const kind = result;
   const line = bot.say && T(bot.say[kind === 'win' ? 'lose' : kind === 'loss' ? 'win' : 'lose']);
@@ -555,12 +617,14 @@ function renderGame() {
     <div class="playerbar" id="barOpp">
       <div class="avatar opp">${avatarSVG(bot)}</div>
       <div class="pinfo"><b>${esc(T(bot.name))}</b><span>${opp} · ${T(STYLE[bot.style]) || ''}</span></div>
+      <span class="clk" id="clkBot"></span>
       <div class="captured">${oppCap.map((t) => pieceSVG(t, 'w')).join('')}${adv < 0 ? `<span class="adv">+${-adv}</span>` : ''}</div>
     </div>
     <div class="boardwrap" id="boardHost"></div>
     <div class="playerbar" id="barMe">
       <div class="avatar me">${t('أ','A')}</div>
       <div class="pinfo"><b>${t('أنت','You')}</b><span id="turnState">${t('دورك','Your move')}</span></div>
+      <span class="clk" id="clkMe"></span>
       <div class="captured">${myCap.map((t) => pieceSVG(t, 'b')).join('')}${adv > 0 ? `<span class="adv">+${adv}</span>` : ''}</div>
     </div>
     </div>
@@ -576,7 +640,7 @@ function renderGame() {
     <div class="actions">
       <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>${t('تراجع','Undo')}</button>
       <button class="btn alt small" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/></svg>${t('مساعدة','Hint')}</button>
-      <button class="btn alt small" id="watchBtn">${G.watch ? t('وقّف','Stop') : t('المنسّق يلعب بدالك','Assistant plays')}</button>
+      <button class="btn alt small" id="watchBtn">${G.watch ? t('وقّف','Stop') : t('يلعب بدالك','Plays for you')}</button>
       <button class="btn alt small" id="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4h9l-1 3h6l-2 5 2 5h-7l-1-3H5"/></svg>${t('استسلم','Resign')}</button>
     </div>
     <button class="btn ghost small" id="openCoach"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1-5a8 8 0 1 1 17-6z"/></svg>${t('افتح المدرب','Open the coach')}</button>
@@ -592,6 +656,7 @@ function renderGame() {
     onPromote: pickPromotion,
   });
   renderMoveList();
+  startClock();
   setStatus(G.over ? '' : G.thinking ? t('بيفكر…','Thinking…') : t('دورك','Your move'));
   el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm(t('تسيب اللعبة وتغيّر الخصم؟','Leave this game and change opponent?'))) return; } go('play'); };
   el('watchBtn').onclick = toggleWatch;
@@ -769,6 +834,7 @@ function wire() {
   el('screen').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   el('screen').querySelectorAll('[data-lesson]').forEach((b) => b.onclick = () => go('lesson/' + b.dataset.lesson));
   el('screen').querySelectorAll('[data-drill]').forEach((b) => b.onclick = () => go('drill/' + b.dataset.drill));
+  el('screen').querySelectorAll('[data-tc]').forEach((b) => b.onclick = () => { S.tc = Number(b.dataset.tc); save(); renderBots(); });
   el('screen').querySelectorAll('[data-bot]').forEach((b) => b.onclick = () => newGame(b.dataset.bot));
   el('screen').querySelectorAll('[data-tac]').forEach((b) => b.onclick = () => go('tactic/' + b.dataset.tac));
 }
@@ -783,7 +849,8 @@ function renderBots() {
   }
   el('screen').innerHTML = `<div class="screen">
     <div class="section-title"><h3>${t('اختار اللي تلعب ضده','Choose your opponent')}</h3><span class="pill">${t('تقييمك','Your rating')} <b>${S.rating}</b></span></div>
-    <p class="lead">${t('كل واحد ليه أسلوب مختلف. الأسهل فوق، والأقوى تحت خالص.','Everyone plays differently. Easiest at the top, strongest at the bottom.')}</p>
+    <div class="tc-row">${[3, 5, 10, 30, 0].map((m) => `<button class="tc${(typeof S.tc === 'number' ? S.tc : 10) === m ? ' on' : ''}" data-tc="${m}">${m ? m + ' ' + t('دقيقة','min') : t('بدون وقت','Untimed')}</button>`).join('')}</div>
+    <p class="lead">${t('فوق خالص أنا — أعلى تقييم في اللعبة وأصعب خصم. بعد كده الأسهل فوق والأقوى تحت.','I sit at the top: the highest rating here and the hardest opponent. Below me, easiest first, strongest last.')}</p>
     <div class="bot-grid">${BOTS.map((b) => {
       const elo = LEVEL_ELO[b.level];
       const r = rec[b.id];
@@ -1358,7 +1425,7 @@ function renderReplay(i) {
     <div class="game-main">
       <div class="playerbar">
         <div class="avatar opp">${avatarSVG(bot)}</div>
-        <div class="pinfo"><b>${esc(T(bot.name))}</b><span>${T(STYLE[bot.style]) || ''} · ${g.sans.length} ${t('نقلة','moves')}</span></div>
+        <div class="pinfo"><b>${esc(T(bot.name))}</b><span>${T(STYLE[bot.style]) || ''} · ${g.sans.length} ${t('نقلة','moves')}${g.tc ? ` · ${g.tc} ${t('دقيقة','min')}` : ''}</span></div>
         <span class="rtag ${rt.cls}">${esc(T(rt))}</span>
       </div>
       <div class="boardwrap" id="boardHost"></div>
@@ -1521,7 +1588,7 @@ window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise
 initWorker();
 
 // ---------------- build stamp + self-update ----------------
-const BUILD = 'v9';
+const BUILD = 'v11';
 const BUILD_KEY = 'chess.build.seen';
 
 function stampBuild() {
@@ -1849,6 +1916,16 @@ function seedReplay() {
       document.title = 'REP open moves:' + mv + ' step:' + (document.getElementById('repStep') || {}).textContent;
     }, 300);
   }, 400);
+  if (qw.has('clocktest')) setTimeout(() => {
+    try { localStorage.clear(); } catch (e) {}
+    reloadSave();
+    newGame(qw.get('bot') || 'salma');
+    G.clock = { tc: 1, me: 2000, bot: 2000, at: Date.now() };
+    renderGame();
+    setTimeout(() => {
+      document.title = 'CLOCK ' + (G ? (G.over ? 'over:' + ((G.status && G.status.reason) || '') : 'running:' + fmtClock(G.clock.me) + '/' + fmtClock(G.clock.bot)) : 'none');
+    }, Number(qw.get('cms') || 6000));
+  }, 500);
   if (qw.has('watch')) setTimeout(() => {
     try { localStorage.clear(); } catch (e) {}
     reloadSave();
