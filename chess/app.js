@@ -635,9 +635,9 @@ function renderBots() {
       return `<button class="bot-card lv${b.level}" data-bot="${b.id}">
         <div class="bf">${avatarSVG(b)}</div>
         <div class="bi">
-          <div class="bname"><b>${esc(b.name)}</b><em>${elo}</em></div>
+          <div class="bname"><b>${esc(T(b.name))}</b><em>${elo}</em></div>
           <div class="brow">${T(STYLE[b.style]) || ''} · ${fit}</div>
-          <p>${esc(b.blurb)}</p>
+          <p>${esc(T(b.blurb))}</p>
           ${r ? `<div class="brec">${r.w} ${t('كسب','won')} · ${r.d} ${t('تعادل','Draw')} · ${r.l} ${t('خسر','lost')}</div>` : ''}
         </div>
         <span class="bplay">${t('العب','Play')}</span>
