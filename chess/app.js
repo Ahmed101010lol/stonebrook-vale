@@ -11,8 +11,16 @@ import { BOTS, botById, botConfig, avatarSVG, STYLE } from './bots.js';
 import { t, p as T, pl, getLang, isAr, setLang, toggleLang } from './i18n.js';
 import { mountBoard } from './board.js';
 import { TACTICS } from './tactics.js';
+import { sfx, moveSound, verdictSound, isMuted, toggleMute, unlock } from './sound.js';
 
 const LESSONS = [...LESSONS1, ...LESSONS2];
+
+// sound: one small click for every real button, and the first tap unlocks audio
+document.addEventListener('pointerdown', () => unlock(), { once: true });
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+  if (btn && btn.id !== 'sndBtn') sfx('tap');
+}, true);
 
 // the language can also come from the URL, before anything renders
 try {
@@ -130,6 +138,14 @@ function tabbar(active) {
 
 function ratingPill() {
   el('ratingPill').innerHTML = `⭐ <b>${S.rating}</b>`;
+  const sb = el('sndBtn');
+  if (sb) {
+    const on = !isMuted();
+    sb.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>${on ? '<path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M16 9l5 6"/><path d="M21 9l-5 6"/>'}</svg>`;
+    sb.title = on ? t('اقفل الصوت','Mute') : t('شغّل الصوت','Unmute');
+    sb.setAttribute('aria-label', sb.title);
+    sb.onclick = () => { toggleMute(); ratingPill(); };
+  }
   const b = el('langBtn');
   if (b) {
     b.textContent = isAr() ? 'EN' : 'عربي';
@@ -181,6 +197,7 @@ function boardEl() {
 }
 
 function newGame(botId) {
+  sfx('start');
   const bot = botById(botId);
   G = {
     bot: bot.id, level: bot.level, fen: START_FEN, keys: [], sans: [], last: null,
@@ -232,6 +249,7 @@ async function endGame(status) {
   const delta = eloChange(score, G.level);
   const bot = botById(G.bot);
   const result = playerWon ? 'win' : status.reason === 'checkmate' ? 'loss' : 'draw';
+  sfx(result === 'win' ? 'win' : result === 'loss' ? 'loss' : 'draw');
   S.games.push({
     bot: bot.id, level: G.level, result, delta, rating: S.rating, blunders: G.blunders,
     mistakes: G.mistakes, plies: G.sans.length, at: Date.now(), reason: status.reason,
@@ -377,6 +395,7 @@ async function playerMove(m) {
   G.sans.push(san);
   const bd = boardEl();
   if (bd) bd.setFen(fen1, G.last, m);
+  sfx(moveSound(san));
   G.fen = fen1;
   renderMoveList();
   saveGame();
@@ -408,6 +427,7 @@ async function playerMove(m) {
   G.sans.push(aiSan);
   const bd2 = boardEl();
   if (bd2) bd2.setFen(fen2, G.last, mv);
+  sfx(moveSound(aiSan));
   G.fen = fen2;
   renderMoveList();
   saveGame();
@@ -437,6 +457,7 @@ function showCoach(f, m) {
   G.coach = f;
   if (f.label === 'blunder') G.blunders++;
   else if (f.label === 'mistake') G.mistakes++;
+  sfx(verdictSound(f.label));
   G.moves++;
   saveGame();
   const card = el('coach');
