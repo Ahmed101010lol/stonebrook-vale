@@ -19,7 +19,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  // RoKit's page and its downloads live under /rokit/ and are versioned by query string.
+  // Leave them to the network so a new build is never served from the app cache.
+  if (url.origin === self.location.origin && url.pathname.includes('/rokit/')) return;
   if (request.mode === 'navigate') {
+    // Only the game's own page is the app shell. Another page in scope must not
+    // overwrite the cached shell (that would show the wrong page offline).
+    if (url.pathname !== new URL('./', self.location.href).pathname) return;
     event.respondWith(
       fetch(request).then((response) => {
         const copy = response.clone();
