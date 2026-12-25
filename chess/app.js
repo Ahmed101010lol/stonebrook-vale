@@ -1391,9 +1391,11 @@ function renderAccount() {
 async function watchTurn() {
   if (!G || !G.watch || G.over) return;
   const st = parseFEN(G.fen);
+  if (G.thinking) { setTimeout(watchTurn, 500); return; }
   if (st.turn !== 'w') { setTimeout(watchTurn, 450); return; }
   setStatus(t('المنسّق بيلعب بدالك…','The assistant is playing your side…'));
-  const r = await ask('ai', { fen: G.fen, level: 6, style: 'solid' });
+  // his side is played at full Instinct strength: the same level as the 2200 opponent
+  const r = await ask('ai', { fen: G.fen, level: 7, style: 'assistant' });
   if (!G || !G.watch || G.over) return;
   const st2 = parseFEN(G.fen);
   const mv = legalMoves(st2).find((x) => r.move && x.from === r.move.from && x.to === r.move.to && (x.promo || '') === (r.move.promo || ''));
@@ -1402,6 +1404,7 @@ async function watchTurn() {
   await playerMove(mv);
   if (G && !G.over) toast(t('المنسّق لعب ', 'The assistant played ') + san, 1400);
   if (G && G.watch && !G.over) setTimeout(watchTurn, 550);
+  else if (G && G.watch && G.over) G.watch = false;
 }
 
 function toggleWatch() {
@@ -1749,7 +1752,7 @@ window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise
 initWorker();
 
 // ---------------- build stamp + self-update ----------------
-const BUILD = 'v14';
+const BUILD = 'v15';
 const BUILD_KEY = 'chess.build.seen';
 
 function stampBuild() {
@@ -2097,13 +2100,14 @@ function seedReplay() {
     try { localStorage.clear(); } catch (e) {}
     reloadSave();
     newGame(qw.get('bot') || 'instinct');
+    if (qw.has('wclock')) { G.clock = { tc: 1, me: Number(qw.get('wclock')) || 20000, bot: Number(qw.get('wclock')) || 20000, at: Date.now() }; renderGame(); }
     setTimeout(() => { if (G) { G.watch = true; watchTurn(); } }, 800);
     setTimeout(() => {
       if (G) G.watch = false;
       const d = document.createElement('pre');
       d.id = 'watchout';
       d.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;background:#000;color:#0f0;font:10px monospace;padding:2px';
-      d.textContent = 'WATCH:' + JSON.stringify({ plies: G ? G.sans.length : -1, over: G ? G.over : null, watch: G ? !!G.watch : null, sans: G ? G.sans.slice(0, 8).join(' ') : '' });
+      d.textContent = 'WATCH:' + JSON.stringify({ plies: G ? G.sans.length : -1, over: G ? G.over : null, watch: G ? !!G.watch : null, games: S.games.length, last: S.games.length ? S.games[S.games.length - 1].result : null, sans: G ? G.sans.slice(0, 8).join(' ') : '' });
       document.body.appendChild(d);
       document.title = 'WATCH ' + (G ? G.sans.length : -1);
     }, Number(qw.get('wms') || 14000));
