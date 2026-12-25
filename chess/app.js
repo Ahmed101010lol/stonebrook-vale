@@ -361,7 +361,7 @@ function endGame(status) {
     <h3>${titles[kind][0]}</h3>
     <p>${esc(reasons[status.reason] || '')} — ${titles[kind][1]}</p>
     <div class="tiles" style="margin-bottom:14px">
-      <div class="tile"><b>${delta > 0 ? '+' : ''}${delta}</b><span>تقييمك</span></div>
+      <div class="tile"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>تقييمك</span></div>
       <div class="tile"><b>${S.rating}</b><span>التقييم الجديد</span></div>
       <div class="tile"><b>${G.blunders + G.mistakes}</b><span>أخطاء</span></div>
     </div>
@@ -876,6 +876,10 @@ function renderStats() {
 // ---------------- boot ----------------
 initWorker();
 
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+
 function boot() {
   el('brandMark').innerHTML = pieceSVG('n', 'w');
   ratingPill();
@@ -928,6 +932,24 @@ function devAuto() {
       d.textContent = JSON.stringify({ worker: !!worker, werr: window.__workerError || null, plies: G ? G.sans.length : -1, over: G ? G.over : null, rating: S.rating, games: S.games.length, coach: (document.querySelector('.ctext') || {}).textContent });
       document.body.appendChild(d);
     }, 150);
+  }
+  if (q.has('sheet')) {
+    const which = q.get('sheet');
+    if (which === 'promo') setTimeout(() => pickPromotion('w', () => {}), 400);
+    if (which === 'end') setTimeout(() => { G.blunders = 2; G.mistakes = 1; endGame({ over: true, reason: 'checkmate', winner: 'w' }); }, 400);
+  }
+  if (q.has('solved')) {
+    const lid = q.get('solved');
+    setTimeout(() => {
+      if (!L || L.lesson.id !== lid) { go('lesson/' + lid); }
+      setTimeout(() => {
+        if (!L) return;
+        const pz = L.lesson.puzzles[0];
+        const st = parseFEN(pz.fen);
+        const mv = findMove(st, pz.solution);
+        if (mv) checkPuzzle(mv, pz.solution, pz);
+      }, 500);
+    }, 200);
   }
   if (q.has('measure')) {
     setTimeout(() => {
