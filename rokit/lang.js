@@ -140,6 +140,10 @@ window.ROKIT_I18N = {
       opt.setAttribute('lang', code);
       select.appendChild(opt);
     }
+    if (select.options.length) {
+      var bar = select.parentNode;
+      if (bar && bar.className.indexOf('langbar') >= 0) bar.className += ' on';
+    }
     select.addEventListener('change', function () {
       remember(select.value);
       apply(select.value);
