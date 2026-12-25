@@ -10,6 +10,7 @@ import { LESSONS2 } from './lessons2.js';
 import { BOTS, botById, botConfig, avatarSVG, STYLE } from './bots.js';
 import { t, p as T, pl, getLang, isAr, setLang, toggleLang } from './i18n.js';
 import { mountBoard } from './board.js';
+import { TACTICS } from './tactics.js';
 
 const LESSONS = [...LESSONS1, ...LESSONS2];
 
@@ -30,6 +31,7 @@ const defaults = () => ({
   lessons: {},
   puzzles: {},
   drills: {},
+  tactics: {},
   game: null,
 });
 
@@ -141,6 +143,7 @@ function rerender() {
   ratingPill();
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
+  if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 }
@@ -558,6 +561,7 @@ function render(route) {
   else if (r === 'game') renderGame();
   else if (r === 'learn') renderLessons();
   else if (r === 'stats') renderStats();
+  else if (r === 'tactics') renderTactics();
   ratingPill();
 }
 
@@ -614,6 +618,7 @@ function wire() {
   el('screen').querySelectorAll('[data-lesson]').forEach((b) => b.onclick = () => go('lesson/' + b.dataset.lesson));
   el('screen').querySelectorAll('[data-drill]').forEach((b) => b.onclick = () => go('drill/' + b.dataset.drill));
   el('screen').querySelectorAll('[data-bot]').forEach((b) => b.onclick = () => newGame(b.dataset.bot));
+  el('screen').querySelectorAll('[data-tac]').forEach((b) => b.onclick = () => go('tactic/' + b.dataset.tac));
 }
 
 function renderBots() {
@@ -661,6 +666,12 @@ function renderLessons() {
         <div class="tag">${esc(T(l.tag))}</div>
       </button>`;
     }).join('')}
+    <div class="section-title" style="margin-top:8px"><h3>${t('مكتبة التكتيكات','Tactics library')}</h3><a href="#/tactics">${t('افتحها','Open')}</a></div>
+    <button class="lesson-row next" data-tac="${TACTICS[0].id}">
+      <div class="num">${TACTICS.length}</div>
+      <div class="ltxt"><b>${t('تسعة أنماط تكتيكية','Nine tactical patterns')}</b><span>${t('شوكة، تثبيت، التفاف، كشف، كش مزدوج، ومات الصف الأخير — كل واحد بلوح وألغاز.','Fork, pin, skewer, discovered attack, double check, back-rank and more — each with a board and puzzles.')}</span></div>
+      <div class="tag">${t('جديد','New')}</div>
+    </button>
     <div class="section-title" style="margin-top:8px"><h3>${t('تدريبات','Practice')}</h3></div>
     <div class="tiles">
       ${DRILL_CATEGORIES.map((c) => `<button class="tile" data-drill="${c.id}"><b>${c.id === 'mate' ? '♛' : c.id === 'fork' ? '♞' : c.id === 'pin' ? '♝' : c.id === 'win' ? '♜' : '★'}</b><span>${esc(T(c.name))}</span></button>`).join('')}
@@ -880,6 +891,97 @@ function renderStats() {
   </div>`;
 }
 
+// ---------------- tactics library ----------------
+function tacticsDone() {
+  return TACTICS.filter((c) => (S.tactics[c.id] || {}).solved >= c.puzzles.length).length;
+}
+
+function renderTactics() {
+  tabbar('learn');
+  el('screen').innerHTML = `<div class="screen">
+    <div class="section-title"><h3>${t('مكتبة التكتيكات','Tactics library')}</h3><span class="pill">${tacticsDone()} / ${TACTICS.length}</span></div>
+    <p class="lead">${t('كل نمط لوحده، مش لازم تمشي بالترتيب. افتح أي واحد واتمرن عليه.','One pattern at a time, in any order you like. Open any card and drill it.')}</p>
+    <div class="tac-grid">${TACTICS.map((c) => {
+      const done = (S.tactics[c.id] || {}).solved || 0;
+      return `<button class="tac-card" data-tac="${c.id}">
+        <div class="ticon">${c.icon}</div>
+        <div class="tmeta">
+          <b>${esc(T(c.name))}</b>
+          <p>${esc(T(c.idea))}</p>
+        </div>
+        <div class="tgo">${done}/${c.puzzles.length}</div>
+      </button>`;
+    }).join('')}</div>
+  </div>`;
+  wire();
+}
+
+let TK = null;
+
+function renderTactic(id) {
+  tabbar('learn');
+  const card = TACTICS.find((c) => c.id === id);
+  if (!card) { go('tactics'); return; }
+  TK = { card, i: 0, tries: 0 };
+  const done = (S.tactics[card.id] || {}).solved || 0;
+  el('screen').innerHTML = `<div class="screen">
+    <div class="section-title"><a href="#/tactics">‹ ${t('المكتبة','Library')}</a><span class="pill">${done}/${card.puzzles.length}</span></div>
+    <div class="tac-head">
+      <div class="ticon big">${card.icon}</div>
+      <h2>${esc(T(card.name))}</h2>
+    </div>
+    <div class="lesson-head"><div class="body"><p>${esc(T(card.idea))}</p></div></div>
+    <div class="task" id="tacTask">${esc(T(card.demo.task))}</div>
+    <div class="boardwrap" id="tacDemo"></div>
+    <div class="btn-row"><button class="btn ghost small" id="tacReset">${t('رجّع الرقعة','Reset the board')}</button></div>
+    <div class="section-title"><h3>${t('دورك:','Your turn:')} ${esc(puzzleTitle(card.puzzles[0].goal))}</h3><span class="pill" id="tacCount">1 ${t('من','of')} ${card.puzzles.length}</span></div>
+    <div class="task" id="tacPuz"></div>
+    <div class="boardwrap" id="tacHost"></div>
+    <div class="btn-row"><button class="btn alt small" id="tacHint">${t('تلميح','Hint')}</button><button class="btn alt small" id="tacAgain">${t('من الأول','From the start')}</button></div>
+  </div>`;
+  const demo = el('tacDemo');
+  demo.__board = mountBoard(demo, { fen: card.demo.fen, mode: 'moves', onMove: () => {} });
+  el('tacReset').onclick = () => demo.__board.reset();
+  el('tacHint').onclick = () => { const pz = card.puzzles[TK.i]; el('tacPuz').className = 'task'; el('tacPuz').textContent = T(pz.hint); };
+  el('tacAgain').onclick = () => setupTacticPuzzle();
+  setupTacticPuzzle();
+  wire();
+}
+
+function setupTacticPuzzle() {
+  const card = TK.card;
+  const pz = card.puzzles[TK.i];
+  TK.tries = 0;
+  const host = el('tacHost');
+  if (!host) return;
+  el('tacCount').textContent = `${TK.i + 1} ${t('من','of')} ${card.puzzles.length}`;
+  const task = el('tacPuz');
+  task.className = 'task';
+  task.textContent = t('دورك. جرب النقلة اللي انت شايفها.','Your turn. Try the move you have in mind.');
+  host.__board = mountBoard(host, {
+    fen: pz.fen,
+    mode: 'play',
+    onMove: (m) => {
+      const st = parseFEN(pz.fen);
+      if (puzzleOk(st, m, pz.goal)) {
+        task.className = 'task ok';
+        task.textContent = `${t('صح!','Correct!')} ${T(pz.why)}`;
+        const rec = S.tactics[card.id] || { solved: 0 };
+        if (TK.i >= rec.solved) rec.solved = TK.i + 1;
+        S.tactics[card.id] = rec;
+        save();
+        if (TK.i < card.puzzles.length - 1) setTimeout(() => { TK.i++; setupTacticPuzzle(); }, 1600);
+        else setTimeout(() => { task.textContent = t('خلصت النمط ده. جرّب واحد تاني من المكتبة.','Pattern done. Try another one from the library.'); }, 1400);
+      } else {
+        TK.tries++;
+        task.className = 'task bad';
+        task.textContent = TK.tries >= 2 ? `${t('مش دي.','Not that one.')} ${T(pz.hint)}` : t('مش دي، جرّب تاني.','Not that one. Try again.');
+        setTimeout(() => { if (el('tacHost')) el('tacHost').__board.reset(pz.fen); }, 700);
+      }
+    },
+  });
+}
+
 // ---------------- boot ----------------
 window.__errs = [];
 window.addEventListener('error', (e) => window.__errs.push(String((e && e.message) || e)));
@@ -906,6 +1008,7 @@ function boot2() {
   const route = (location.hash || '#/home').replace('#/', '');
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
+  if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } render('game'); return; }
   render(route || 'home');
 }
@@ -914,6 +1017,7 @@ window.addEventListener('hashchange', () => {
   const route = (location.hash || '#/home').replace('#/', '');
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
+  if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 });
