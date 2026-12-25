@@ -30,8 +30,11 @@
     window.rokitXmasInWindow = inWindow;
     if (inWindow()) {
       document.documentElement.classList.add('xmas');
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', '#0a1310');
+      // the meta tag is further down the head, so it is not there yet
+      document.addEventListener('DOMContentLoaded', function () {
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', '#0a1310');
+      });
     }
   })();
 </script>
