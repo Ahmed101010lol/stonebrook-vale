@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RoKit 2.7.0 — نزّل الإكستنشن</title>
+<title>RoKit 2.9.0 — نزّل الإكستنشن</title>
 <meta name="description" content="RoKit، إكستنشن Chrome بيعدّل شكل موقع روبلوكس ويزوّد سيرفرات وتريدات وإحصائيات. نزّل النسخة 2.7.0 وخطوات التركيب.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 2.7.0">
+<meta property="og:title" content="RoKit 2.9.0">
 <meta property="og:description" content="إكستنشن Chrome لموقع روبلوكس: 12 ثيم، خلفية من جهازك، سيرفرات بصور اللاعبين، تريدات، وإحصائيات.">
 <meta property="og:image" content="RoKit-cover.png">
 <link rel="icon" href="icon128.png" type="image/png">
@@ -192,6 +192,13 @@
   .btn--ghost:hover { background: #232830; border-color: #3a424c; }
 
   .btn svg { flex: none; }
+
+  .dl-note {
+    position: relative;
+    margin-top: 14px;
+    max-width: 560px;
+    text-align: center;
+  }
 
   /* ---------- sections ---------- */
 
@@ -510,19 +517,20 @@
     <div class="glow" aria-hidden="true"></div>
     <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v2.7.0</span></span>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v2.9.0</span></span>
     <p class="tag">كل حاجة الإكستنشن بيعملها، وكل ملفاته، في صفحة واحدة تفتحها من الكمبيوتر.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-2.7.0.zip</span>
-        <span class="dl-meta"><span id="dl-size">95 كيلوبايت</span> · Chrome 116 أو أحدث</span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-2.9.0.zip</span>
+        <span class="dl-meta"><span id="dl-size">113 كيلوبايت</span> · Chrome 116 أو أحدث</span>
         <span class="dl-meta">آخر تحديث: <span id="dl-date">25 ديسمبر 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-2.7.0.zip">
-        نزّل النسخة <span id="btn-ver">2.7.0</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-2.9.0.zip">
+        نزّل النسخة <span id="btn-ver">2.9.0</span>
       </a>
     </div>
+    <p class="hint dl-note">صفوف اللاعبين جوه السيرفرات وقايمة أصحابك بتحتاج تكون مسجّل دخول في روبلوكس عشان تطلع فيها بيانات. لو مش مسجّل، هتشوف آخر حاجة متخزنة أو خانة فاضية.</p>
   </header>
 
   <section class="group">
@@ -544,7 +552,7 @@
           <span class="dot">·</span>
           <a href="RoKit-cover.png" download="RoKit-cover.png">نزّل الغلاف</a>
         </p>
-        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">2.7.0</span>. حاجات كتير اتغيّرت بعد الفيديو: السيرفرات بقت صف لكل سيرفر بصور اللاعبين، والخلفية بقت تاب لوحدها، والأزرار اتقللت.</p>
+        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">2.9.0</span>. حاجات كتير اتغيّرت بعد الفيديو: السيرفرات بقت صف لكل سيرفر بصور اللاعبين، والخلفية بقت تاب لوحدها، والأزرار اتقللت.</p>
       </div>
     </div>
   </section>
@@ -618,7 +626,11 @@
       </div>
       <div class="feat">
         <span class="feat-name">Server list</span>
-        <span class="feat-desc">صف لكل سيرفر زي صفحة روبلوكس بالظبط: صور اللاعبين اللي جواه، البينج بلونه، العدد، وزرار دخول. وفوقهم: Rejoin آخر سيرفر، وJoin لصاحبك، وأقل بينج.</span>
+        <span class="feat-desc">صف لكل سيرفر: سكين اللاعبين اللي جواه، الصحة، البينج، الـFPS، والعدد. 5 أنواع ترتيب، صفوف بتتفتح فيها الـID وأزرار نسخ، pin وhide، ودخول من لانشر روبلوكس نفسه عشان البوردة تفضل مفتوحة.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Friends in game</span>
+        <span class="feat-desc">تشوف مين من أصحابك جوه اللعبة اللي انت فيها، وتدخل سيرفره بضغطة، مع تنبيه اختياري.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Trade auto-decline</span>
@@ -626,7 +638,7 @@
       </div>
       <div class="feat">
         <span class="feat-name">Robux converter</span>
-        <span class="feat-desc">سعر أي حاجة بالجنيه، purchase rate قصاد DevEx.</span>
+        <span class="feat-desc">محفظة في الشريط فوق بالدولار بـ3 أسعار رسمية، وتحويل في الاتجاهين، وقيمة بالدولار جانب كل سعر.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Profile stats</span>
@@ -651,6 +663,27 @@
     <p class="hint">Every version, newest first. Each entry is one line in the list below, so the next build gets one more entry on top.</p>
     <!-- New version: copy one <li class="log-item"> block and put it at the top of this list. -->
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.9.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Request caching with backoff: each game's server list is cached for 2 minutes, one gate per endpoint family backs off from 45 seconds to 15 minutes on a 429, and nothing polls while the tab is hidden.</li>
+          <li>Server browser: player skins, a health score, ping, FPS and a capacity meter, five sorts, expandable rows with the server ID, pin and hide, and rejoin last server.</li>
+          <li>Robux wallet in the top bar with three honest rates and a converter, plus a dollar value on every price.</li>
+          <li>Game page stats with quick join (random, smallest, newest, best ping), friends in the current game with one-click join and optional alerts, and an outfit cost calculator.</li>
+          <li>Joins go through Roblox's own launcher, so the page never navigates and the panel stays open.</li>
+          <li>8-step guided tour, Arabic UI, and report-a-bug that saves on the device and only sends if you paste your own webhook.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.8.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Ronexus merge, part one: its mechanics ported into RoKit's own renderer, so themes, button styles, density and the custom background all still apply.</li>
+          <li>Robux wallet pill next to Roblox's counter, with three rates and a two-way converter.</li>
+          <li>Dollar badge on every price, and a quick-join strip on the game page.</li>
+          <li>Server browser rebuilt around player skins (resolved from Roblox's anonymous player tokens), health, ping, FPS, a capacity meter, five sorts and expandable rows.</li>
+          <li>Join through Roblox's own launcher so the page never navigates; pin and hide per server.</li>
+        </ul>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">2.7.0</span><span class="log-date">December 25, 2026</span></div>
         <ul class="log-notes">
@@ -726,7 +759,7 @@
   </section>
 
   <footer class="closing">
-    RoKit <span id="foot-ver">2.7.0</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
+    RoKit <span id="foot-ver">2.9.0</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
   </footer>
 
 </main>
