@@ -738,7 +738,7 @@
       var node = document.getElementById(id);
       if (node && text) node.textContent = text;
     }
-    fetch('version.json', { cache: 'no-store' })
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('no version.json'); return res.json(); })
       .then(function (v) {
         if (!v || !v.version) return;
@@ -752,7 +752,8 @@
         var btn = document.getElementById('dl-btn');
         if (btn) {
           btn.setAttribute('download', 'RoKit-' + v.version + '.zip');
-          if (v.file) btn.setAttribute('href', v.file);
+          // cache-busting query so a service worker or CDN can never serve the previous build
+          if (v.file) btn.setAttribute('href', v.file + '?v=' + encodeURIComponent(v.version));
         }
         document.title = 'RoKit ' + v.version + ' \u2014 \u0646\u0632\u0651\u0644 \u0627\u0644\u0625\u0643\u0633\u062a\u0646\u0634\u0646';
       })
