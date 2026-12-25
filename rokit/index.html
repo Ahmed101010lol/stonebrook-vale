@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="ar">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,12 +39,13 @@
     }
   })();
 </script>
-<title>RoKit 3.1.7 — نزّل الإكستنشن</title>
-<meta name="description" content="RoKit، إكستنشن Chrome بيعدّل شكل موقع روبلوكس ويزوّد سيرفرات وتريدات وإحصائيات. نزّل النسخة 2.7.0 وخطوات التركيب.">
+<title>RoKit 3.1.8 — download the extension</title>
+<meta name="description" content="RoKit is a Chrome extension that reshapes the Roblox site and adds servers, trades and stats. Download version 3.1.7 and the install steps.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 3.1.7">
-<meta property="og:description" content="إكستنشن Chrome لموقع روبلوكس: 12 ثيم، خلفية من جهازك، سيرفرات بصور اللاعبين، تريدات، وإحصائيات.">
+<meta property="og:title" content="RoKit 3.1.8">
+<meta property="og:description" content="A Chrome extension for the Roblox site: themes, your own background, servers with player skins, trades and stats.">
 <meta property="og:image" content="RoKit-cover.png">
+<script src="lang.js" defer></script>
 <link rel="icon" href="icon128.png" type="image/png">
 <link rel="apple-touch-icon" href="icon128.png">
 <style>
@@ -84,6 +85,40 @@
     flex-direction: column;
     gap: 52px;
   }
+
+  /* ---------- language bar ---------- */
+
+  .langbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin: -18px 0 -34px;
+  }
+
+  .langbar label {
+    font-size: 12px;
+    color: #6b747e;
+  }
+
+  .langbar select {
+    font: inherit;
+    font-size: 13px;
+    color: #e8eaed;
+    background: #121418;
+    border: 1px solid #23272e;
+    border-radius: 9px;
+    padding: 6px 10px;
+    max-width: 190px;
+    cursor: pointer;
+  }
+
+  .langbar select:hover { border-color: #2f353d; }
+
+  html.xmas .langbar label { color: #9dc2ac; }
+  html.xmas .langbar select { background: #12301f; border-color: #1f4a30; color: #eaf6ee; }
+
+  html[dir="rtl"] body { font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif; }
 
   /* ---------- hero ---------- */
 
@@ -431,8 +466,7 @@
     font-weight: 600;
     color: #e8eaed;
     letter-spacing: -0.01em;
-    direction: ltr;
-    text-align: right;
+    text-align: start;
   }
 
   .feat-desc {
@@ -443,7 +477,7 @@
 
   /* ---------- changelog ---------- */
 
-  .log-group { text-align: left; }
+  .log-group { text-align: start; }
 
   .log {
     list-style: none;
@@ -491,7 +525,7 @@
 
   .log-notes {
     margin: 0;
-    padding-left: 18px;
+    padding-inline-start: 18px;
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -760,6 +794,11 @@
 <body>
 <main class="wrap">
 
+  <div class="langbar">
+    <label for="lang" data-i18n="langLabel">Language</label>
+    <select id="lang" autocomplete="off"></select>
+  </div>
+
   <header class="hero">
     <div class="glow" aria-hidden="true"></div>
     <div class="hero-marks">
@@ -782,149 +821,176 @@
       <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
     </div>
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.1.7</span></span>
-    <p class="tag">كل حاجة الإكستنشن بيعملها، وكل ملفاته، في صفحة واحدة تفتحها من الكمبيوتر.</p>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.1.8</span></span>
+    <p class="tag" data-i18n="tag">Everything the extension does, and every file it ships, on one page you open on your computer.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.1.7.zip</span>
-        <span class="dl-meta"><span id="dl-size">192 كيلوبايت</span> · Chrome 111 أو أحدث</span>
-        <span class="dl-meta">آخر تحديث: <span id="dl-date">25 ديسمبر 2026</span></span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.1.8.zip</span>
+        <span class="dl-meta"><span id="dl-size">201 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
+        <span class="dl-meta"><span data-i18n="updated">Last updated:</span> <span id="dl-date">December 25, 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.1.7.zip">
-        نزّل النسخة <span id="btn-ver">3.1.7</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.1.8.zip">
+        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.1.8</span>
       </a>
     </div>
-    <p class="hint dl-note">صفوف اللاعبين جوه السيرفرات بتطلع عادي من غير تسجيل دخول، لأنها بيانات عامة. اللي محتاج تسجيل دخول في روبلوكس هو رصيد المحفظة وقايمة أصحابك.</p>
-    <p class="hint dl-note">البادج اللي جنب الاسم معناه إن الشخص ده في لستة RoKit، واللستة ملف <a href="marks.json"><span dir="ltr">marks.json</span></a> على الصفحة دي، وفيها تاريخ إضافة كل واحد، والرقم اللي جنب البادج بيعدّ من التاريخ ده.</p>
+    <p class="hint dl-note" data-i18n="note1">Player rows inside servers load without signing in, because they are public data. What needs a Roblox sign-in is your wallet balance and your friends list.</p>
+    <p class="hint dl-note"><span data-i18n="note2a">The badge beside a name means that person is on the RoKit list, and the list is the</span> <a href="marks.json"><span dir="ltr">marks.json</span></a> <span data-i18n="note2b">file on this page: it holds the date each person was added, and the number next to the badge counts from that date.</span></p>
   </header>
 
   <section class="group">
     <div class="group-head">
-      <p class="group-label">برومو</p>
-      <h2 class="group-title">الفيديو</h2>
+      <p class="group-label" data-i18n="videoLabel">Promo</p>
+      <h2 class="group-title" data-i18n="videoTitle">The video</h2>
     </div>
     <div class="video">
       <video class="player" controls playsinline preload="metadata" poster="RoKit-cover.png">
         <source src="RoKit-promo.mp4" type="video/mp4">
-        المتصفح مش بيشغّل الفيديو، تقدر تنزّله من اللينك تحت.
+        <span data-i18n="videoFallback">Your browser cannot play the video; download it from the link below.</span>
       </video>
       <div class="video-side">
-        <p class="factline">33 ثانية · <span dir="ltr">1080×1920</span> · صوت إنجليزي</p>
-        <p class="body-text">فيديو البرومو: بيلف على السكين والثيمات والخلفية والسيرفرات والتريدات والبروفايل، وكله crop حقيقي من الإكستنشن نفسه. الكابشنز محروقة في الصورة، والصوت راجل أمريكي بيقدّم البرودكت.</p>
-        <a class="btn btn--primary btn--wide" href="RoKit-promo.mp4" download="RoKit-promo.mp4">نزّل الفيديو</a>
+        <p class="factline"><span data-i18n="videoFactA">33 seconds ·</span> <span dir="ltr">1080×1920</span> <span data-i18n="videoFactB">· English audio</span></p>
+        <p class="body-text" data-i18n="videoBody">The promo video walks through the skin, the themes, the background, servers, trades and the profile, and all of it is a real crop of the extension itself. Captions are burned in, and an American voice introduces the product.</p>
+        <a class="btn btn--primary btn--wide" href="RoKit-promo.mp4" download="RoKit-promo.mp4"><span data-i18n="dlVideo">Download the video</span></a>
         <p class="links">
-          <a href="RoKit-promo.mp4" target="_blank" rel="noopener">افتح الفيديو في تاب</a>
+          <a href="RoKit-promo.mp4" target="_blank" rel="noopener" data-i18n="openTab">Open the video in a tab</a>
           <span class="dot">·</span>
-          <a href="RoKit-cover.png" download="RoKit-cover.png">نزّل الغلاف</a>
+          <a href="RoKit-cover.png" download="RoKit-cover.png" data-i18n="dlCover">Download the cover</a>
         </p>
-        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">3.1.7</span>. الشكل والشغل اتغيّروا بعد الفيديو كتير، فاللي في الصفحة دي هو الأحدث.</p>
+        <p class="hint"><span data-i18n="videoNoteA">The video was recorded on version 2.4.0, and the zip above is version</span> <span id="hint-ver">3.1.8</span><span data-i18n="videoNoteB">. The look and the work changed a lot after the video, so what is on this page is the newest.</span></p>
       </div>
     </div>
   </section>
 
   <section class="group">
     <div class="group-head">
-      <p class="group-label">خطوة بخطوة</p>
-      <h2 class="group-title">تركيبه في Chrome</h2>
+      <p class="group-label" data-i18n="stepsLabel">Step by step</p>
+      <h2 class="group-title" data-i18n="stepsTitle">Install in Chrome</h2>
     </div>
     <ol class="steps">
       <li class="step">
         <span class="num">1</span>
         <div class="step-body">
-          <span class="step-title">نزّل الـzip وفك ضغطه</span>
-          <span class="step-desc">من فوق، وبعدها فك الضغط في فولدر ثابت على الكمبيوتر. متنقلوش بعد كده، Chrome بيقرأ منه على طول.</span>
+          <span class="step-title" data-i18n="s1t">Download the zip and unpack it</span>
+          <span class="step-desc" data-i18n="s1d">From above, then unpack it into a fixed folder on your computer. Do not move it afterwards; Chrome reads from it every time.</span>
         </div>
       </li>
       <li class="step">
         <span class="num">2</span>
         <div class="step-body">
-          <span class="step-title">افتح صفحة الإكستنشنز</span>
-          <span class="step-desc">اكتب في شريط العنوان: <code>chrome://extensions</code></span>
+          <span class="step-title" data-i18n="s2t">Open the extensions page</span>
+          <span class="step-desc"><span data-i18n="s2dA">Type this in the address bar:</span> <code>chrome://extensions</code></span>
         </div>
       </li>
       <li class="step">
         <span class="num">3</span>
         <div class="step-body">
-          <span class="step-title">شغّل Developer mode</span>
-          <span class="step-desc">المفتاح في أعلى يمين الصفحة.</span>
+          <span class="step-title" data-i18n="s3t">Turn on Developer mode</span>
+          <span class="step-desc" data-i18n="s3d">The switch at the top right of the page.</span>
         </div>
       </li>
       <li class="step">
         <span class="num">4</span>
         <div class="step-body">
-          <span class="step-title">دوس Load unpacked</span>
-          <span class="step-desc">واختار الفولدر اللي فكيته، اللي جواه <code>manifest.json</code>.</span>
+          <span class="step-title" data-i18n="s4t">Press Load unpacked</span>
+          <span class="step-desc"><span data-i18n="s4dA">and pick the folder you unpacked, the one with</span> <code>manifest.json</code> <span data-i18n="s4dB">inside.</span></span>
         </div>
       </li>
       <li class="step">
         <span class="num">5</span>
         <div class="step-body">
-          <span class="step-title">افتح roblox.com</span>
-          <span class="step-desc">الـpanel هيظهر من التولبار، ومن نفس الصفحة كمان.</span>
+          <span class="step-title" data-i18n="s5t">Open roblox.com</span>
+          <span class="step-desc" data-i18n="s5d">The panel appears from the toolbar, and from the page itself too.</span>
         </div>
       </li>
     </ol>
-    <p class="hint">لما تنزّل نسخة جديدة بعدين: بدّل الفولدر، وبعدها دوس Reload على كارت RoKit في صفحة الإكستنشنز.</p>
+    <p class="hint" data-i18n="stepsHint">When you download a new version later: replace the folder, then press Reload on the RoKit card in the extensions page.</p>
   </section>
 
   <section class="group">
     <div class="group-head">
-      <p class="group-label">جوه الإكستنشن</p>
-      <h2 class="group-title">بيعمل إيه</h2>
+      <p class="group-label" data-i18n="featLabel">Inside the extension</p>
+      <h2 class="group-title" data-i18n="featTitle">What it does</h2>
     </div>
     <div class="feats">
       <div class="feat">
         <span class="feat-name">Robux wallet</span>
-        <span class="feat-desc">محفظة في الشريط فوق بالدولار بـ3 أسعار رسمية، تحويل في الاتجاهين، وقيمة بالدولار جانب كل سعر.</span>
+        <span class="feat-desc" data-i18n="f1d">A wallet in the top bar with the dollar at three official rates, conversion both ways, and a dollar value beside every price.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Server browser</span>
-        <span class="feat-desc">صف لكل سيرفر: سكين اللاعبين، الصحة، البينج، الـFPS، والسعة. 7 أنواع ترتيب وفلاتر، صفوف بتتفتح فيها أزرار نسخ، pin وhide، ودخول من لانشر روبلوكس نفسه.</span>
+        <span class="feat-desc" data-i18n="f2d">One row per server: player skins, health, ping, FPS and capacity. 7 sort orders and filters, rows that open with copy buttons, pin and hide, and joining straight from Roblox's own launcher.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Friends in game</span>
-        <span class="feat-desc">تشوف أصحابك اللي جوه اللعبة، وتدخل سيرفرهم بضغطة.</span>
+        <span class="feat-desc" data-i18n="f3d">See which friends are inside the game, and join their server in one click.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Game page stats</span>
-        <span class="feat-desc">إحصائيات اللعبة مع دخول سريع: عشوائي، أصغر سيرفر، أفضل بينج، وكل السيرفرات.</span>
+        <span class="feat-desc" data-i18n="f4d">Game stats with a quick join: random, smallest server, best ping, and every server.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Outfit cost</span>
-        <span class="feat-desc">تحسب تكلفة أي أوتفيت بالروبلوكس وبالدولار قبل ما تشتريه.</span>
+        <span class="feat-desc" data-i18n="f5d">Work out what an outfit costs in Robux and in dollars before you buy it.</span>
       </div>
       <div class="feat">
         <span class="feat-name">13 theme packs</span>
-        <span class="feat-desc">13 باك ثيم، كل واحد بيغيّر الموقع والبوردة مع بعض.</span>
+        <span class="feat-desc" data-i18n="f6d">13 theme packs, each one restyling the site and the panel together.</span>
       </div>
       <div class="feat">
         <span class="feat-name">6 languages</span>
-        <span class="feat-desc">ست لغات في الواجهة، منها العربي.</span>
+        <span class="feat-desc" data-i18n="f7d">Six languages in the interface, Arabic among them.</span>
       </div>
       <div class="feat">
         <span class="feat-name">8-page tour</span>
-        <span class="feat-desc">جولة 8 صفحات بتوريك البوردة خطوة خطوة.</span>
+        <span class="feat-desc" data-i18n="f8d">An 8-page tour that walks you through the panel step by step.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Rate-limit safe</span>
-        <span class="feat-desc">طلبات روبلوكس بتتخزن وتستنى لما تهدى (من 45 ثانية لـ15 دقيقة)، والصفوف القديمة بتفضل معروضة بتاريخها بدل ما الصفحة تفضى.</span>
+        <span class="feat-desc" data-i18n="f9d">Roblox requests are cached and held until things calm down (from 45 seconds to 15 minutes), and old rows stay on screen with their date instead of the page going empty.</span>
       </div>
       <div class="feat">
         <span class="feat-name">Bug report</span>
-        <span class="feat-desc">زرار بلاغ بيحفظ على جهازك، ومش بيبعت حاجة إلا لو انت حطيت ويب هوك بتاعك.</span>
+        <span class="feat-desc" data-i18n="f10d">A report button that saves to your machine, and sends nothing unless you set your own webhook.</span>
       </div>
     </div>
   </section>
 
-  <section class="group log-group" id="changelog" dir="ltr" lang="en">
+  <section class="group log-group" id="changelog">
     <div class="group-head">
-      <p class="group-label">Updates</p>
-      <h2 class="group-title">Changelog</h2>
+      <p class="group-label" data-i18n="logLabel">Updates</p>
+      <h2 class="group-title" data-i18n="logTitle">Changelog</h2>
     </div>
-    <p class="hint">Every version, newest first. Each entry is one line in the list below, so the next build gets one more entry on top.</p>
-    <!-- New version: copy one <li class="log-item"> block and put it at the top of this list. -->
+    <p class="hint" data-i18n="logHint">Every version, newest first. Each entry is one line in the list below, so the next build gets one more entry on top.</p>
+    <!-- New version: copy one <li class="log-item"> block and put it at the top of this list.
+         The entries themselves are always English, whatever language the page is in. -->
+    <div dir="ltr" lang="en">
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">3.1.8</span><span class="log-date">December 25, 2026</span></div>
+        <div class="log-groups">
+          <div>
+            <p class="log-sub log-sub--add">Added</p>
+            <ul class="log-notes">
+              <li>A side panel on game pages with Social, showing which of your friends are in this game, and Codes, your own saved codes per game with copy and delete.</li>
+              <li>A short written line about the page you are on, labelled RoKit says.</li>
+              <li>Right-to-left layout for Arabic.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--design">Design</p>
+            <ul class="log-notes">
+              <li>The whole panel rebuilt: flat surfaces, offset shadows on primary buttons, an indicator bar on the active nav row, underline tabs, larger radii, one spacing rhythm, and content that arrives in order with a reduced-motion path.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--fix">Fixed</p>
+            <ul class="log-notes">
+              <li>Carried forward from 3.1.7: the day chip, the white-on-white notes, the page theme surviving a reload, and one mark row per name.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">3.1.7</span><span class="log-date">December 25, 2026</span></div>
         <div class="log-groups">
@@ -1120,43 +1186,13 @@
         </ul>
       </li>
     </ol>
+    </div>
   </section>
 
   <footer class="closing">
-    RoKit <span id="foot-ver">3.1.7</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
+    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.1.8</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
   </footer>
-
 </main>
-<script>
-  // Everything version-specific lives in version.json. To ship a new build:
-  // replace RoKit-latest.zip, edit version.json, add a changelog entry above.
-  (function () {
-    function set(id, text) {
-      var node = document.getElementById(id);
-      if (node && text) node.textContent = text;
-    }
-    fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
-      .then(function (res) { if (!res.ok) throw new Error('no version.json'); return res.json(); })
-      .then(function (v) {
-        if (!v || !v.version) return;
-        set('ver-pill', 'v' + v.version);
-        set('btn-ver', v.version);
-        set('hint-ver', v.version);
-        set('foot-ver', v.version);
-        set('dl-name', 'RoKit-' + v.version + '.zip');
-        if (v.size_kb) set('dl-size', v.size_kb + ' \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a');
-        if (v.date_label) set('dl-date', v.date_label);
-        var btn = document.getElementById('dl-btn');
-        if (btn) {
-          btn.setAttribute('download', 'RoKit-' + v.version + '.zip');
-          // cache-busting query so a service worker or CDN can never serve the previous build
-          if (v.file) btn.setAttribute('href', v.file + '?v=' + encodeURIComponent(v.version));
-        }
-        document.title = 'RoKit ' + v.version + ' \u2014 \u0646\u0632\u0651\u0644 \u0627\u0644\u0625\u0643\u0633\u062a\u0646\u0634\u0646';
-      })
-      .catch(function () { /* static fallback already in the markup */ });
-  })();
-</script>
 <canvas class="xmas-snow" id="snow-cover" aria-hidden="true"></canvas>
 <canvas class="xmas-snow" id="snow-fall" aria-hidden="true"></canvas>
 <script>
