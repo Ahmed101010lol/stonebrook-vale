@@ -1,14 +1,15 @@
 // Search worker: keeps the board responsive while the engine thinks.
 import { parseFEN, legalMoves } from './engine.js';
 import { think, LEVELS } from './ai.js';
+import { botConfig } from './bots.js';
 import { analyzeMove } from './coach.js';
 
 self.onmessage = (ev) => {
-  const { id, type, fen, level, move } = ev.data || {};
+  const { id, type, fen, level, style, move } = ev.data || {};
   try {
     const st = parseFEN(fen);
     if (type === 'ai') {
-      const cfg = LEVELS.find((l) => l.id === level) || LEVELS[1];
+      const cfg = botConfig({ level: level || 3, style: style || '' });
       const r = think(st, cfg);
       self.postMessage({ id, move: r.move, score: r.score });
     } else if (type === 'coach') {

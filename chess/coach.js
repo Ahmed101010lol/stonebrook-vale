@@ -1,6 +1,6 @@
 // Move coach: judges the player's move with a real search and says why, in plain Arabic.
-import { legalMoves, makeMove, moveToSAN, inCheck, sqName, colorOf, attacksFrom, kingSquare } from './engine.js';
-import { think, MATE } from './ai.js';
+import { legalMoves, makeMove, moveToSAN, inCheck, sqName, colorOf, attacksFrom, isAttacked, kingSquare } from './engine.js';
+import { think, MATE, findMateInOne } from './ai.js';
 
 export const PIECE_AR = { P: 'البيدق', N: 'الحصان', B: 'الفيل', R: 'الرخ', Q: 'الوزير', K: 'الملك' };
 export const PIECE_BARE = { P: 'بيدق', N: 'حصان', B: 'فيل', R: 'رخ', Q: 'وزير', K: 'ملك' };
@@ -134,6 +134,13 @@ export function puzzleOk(st, move, goal) {
   if (goal === 'castle') return move.flag === 'castleK' || move.flag === 'castleQ';
   if (goal === 'promo') return !!move.promo;
   if (goal === 'capture') return !!move.cap;
+  if (goal === 'center') return ['d4', 'e4', 'd5', 'e5'].includes(sqName(move.to)) && !move.cap;
+  if (goal === 'develop') {
+    const piece = st.board[move.from];
+    if (!piece || !'NB'.includes(piece.toUpperCase())) return false;
+    const home = st.turn === 'w' ? [57, 58, 61, 62] : [1, 2, 5, 6];
+    return home.includes(move.from) && !home.includes(move.to);
+  }
   if (goal === 'win') {
     const score = -think(after, { depth: 2, noise: 0, random: 0, time: 500 }).score;
     return score >= 150;
@@ -233,4 +240,61 @@ function explain(st, move, f) {
     text += ` الأحسن كان ${f.bestSan}.`;
   }
   return text;
+}
+
+
+// Pieces of the side to move that are attacked and not defended.
+function loosePieces(st) {
+  const me = st.turn;
+  const them = me === 'w' ? 'b' : 'w';
+  const out = [];
+  for (let sq = 0; sq < 64; sq++) {
+    const p = st.board[sq];
+    if (!p || colorOf(p) !== me) continue;
+    if (p.toUpperCase() === 'K') continue;
+    if (isAttacked(st, sq, them) && !isAttacked(st, sq, me)) out.push({ sq, type: p.toUpperCase() });
+  }
+  return out;
+}
+
+// What to look at right now. Facts from the position only, no guessing.
+export function advice(st, opts = {}) {
+  const me = st.turn;
+  const them = me === 'w' ? 'b' : 'w';
+  const tips = [];
+  const moves = legalMoves(st);
+
+  if (inCheck(st)) {
+    tips.push({ kind: 'urgent', text: 'أنت في كش. لازم ترد دلوقتي: حرّك الملك، أو حط قطعة في الطريق، أو خد القطعة اللي بتكش.' });
+  }
+  const mate = findMateInOne(st, moves);
+  if (mate) tips.push({ kind: 'good', text: `فيه كش مات في نقلة واحدة: ${moveToSAN(st, mate)}.` });
+
+  const loose = loosePieces(st);
+  if (loose.length) {
+    const p = loose[0];
+    tips.push({ kind: 'warn', text: `${PIECE_AR[p.type]} بتاعك على ${sqName(p.sq)} مكشوف ومش محمي — الخصم يقدر ياخده.` });
+  }
+  const free = hangingPiece(st, them);
+  if (free && free.net >= 150) {
+    tips.push({ kind: 'good', text: `${PIECE_AR[free.captured.toUpperCase()]} الخصم على ${sqName(free.move.to)} ممكن تكسبه بالـ${PIECE_BARE[free.attacker.toUpperCase()]}.` });
+  }
+
+  const backRank = me === 'w' ? [56, 57, 58, 59, 60, 61, 62, 63] : [0, 1, 2, 3, 4, 5, 6, 7];
+  const homeMinors = backRank.filter((sq) => {
+    const p = st.board[sq];
+    return p && colorOf(p) === me && 'NB'.includes(p.toUpperCase());
+  }).length;
+  const castleRight = (st.castling || '').match(me === 'w' ? /[KQ]/ : /[kq]/);
+  if (st.full <= 12 && homeMinors >= 2) {
+    tips.push({ kind: 'idea', text: 'لسه فيه قطع في مكانها. طلّع الحصان والفيل بدري عشان يدخلوا اللعب.' });
+  } else if (st.full <= 14 && castleRight) {
+    tips.push({ kind: 'idea', text: 'الملك لسه في النص. التبييت بيحميه وبيطلّع الرخ.' });
+  }
+
+  if (!tips.length) {
+    const r = opts.suggest === false ? null : think(st, { depth: 2, noise: 0, random: 0, time: 500 });
+    if (r && r.move) tips.push({ kind: 'idea', text: `مفيش حاجة مستعجلة. أحسن نقلة عندك دلوقتي: ${moveToSAN(st, r.move)}.` });
+  }
+  return tips.slice(0, 4);
 }

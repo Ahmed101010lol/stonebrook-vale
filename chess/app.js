@@ -3,9 +3,14 @@ import {
   gameStatus, positionKey, sqName, nameToSq, colorOf, inCheck, kingSquare,
 } from './engine.js';
 import { LEVELS, think } from './ai.js';
-import { analyzeMove, LABELS, PIECE_AR, PIECE_BARE, tacticTags, puzzleOk } from './coach.js';
+import { analyzeMove, advice, LABELS, PIECE_AR, PIECE_BARE, tacticTags, puzzleOk } from './coach.js';
 import { pieceSVG, pieceInner, PIECE_ORDER } from './pieces.js';
-import { LESSONS, DRILL_CATEGORIES } from './lessons.js';
+import { LESSONS as LESSONS1, DRILL_CATEGORIES } from './lessons.js';
+import { LESSONS2 } from './lessons2.js';
+import { BOTS, botById, botConfig, avatarSVG, STYLE_AR } from './bots.js';
+import { mountBoard } from './board.js';
+
+const LESSONS = [...LESSONS1, ...LESSONS2];
 
 const LEVEL_ELO = { 1: 400, 2: 600, 3: 850, 4: 1100, 5: 1400, 6: 1750 };
 const SAVE = 'chess.save.v1';
@@ -46,6 +51,7 @@ let worker = null;
 let seq = 0;
 const waiting = new Map();
 function initWorker() {
+  if (new URLSearchParams(location.search).has('noworker')) { worker = null; return; }
   try {
     worker = new Worker('./worker.js', { type: 'module' });
     worker.onmessage = (ev) => {
@@ -63,7 +69,8 @@ function ask(type, payload) {
       try {
         if (type === 'ai') {
           const st = parseFEN(payload.fen);
-          const r = think(st, LEVELS.find((l) => l.id === payload.level) || LEVELS[1]);
+          const cfg = botConfig({ level: payload.level || 3, style: payload.style || '' });
+          const r = think(st, cfg);
           resolve({ move: r.move, score: r.score });
           return;
         }
@@ -125,165 +132,7 @@ function topnav(active) {
 }
 
 // ---------------- board ----------------
-const SQ = 100;
-
-function boardSVG(fen, view) {
-  const st = parseFEN(fen);
-  const sel = view.sel, moves = view.moves || [], last = view.last, hint = view.hint;
-  const showCheck = view.showCheck;
-  let out = `<svg class="bsvg" viewBox="-30 0 830 830" preserveAspectRatio="xMidYMid meet">`;
-  for (let r = 0; r < 8; r++) {
-    for (let f = 0; f < 8; f++) {
-      const light = (r + f) % 2 === 0;
-      out += `<rect x="${f * SQ}" y="${r * SQ}" width="${SQ}" height="${SQ}" fill="${light ? '#ebecd0' : '#779556'}"/>`;
-    }
-  }
-  // coordinates in the gutter outside the board
-  for (let r = 0; r < 8; r++) {
-    out += `<text x="-8" y="${r * SQ + 56}" text-anchor="end" font-size="18" font-weight="700" fill="#8b8884" font-family="system-ui,sans-serif">${8 - r}</text>`;
-  }
-  for (let f = 0; f < 8; f++) {
-    out += `<text x="${f * SQ + 50}" y="822" text-anchor="middle" font-size="18" font-weight="700" fill="#8b8884" font-family="system-ui,sans-serif">${'abcdefgh'[f]}</text>`;
-  }
-  if (last) {
-    for (const sq of last) {
-      const r = sq >> 3, f = sq & 7;
-      out += `<rect x="${f * SQ}" y="${r * SQ}" width="${SQ}" height="${SQ}" fill="#ffff33" opacity=".38"/>`;
-    }
-  }
-  if (sel >= 0) {
-    const r = sel >> 3, f = sel & 7;
-    out += `<rect x="${f * SQ}" y="${r * SQ}" width="${SQ}" height="${SQ}" fill="#ffff33" opacity=".55"/>`;
-  }
-  const k = kingSquare(st, st.turn);
-  if (showCheck && k >= 0 && inCheck(st)) {
-    const r = k >> 3, f = k & 7;
-    out += `<circle cx="${f * SQ + 50}" cy="${r * SQ + 50}" r="46" fill="#ff3b30" opacity=".55"/>`;
-  }
-  for (const m of moves) {
-    const r = m.to >> 3, f = m.to & 7;
-    const cx = f * SQ + 50, cy = r * SQ + 50;
-    if (m.cap) out += `<circle cx="${cx}" cy="${cy}" r="42" fill="none" stroke="#1b1b1b" stroke-opacity=".22" stroke-width="10"/>`;
-    else out += `<circle cx="${cx}" cy="${cy}" r="15" fill="#1b1b1b" opacity=".22"/>`;
-  }
-  if (hint != null) {
-    const r = hint >> 3, f = hint & 7;
-    out += `<circle cx="${f * SQ + 50}" cy="${r * SQ + 50}" r="18" fill="#f7c631" opacity=".95"/>`;
-  }
-  for (let sq = 0; sq < 64; sq++) {
-    const p = st.board[sq];
-    if (!p) continue;
-    const r = sq >> 3, f = sq & 7;
-    out += `<g transform="translate(${f * SQ + 4},${r * SQ + 4}) scale(.92)">${pieceInner(p.toLowerCase(), colorOf(p))}</g>`;
-  }
-  out += `</svg>`;
-  return out;
-}
-
-function mountBoard(host, cfg) {
-  const state = { fen: cfg.fen, sel: -1, moves: [], last: cfg.last || null, hint: null };
-  host.innerHTML = `<div class="board" id="bd">${boardSVG(state.fen, { ...state, showCheck: cfg.showCheck })}</div>`;
-  const board = host.querySelector('.board');
-  const st = () => parseFEN(state.fen);
-  const paint = () => {
-    board.innerHTML = boardSVG(state.fen, { ...state, showCheck: cfg.showCheck });
-  };
-  const squareAt = (ev) => {
-    const svg = board.querySelector('svg');
-    if (!svg || !svg.getScreenCTM) return -1;
-    const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
-    const f = Math.floor(p.x / SQ);
-    const r = Math.floor(p.y / SQ);
-    if (f < 0 || f > 7 || r < 0 || r > 7) return -1;
-    return r * 8 + f;
-  };
-  function select(sq) {
-    const s = st();
-    const p = s.board[sq];
-    if (p && colorOf(p) === s.turn) {
-      state.sel = sq;
-      state.moves = legalMoves(s).filter((m) => m.from === sq);
-      paint();
-      return true;
-    }
-    return false;
-  }
-  function tryMove(to) {
-    const cands = state.moves.filter((m) => m.to === to);
-    if (!cands.length) return false;
-    if (cands.length > 1 && cands[0].promo) {
-      pickPromotion(st().turn, (piece) => {
-        const m = cands.find((x) => x.promo.toUpperCase() === piece);
-        if (m) commit(m);
-      });
-      return true;
-    }
-    commit(cands[0]);
-    return true;
-  }
-  function commit(m) {
-    const s = st();
-    const san = moveToSAN(s, m);
-    state.fen = toFEN(makeMove(s, m));
-    state.last = [m.from, m.to];
-    state.sel = -1;
-    state.moves = [];
-    state.hint = null;
-    paint();
-    cfg.onMove && cfg.onMove(m, san, state.fen);
-  }
-  let drag = null;
-  board.addEventListener('pointerdown', (e) => {
-    const sq = squareAt(e);
-    if (sq < 0) return;
-    const s = st();
-    if (cfg.mode === 'name') { cfg.onSquare && cfg.onSquare(sqName(sq)); return; }
-    if (state.sel >= 0 && state.moves.some((m) => m.to === sq)) { tryMove(sq); return; }
-    if (s.board[sq] && colorOf(s.board[sq]) === s.turn) {
-      select(sq);
-      const svgEl = board.querySelector('svg');
-      const box = svgEl ? svgEl.getBoundingClientRect() : board.getBoundingClientRect();
-      drag = { from: sq, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, size: (box.width * 800) / 830 / 8, piece: s.board[sq] };
-      return;
-    }
-    state.sel = -1; state.moves = []; paint();
-  });
-  board.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
-    if (!drag.moved) {
-      drag.moved = true;
-      const g = document.createElement('div');
-      g.className = 'dragging';
-      g.style.width = drag.size + 'px';
-      g.style.height = drag.size + 'px';
-      g.innerHTML = pieceSVG(drag.piece.toLowerCase(), colorOf(drag.piece));
-      document.body.appendChild(g);
-      drag.ghost = g;
-    }
-    drag.ghost.style.left = (e.clientX - drag.size / 2) + 'px';
-    drag.ghost.style.top = (e.clientY - drag.size / 2) + 'px';
-  });
-  const endDrag = (e) => {
-    if (!drag) return;
-    const wasMoved = drag.moved;
-    if (drag.ghost) drag.ghost.remove();
-    drag = null;
-    if (!wasMoved) return;
-    const to = squareAt(e);
-    if (to >= 0 && state.moves.some((m) => m.to === to)) { tryMove(to); return; }
-    state.sel = -1; state.moves = []; paint();
-  };
-  board.addEventListener('pointerup', endDrag);
-  board.addEventListener('pointercancel', endDrag);
-  return {
-    setFen(fen, last) { state.fen = fen; state.last = last || null; state.sel = -1; state.moves = []; state.hint = null; paint(); },
-    hint(sq) { state.hint = sq; paint(); },
-    getFen() { return state.fen; },
-    reset(fen) { this.setFen(fen || cfg.fen); },
-    repaint: paint,
-  };
-}
+// The board lives in board.js now: real pieces that slide, captures that fade.
 
 function pickPromotion(color, cb) {
   const ov = el('overlay');
@@ -301,11 +150,28 @@ function pickPromotion(color, cb) {
 // ---------------- game ----------------
 let G = null;
 
-function newGame(level) {
-  G = { level, fen: START_FEN, keys: [], sans: [], last: null, over: false, blunders: 0, mistakes: 0, moves: 0, thinking: false };
-  S.game = { level, sans: [] };
-  save();
+function boardEl() {
+  const h = el('boardHost');
+  return h && h.__board ? h.__board : null;
+}
+
+function newGame(botId) {
+  const bot = botById(botId);
+  G = {
+    bot: bot.id, level: bot.level, fen: START_FEN, keys: [], sans: [], last: null,
+    over: false, blunders: 0, mistakes: 0, moves: 0, history: [], coach: null, thinking: false,
+  };
+  saveGame();
   go('game');
+}
+
+function saveGame() {
+  if (!G) { S.game = null; save(); return; }
+  S.game = {
+    bot: G.bot, level: G.level, sans: G.sans.slice(), blunders: G.blunders, mistakes: G.mistakes,
+    history: G.history.slice(-60),
+  };
+  save();
 }
 
 function restoreGame() {
@@ -319,17 +185,17 @@ function restoreGame() {
     keys.push(positionKey(st));
     st = makeMove(st, m);
   }
-  G = { level: g.level, fen: toFEN(st), keys, sans: g.sans.slice(), last: null, over: false, blunders: g.blunders || 0, mistakes: g.mistakes || 0, moves: g.sans.length };
+  const fallback = BOTS.find((b) => b.level === g.level) || BOTS[0];
+  const bot = botById(g.bot || fallback.id);
+  G = {
+    bot: bot.id, level: bot.level, fen: toFEN(st), keys, sans: g.sans.slice(), last: null, over: false,
+    blunders: g.blunders || 0, mistakes: g.mistakes || 0, moves: g.sans.length,
+    history: g.history || [], coach: null,
+  };
   const status = gameStatus(st, keys);
   G.over = status.over;
   G.status = status;
   return true;
-}
-
-function pushSan(san) {
-  G.sans.push(san);
-  S.game = { level: G.level, sans: G.sans.slice(), blunders: G.blunders, mistakes: G.mistakes };
-  save();
 }
 
 function endGame(status) {
@@ -339,7 +205,12 @@ function endGame(status) {
   const playerWon = status.reason === 'checkmate' && status.winner === 'w';
   const score = playerWon ? 1 : status.reason === 'checkmate' ? 0 : 0.5;
   const delta = eloChange(score, G.level);
-  S.games.push({ level: G.level, result: playerWon ? 'win' : status.reason === 'checkmate' ? 'loss' : 'draw', delta, rating: S.rating, blunders: G.blunders, mistakes: G.mistakes, plies: G.sans.length, at: Date.now(), reason: status.reason });
+  const bot = botById(G.bot);
+  const result = playerWon ? 'win' : status.reason === 'checkmate' ? 'loss' : 'draw';
+  S.games.push({
+    bot: bot.id, level: G.level, result, delta, rating: S.rating, blunders: G.blunders,
+    mistakes: G.mistakes, plies: G.sans.length, at: Date.now(), reason: status.reason,
+  });
   S.elo.push({ r: S.rating, at: Date.now() });
   save();
   ratingPill();
@@ -348,7 +219,6 @@ function endGame(status) {
     loss: ['خسرت', 'معلش، ده جزء من التعلم. شوف فين غلطت وهاتها تاني.'],
     draw: ['تعادل', 'محدش كسب.'],
   };
-  const kind = playerWon ? 'win' : status.reason === 'checkmate' ? 'loss' : 'draw';
   const reasons = {
     checkmate: 'كش مات',
     stalemate: 'الملك مش قادر يتحرك ومش في كش (ستيلميت)',
@@ -356,69 +226,100 @@ function endGame(status) {
     repetition: 'نفس الوضع اتكرر ٣ مرات',
     material: 'القطع مش كفاية لكش مات',
   };
+  const kind = result;
+  const line = bot.say && bot.say[kind === 'win' ? 'lose' : kind === 'loss' ? 'win' : 'lose'];
   const ov = el('overlay');
   ov.innerHTML = `<div class="sheet"><div class="card">
-    <h3>${titles[kind][0]}</h3>
-    <p>${esc(reasons[status.reason] || '')} — ${titles[kind][1]}</p>
-    <div class="tiles" style="margin-bottom:14px">
+    <div class="endhead"><div class="endface">${avatarSVG(bot)}</div>
+      <div><h3>${titles[kind][0]}</h3><p style="margin:0">${esc(reasons[status.reason] || '')} — ${titles[kind][1]}</p></div>
+    </div>
+    ${line ? `<div class="quote">«${esc(line)}» <span>— ${esc(bot.name)}</span></div>` : ''}
+    <div class="tiles" style="margin:12px 0">
       <div class="tile"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>تقييمك</span></div>
       <div class="tile"><b>${S.rating}</b><span>التقييم الجديد</span></div>
       <div class="tile"><b>${G.blunders + G.mistakes}</b><span>أخطاء</span></div>
     </div>
     <div class="btn-row">
-      <button class="btn alt" data-act="levels">مستوى تاني</button>
-      <button class="btn" data-act="again">لعبة جديدة</button>
+      <button class="btn alt" data-act="levels">خصم تاني</button>
+      <button class="btn" data-act="again">نفس الخصم</button>
     </div>
   </div></div>`;
-  ov.querySelector('[data-act="again"]').onclick = () => { ov.innerHTML = ''; newGame(G.level); };
+  ov.querySelector('[data-act="again"]').onclick = () => { ov.innerHTML = ''; newGame(bot.id); };
   ov.querySelector('[data-act="levels"]').onclick = () => { ov.innerHTML = ''; go('play'); };
 }
 
+function addHistory(san, facts) {
+  if (!G || !facts) return;
+  G.history.push({
+    ply: G.sans.length, san, label: facts.label, text: facts.text,
+    bestSan: facts.bestSan, isBest: facts.isBest,
+  });
+  saveGame();
+}
+
+function coachFor(st, m) {
+  return ask('coach', { fen: toFEN(st), move: { from: m.from, to: m.to, promo: m.promo || '' } })
+    .then((r) => (r && r.facts ? r.facts : null))
+    .catch(() => null);
+}
+
 async function playerMove(m) {
+  if (!G || G.over || G.thinking) return;
+  G.thinking = true;
   const st = parseFEN(G.fen);
   const san = moveToSAN(st, m);
   G.keys.push(positionKey(st));
-  G.fen = toFEN(makeMove(st, m));
+  const fen1 = toFEN(makeMove(st, m));
   G.last = [m.from, m.to];
-  pushSan(san);
-  const boardEl = el('bd');
-  if (boardEl && boardEl.parentElement.__board) boardEl.parentElement.__board.setFen(G.fen, G.last);
+  G.sans.push(san);
+  const bd = boardEl();
+  if (bd) bd.setFen(fen1, G.last, m);
+  G.fen = fen1;
   renderMoveList();
+  saveGame();
   setStatus('بيفكر…');
 
   const status = gameStatus(parseFEN(G.fen), G.keys);
-  if (status.over) { endGame(status); return; }
+  const coachP = coachFor(st, m).then((facts) => {
+    if (facts) { addHistory(san, facts); showCoach(facts); }
+    return facts;
+  });
+  if (status.over) {
+    await coachP;
+    G.thinking = false;
+    endGame(status);
+    return;
+  }
 
-  const before = { fen: toFEN(st), move: { from: m.from, to: m.to, promo: m.promo } };
-  const coachP = ask('coach', before).then((r) => { if (r && r.facts) showCoach(r.facts); });
-
-  const level = LEVELS.find((l) => l.id === G.level) || LEVELS[1];
-  const aiP = ask('ai', { fen: G.fen, level: G.level });
-
+  const bot = botById(G.bot);
+  const aiP = ask('ai', { fen: G.fen, level: G.level, style: bot.style });
   const [ai] = await Promise.all([aiP, coachP.catch(() => {})]);
-  await new Promise((r) => setTimeout(r, Math.max(220, 620 - (level.depth * 60))));
-  if (!ai || !ai.move) { setStatus('حصلت مشكلة في الكمبيوتر، جرّب تاني'); return; }
+  if (!ai || !ai.move) { G.thinking = false; setStatus('حصلت مشكلة في الكمبيوتر، جرّب تاني'); return; }
   const st2 = parseFEN(G.fen);
   const mv = legalMoves(st2).find((x) => x.from === ai.move.from && x.to === ai.move.to && (x.promo || '') === (ai.move.promo || ''));
-  if (!mv) { setStatus('نقلة الكمبيوتر مش مفهومة'); return; }
+  if (!mv) { G.thinking = false; setStatus('نقلة الكمبيوتر مش مفهومة'); return; }
   const aiSan = moveToSAN(st2, mv);
   G.keys.push(positionKey(st2));
-  G.fen = toFEN(makeMove(st2, mv));
+  const fen2 = toFEN(makeMove(st2, mv));
   G.last = [mv.from, mv.to];
-  pushSan(aiSan);
-  const bd2 = el('bd');
-  if (bd2 && bd2.parentElement.__board) bd2.parentElement.__board.setFen(G.fen, G.last);
+  G.sans.push(aiSan);
+  const bd2 = boardEl();
+  if (bd2) bd2.setFen(fen2, G.last, mv);
+  G.fen = fen2;
   renderMoveList();
+  saveGame();
+  G.thinking = false;
   const st3 = gameStatus(parseFEN(G.fen), G.keys);
   if (st3.over) { endGame(st3); return; }
   setStatus(inCheck(parseFEN(G.fen)) ? 'كش! دورك' : 'دورك');
+  if (coachOpen()) renderCoachPanel();
 }
 
 function setStatus(text) {
   const n = el('turnState');
   if (n) n.textContent = text;
   const bar = el('barMe');
-  if (bar) bar.classList.toggle('turn', !G.over);
+  if (bar) bar.classList.toggle('turn', !G || !G.over);
 }
 
 function coachHTML(f) {
@@ -428,15 +329,18 @@ function coachHTML(f) {
 }
 
 function showCoach(f) {
-  if (G) G.coach = f;
-  const card = el('coach');
-  if (!card) return;
-  const L = LABELS[f.label] || LABELS.good;
+  if (!G) return;
+  G.coach = f;
   if (f.label === 'blunder') G.blunders++;
   else if (f.label === 'mistake') G.mistakes++;
   G.moves++;
-  card.className = 'coach';
+  saveGame();
+  const card = el('coach');
+  if (!card) return;
+  card.className = 'coach live';
   card.innerHTML = coachHTML(f);
+  card.classList.add('pop');
+  setTimeout(() => card.classList.remove('pop'), 420);
 }
 
 function renderMoveList() {
@@ -473,8 +377,8 @@ function capturedOf(fen, byWhite) {
 function renderGame() {
   if (!G) { go('play'); return; }
   tabbar('play');
-  const level = LEVELS.find((l) => l.id === G.level) || LEVELS[1];
-  const opp = LEVEL_ELO[G.level];
+  const bot = botById(G.bot);
+  const opp = LEVEL_ELO[G.level] || 800;
   const oppCap = capturedOf(G.fen, false);
   const myCap = capturedOf(G.fen, true);
   const val = (arr) => arr.reduce((n, t) => n + ({ p: 1, n: 3, b: 3, r: 5, q: 9 }[t] || 0), 0);
@@ -482,8 +386,8 @@ function renderGame() {
   el('screen').innerHTML = `<div class="screen game">
     <div class="game-main">
     <div class="playerbar" id="barOpp">
-      <div class="avatar opp">${pieceSVG('n', 'b')}</div>
-      <div class="pinfo"><b>الكمبيوتر · ${level.name}</b><span>${opp} تقييم</span></div>
+      <div class="avatar opp">${avatarSVG(bot)}</div>
+      <div class="pinfo"><b>${esc(bot.name)}</b><span>${opp} · ${STYLE_AR[bot.style] || ''}</span></div>
       <div class="captured">${oppCap.map((t) => pieceSVG(t, 'w')).join('')}${adv < 0 ? `<span class="adv">+${-adv}</span>` : ''}</div>
     </div>
     <div class="boardwrap" id="boardHost"></div>
@@ -494,18 +398,20 @@ function renderGame() {
     </div>
     </div>
     <div class="game-side">
-    <div class="info-card" style="display:flex;align-items:center;gap:10px;padding:10px 12px">
-      <div class="avatar opp" style="width:30px;height:30px">${pieceSVG('k', 'b')}</div>
-      <div style="flex:1"><b style="font-size:13px">${level.name} · ${opp}</b><div style="font-size:11.5px;color:#8b8884">${level.note}</div></div>
+    <div class="info-card oppcard" style="display:flex;align-items:center;gap:10px;padding:9px 11px">
+      <div class="avatar opp" style="width:34px;height:34px">${avatarSVG(bot)}</div>
+      <div style="flex:1;min-width:0"><b style="font-size:13px">${esc(bot.name)} · ${opp}</b>
+        <div style="font-size:11.5px;color:#8b8884;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(bot.blurb)}</div></div>
       <button class="btn ghost small" id="changeLevel" style="width:auto;padding:7px 10px">غيّر</button>
     </div>
-    <div class="coach ${G.coach ? '' : 'idle'}" id="coach">${G.coach ? coachHTML(G.coach) : '<div class="badge" style="background:#5b8baf">?</div><div class="ctext">العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.</div>'}</div>
+    <button class="coach ${G.coach ? 'live' : 'idle'}" id="coach" style="text-align:start">${G.coach ? coachHTML(G.coach) : '<div class="badge" style="background:#5b8baf">?</div><div class="ctext">العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.<small>دوس هنا تفتح المدرب</small></div>'}</button>
     <div class="moves" id="moves"></div>
     <div class="actions">
       <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>تراجع</button>
       <button class="btn alt small" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/></svg>مساعدة</button>
       <button class="btn alt small" id="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4h9l-1 3h6l-2 5 2 5h-7l-1-3H5"/></svg>استسلم</button>
     </div>
+    <button class="btn ghost small" id="openCoach"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1-5a8 8 0 1 1 17-6z"/></svg>افتح المدرب</button>
     </div>
   </div>`;
   const host = el('boardHost');
@@ -515,34 +421,102 @@ function renderGame() {
     showCheck: true,
     last: G.last,
     onMove: (m) => playerMove(m),
+    onPromote: pickPromotion,
   });
   renderMoveList();
-  setStatus(G.over ? '' : 'دورك');
-  el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm('تسيب اللعبة وتغيّر المستوى؟')) return; } go('play'); };
+  setStatus(G.over ? '' : G.thinking ? 'بيفكر…' : 'دورك');
+  el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm('تسيب اللعبة وتغيّر الخصم؟')) return; } go('play'); };
   el('undo').onclick = undo;
   el('hint').onclick = hint;
   el('resign').onclick = () => { if (G && !G.over) endGame({ over: true, reason: 'checkmate', winner: 'b', resigned: true }); };
+  el('coach').onclick = openCoach;
+  el('openCoach').onclick = openCoach;
+}
+
+// ---------------- coach panel ----------------
+const TIP_ICON = { urgent: '!', warn: '!', good: '✓', idea: '★' };
+
+function coachOpen() { return !!document.querySelector('.coach-panel'); }
+
+function openCoach() {
+  if (!G) return;
+  const ov = el('overlay');
+  if (ov.querySelector('.coach-panel')) return;
+  ov.innerHTML = `<div class="sheet side"><div class="card coach-panel">
+    <div class="panel-head">
+      <h3>المدرب</h3>
+      <button class="x" id="coachClose" aria-label="اقفل">✕</button>
+    </div>
+    <div class="panel-body" id="coachBody"></div>
+  </div></div>`;
+  ov.onclick = (e) => { if (e.target === ov) closeCoach(); };
+  el('coachClose').onclick = closeCoach;
+  renderCoachPanel();
+}
+
+function closeCoach() {
+  const ov = el('overlay');
+  const p = ov.querySelector('.coach-panel');
+  if (p) ov.innerHTML = '';
+  ov.onclick = null;
+}
+
+function renderCoachPanel() {
+  const body = el('coachBody');
+  if (!body || !G) return;
+  const st = parseFEN(G.fen);
+  const tips = advice(st);
+  const last = G.coach;
+  const hist = G.history.slice().reverse();
+  const L = last ? (LABELS[last.label] || LABELS.good) : null;
+  body.innerHTML = `
+    <div class="pnl-block">
+      <h4>آخر نقلة ليك</h4>
+      ${last ? `<div class="coach live" style="margin:0">
+          <div class="badge" style="background:${L.color}">${L.icon}</div>
+          <div class="ctext">${esc(last.text)}<small>${L.ar}${last.bestSan && !last.isBest ? ` · الأحسن كان ${esc(last.bestSan)}` : ''}</small></div>
+        </div>`
+      : '<p class="muted">لسه مالعبتش نقلة. العب وأنا هحلل كل نقلة بتاعتك.</p>'}
+    </div>
+    <div class="pnl-block">
+      <h4>بص على إيه دلوقتي</h4>
+      <ul class="tips">${tips.map((t) => `<li class="tip ${t.kind}"><i>${TIP_ICON[t.kind] || '•'}</i><span>${esc(t.text)}</span></li>`).join('')}</ul>
+    </div>
+    <div class="pnl-block">
+      <h4>نقلاتك في اللعبة <span class="muted">(${G.history.length})</span></h4>
+      ${hist.length ? `<div class="hist">${hist.map((h) => {
+        const lb = LABELS[h.label] || LABELS.good;
+        return `<details class="hrow">
+          <summary><span class="hnum">${Math.ceil(h.ply / 2)}.</span><b>${esc(h.san)}</b>
+            <span class="hbadge" style="background:${lb.color}">${lb.ar}</span></summary>
+          <p>${esc(h.text)}${h.bestSan && !h.isBest ? ` <b>الأحسن كان ${esc(h.bestSan)}.</b>` : ''}</p>
+        </details>`;
+      }).join('')}</div>` : '<p class="muted">مفيش نقلات لسه.</p>'}
+    </div>
+    <p class="muted" style="font-size:11.5px;line-height:1.7">الحكم على كل نقلة جاي من بحث حقيقي على الوضع، مش تخمين. لو النقلة كسبت مادة أو ماتت الملك بتتسجل على طول.</p>`;
 }
 
 async function hint() {
-  if (!G || G.over) return;
+  if (!G || G.over || G.thinking) return;
   toast('بفكر…', 900);
-  const r = await ask('ai', { fen: G.fen, level: 4 });
-  if (r && r.move && el('boardHost')) {
-    el('boardHost').__board.hint(r.move.from);
-    const san = moveToSAN(parseFEN(G.fen), legalMoves(parseFEN(G.fen)).find((m) => m.from === r.move.from && m.to === r.move.to) || r.move);
-    toast(`جرّب ${san}`);
+  const r = await ask('ai', { fen: G.fen, level: 4, style: '' });
+  const bd = boardEl();
+  if (r && r.move && bd) {
+    bd.hint(r.move.from);
+    const st = parseFEN(G.fen);
+    const mv = legalMoves(st).find((m) => m.from === r.move.from && m.to === r.move.to);
+    if (mv) toast(`جرّب ${moveToSAN(st, mv)}`);
   }
 }
 
 function undo() {
   if (!G || G.sans.length < 2) { toast('مفيش نقلات ترجعها'); return; }
   G.sans = G.sans.slice(0, -2);
-  const level = G.level;
-  const saved = { level, sans: G.sans };
-  S.game = saved;
+  G.history = G.history.filter((h) => h.ply <= G.sans.length);
+  S.game = { bot: G.bot, level: G.level, sans: G.sans.slice(), blunders: G.blunders, mistakes: G.mistakes, history: G.history };
   restoreGame();
   save();
+  closeCoach();
   renderGame();
 }
 
@@ -558,7 +532,7 @@ function go(route) {
 function render(route) {
   const r = route || 'home';
   if (r === 'home') renderHome();
-  else if (r === 'play') renderLevels();
+  else if (r === 'play') renderBots();
   else if (r === 'game') renderGame();
   else if (r === 'learn') renderLessons();
   else if (r === 'stats') renderStats();
@@ -617,26 +591,37 @@ function wire() {
   el('screen').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
   el('screen').querySelectorAll('[data-lesson]').forEach((b) => b.onclick = () => go('lesson/' + b.dataset.lesson));
   el('screen').querySelectorAll('[data-drill]').forEach((b) => b.onclick = () => go('drill/' + b.dataset.drill));
-  el('screen').querySelectorAll('[data-level]').forEach((b) => b.onclick = () => newGame(Number(b.dataset.level)));
+  el('screen').querySelectorAll('[data-bot]').forEach((b) => b.onclick = () => newGame(b.dataset.bot));
 }
 
-function renderLevels() {
+function renderBots() {
   tabbar('play');
-  const byLevel = {};
-  for (const g of S.games) byLevel[g.level] = (byLevel[g.level] || 0) + (g.result === 'win' ? 1 : 0);
+  const rec = {};
+  for (const g of S.games) {
+    const k = g.bot || '';
+    rec[k] = rec[k] || { w: 0, l: 0, d: 0 };
+    rec[k][g.result === 'win' ? 'w' : g.result === 'loss' ? 'l' : 'd']++;
+  }
   el('screen').innerHTML = `<div class="screen">
-    <div class="section-title"><h3>اختار المستوى</h3><span class="pill">تقييمك <b>${S.rating}</b></span></div>
-    ${LEVELS.map((l) => {
-      const elo = LEVEL_ELO[l.id];
+    <div class="section-title"><h3>اختار اللي تلعب ضده</h3><span class="pill">تقييمك <b>${S.rating}</b></span></div>
+    <p class="lead">كل واحد ليه أسلوب مختلف. الأسهل فوق، والأقوى تحت خالص.</p>
+    <div class="bot-grid">${BOTS.map((b) => {
+      const elo = LEVEL_ELO[b.level];
+      const r = rec[b.id];
       const gap = elo - S.rating;
-      const hint = gap <= -150 ? 'أسهل منك' : gap < 120 ? 'قريب من مستواك' : gap < 350 ? 'أصعب منك' : 'تحدي كبير';
-      return `<button class="level l${l.id}" data-level="${l.id}">
-        <div class="face">${l.id}</div>
-        <div class="lmeta"><b>${l.name} · ${elo}</b><span>${l.note} · ${hint}${byLevel[l.id] ? ` · فزت ${byLevel[l.id]}` : ''}</span></div>
-        <div class="lgo">العب</div>
+      const fit = gap <= -150 ? 'أسهل منك' : gap < 120 ? 'قريب من مستواك' : gap < 350 ? 'أصعب منك' : 'تحدي كبير';
+      return `<button class="bot-card lv${b.level}" data-bot="${b.id}">
+        <div class="bf">${avatarSVG(b)}</div>
+        <div class="bi">
+          <div class="bname"><b>${esc(b.name)}</b><em>${elo}</em></div>
+          <div class="brow">${STYLE_AR[b.style] || ''} · ${fit}</div>
+          <p>${esc(b.blurb)}</p>
+          ${r ? `<div class="brec">${r.w} كسب · ${r.d} تعادل · ${r.l} خسر</div>` : ''}
+        </div>
+        <span class="bplay">العب</span>
       </button>`;
-    }).join('')}
-    <p style="color:#8b8884;font-size:12px;line-height:1.7;margin:6px 2px 0">التقييم بيتحرك مع نتايجك. كل ما تكسب مستوى أعلى، التقييم بيطلع أسرع.</p>
+    }).join('')}</div>
+    <p class="muted" style="font-size:12px;line-height:1.7;margin:2px 2px 0">تقييمك بيتحرك مع نتايجك. كل ما تكسب واحد أعلى، التقييم بيطلع أسرع.</p>
   </div>`;
   wire();
 }
@@ -874,6 +859,9 @@ function renderStats() {
 }
 
 // ---------------- boot ----------------
+window.__errs = [];
+window.addEventListener('error', (e) => window.__errs.push(String((e && e.message) || e)));
+window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise: ' + String((e && e.reason && e.reason.message) || (e && e.reason))));
 initWorker();
 
 if ('serviceWorker' in navigator) {
@@ -901,8 +889,9 @@ window.addEventListener('hashchange', () => {
 function devAuto() {
   const q = new URLSearchParams(location.search);
   if (!q.has('dev')) return false;
-  const level = Number(q.get('level') || 3);
-  newGame(level);
+  const lvl = Number(q.get('level') || 3);
+  const pick = BOTS.find((b) => b.level === lvl) || BOTS[0];
+  newGame(q.get('bot') || pick.id);
   const moves = (q.get('moves') || '').split(',').filter(Boolean);
   let st = parseFEN(START_FEN);
   G.sans = [];
@@ -938,6 +927,50 @@ function devAuto() {
     if (which === 'promo') setTimeout(() => pickPromotion('w', () => {}), 400);
     if (which === 'end') setTimeout(() => { G.blunders = 2; G.mistakes = 1; endGame({ over: true, reason: 'checkmate', winner: 'w' }); }, 400);
   }
+  if (q.has('panel')) setTimeout(() => openCoach(), Number(q.get('panel')) || 1400);
+  if (q.has('tap')) {
+    const taps = q.get('tap').split(',');
+    setTimeout(async () => {
+      const bd = document.querySelector('.bd');
+      const rect = bd.getBoundingClientRect();
+      const hit = (name) => {
+        const f = 'abcdefgh'.indexOf(name[0]);
+        const r = 8 - Number(name[1]);
+        return { x: rect.left + (f + 0.5) * rect.width / 8, y: rect.top + (r + 0.5) * rect.height / 8 };
+      };
+      for (let i = 0; i < taps.length; i += 2) {
+        for (const type of ['pointerdown', 'pointerup']) {
+          const pt = hit(taps[i]);
+          bd.dispatchEvent(new PointerEvent(type, { clientX: pt.x, clientY: pt.y, bubbles: true, pointerId: 1 }));
+        }
+        await new Promise((r) => setTimeout(r, 60));
+        const pt2 = hit(taps[i + 1]);
+        for (const type of ['pointerdown', 'pointerup']) {
+          bd.dispatchEvent(new PointerEvent(type, { clientX: pt2.x, clientY: pt2.y, bubbles: true, pointerId: 1 }));
+        }
+        await new Promise((r) => setTimeout(r, 2500));
+      }
+      window.__tapped = true;
+    }, 900);
+  }
+  if (q.has('report')) setTimeout(() => {
+    const d = document.createElement('pre');
+    d.id = 'rep';
+    d.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;background:#000;color:#0f0;font:10px monospace;padding:3px;max-width:100%;white-space:pre-wrap';
+    d.textContent = 'REP:' + JSON.stringify({
+      fen: G && G.fen, sans: G && G.sans, coach: (document.querySelector('.coach .ctext') || {}).textContent,
+      hist: G && G.history.map((h) => h.label + ':' + h.san), errs: window.__errs,
+      panel: !!document.querySelector('.coach-panel'),
+    });
+    document.body.appendChild(d);
+  }, Number(q.get('report')) || 6000);
+  if (q.has('err')) setTimeout(() => {
+    const d = document.createElement('div');
+    d.id = 'errOut';
+    d.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;background:#000;color:#f66;font:10px monospace;padding:4px;max-width:100%';
+    d.textContent = 'ERRS:' + JSON.stringify(window.__errs);
+    document.body.appendChild(d);
+  }, Number(q.get('err')) || 4000);
   if (q.has('solved')) {
     const lid = q.get('solved');
     setTimeout(() => {
@@ -988,4 +1021,4 @@ function devCoach(spec) {
 if (!devAuto()) boot();
 
 // test hook: drive the app from a screenshot run
-window.__app = { go, newGame, get G() { return G; }, get S() { return S; }, renderGame };
+window.__app = { go, newGame, openCoach, closeCoach, advice, get G() { return G; }, get S() { return S; }, renderGame };

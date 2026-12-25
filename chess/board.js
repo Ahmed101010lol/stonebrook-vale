@@ -18,11 +18,16 @@ export function mountBoard(host, cfg) {
     check: !!cfg.showCheck,
   };
 
-  host.innerHTML = `<div class="bd"><div class="bd-layer bd-sq"></div><div class="bd-layer bd-hl"></div><div class="bd-layer bd-pc"></div><div class="bd-layer bd-fx"></div></div>`;
+  const rankTxt = [8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<span>${n}</span>`).join('');
+  const fileTxt = FILES.split('').map((c) => `<span>${c}</span>`).join('');
+  host.innerHTML = `<div class="bd-outer">
+    <div class="bd"><div class="bd-layer bd-sq"></div><div class="bd-layer bd-hl"></div><div class="bd-layer bd-pieces"></div><div class="bd-layer bd-fx"></div></div>
+    <div class="bd-ranks">${rankTxt}</div><div class="bd-files">${fileTxt}</div>
+  </div>`;
   const root = host.querySelector('.bd');
   const sqLayer = root.querySelector('.bd-sq');
   const hlLayer = root.querySelector('.bd-hl');
-  const pcLayer = root.querySelector('.bd-pc');
+  const pcLayer = root.querySelector('.bd-pieces');
   const fxLayer = root.querySelector('.bd-fx');
 
   // static squares
@@ -32,9 +37,6 @@ export function mountBoard(host, cfg) {
     const light = (r + f) % 2 === 0;
     sqHTML += `<div class="sq ${light ? 'l' : 'd'}" data-sq="${sq}" style="left:${f * 12.5}%;top:${r * 12.5}%"></div>`;
   }
-  // coordinates painted inside the edge squares, like a real board
-  for (let r = 0; r < 8; r++) sqHTML += `<span class="coord rank" style="top:${r * 12.5}%;">${8 - r}</span>`;
-  for (let f = 0; f < 8; f++) sqHTML += `<span class="coord file" style="left:${f * 12.5 + 12.5}%;">${FILES[f]}</span>`;
   sqLayer.innerHTML = sqHTML;
 
   const st = () => parseFEN(state.fen);
@@ -162,6 +164,10 @@ export function mountBoard(host, cfg) {
   }
 
   function setFen(fen, last, move) {
+    if (fen === state.fen) {
+      if (last) { state.last = last; paintHL(); }
+      return;
+    }
     const ok = move && fen !== state.fen && applyMove(move, fen);
     if (!ok) { state.fen = fen; state.last = last || null; state.sel = -1; state.moves = []; state.hintSq = -1; rebuild(); }
     if (last) { state.last = last; setTimeout(paintHL, 12); }

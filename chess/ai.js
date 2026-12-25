@@ -216,8 +216,18 @@ export function think(st, level) {
   const exacts = scored.filter((s) => s.exact);
   const ranked = (exacts.length ? exacts : scored).slice().sort((a, b) => b.score - a.score);
   const best = ranked[0].score;
-  const pool = ranked.filter((s) => s.score >= best - (cfg.noise || 0));
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  const window = Math.max(cfg.noise || 0, cfg.styleWindow || 0);
+  const pool = ranked.filter((s) => s.score >= best - window);
+  let chosen = pool[Math.floor(Math.random() * pool.length)];
+  // a bot's character: nudge between moves that are already near-equal
+  if (typeof cfg.bias === 'function' && pool.length > 1) {
+    const weighted = pool.map((s) => {
+      let b = 0;
+      try { b = cfg.bias(s.move, st) || 0; } catch (e) { b = 0; }
+      return { s, w: s.score + Math.max(-80, Math.min(80, b)) };
+    }).sort((a, b) => b.w - a.w);
+    chosen = weighted[0].s;
+  }
   return { move: chosen.move, score: chosen.score, nodes, ms: Date.now() - t0, depth: cfg.depth };
 }
 
