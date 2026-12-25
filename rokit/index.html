@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RoKit 2.7.0 — نزّل الإكستنشن</title>
+<meta name="description" content="RoKit، إكستنشن Chrome بيعدّل شكل موقع روبلوكس ويزوّد سيرفرات وتريدات وإحصائيات. نزّل النسخة 2.7.0 وخطوات التركيب.">
+<meta name="theme-color" content="#0d0f12">
+<meta property="og:title" content="RoKit 2.7.0">
+<meta property="og:description" content="إكستنشن Chrome لموقع روبلوكس: 12 ثيم، خلفية من جهازك، سيرفرات بصور اللاعبين، تريدات، وإحصائيات.">
+<meta property="og:image" content="RoKit-cover.png">
+<link rel="icon" href="icon128.png" type="image/png">
+<link rel="apple-touch-icon" href="icon128.png">
+<style>
+  * { box-sizing: border-box; }
+
+  html { background: #0d0f12; overflow-x: clip; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: clip;
+    max-width: 100%;
+    background:
+      radial-gradient(900px 420px at 50% -140px, rgba(0, 162, 255, 0.10), rgba(0, 162, 255, 0) 70%),
+      #0d0f12;
+    color: #e8eaed;
+    font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", "Noto Naskh Arabic", Tahoma, sans-serif;
+    font-size: 15px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+
+  a { color: #4cb8ff; }
+
+  :focus-visible {
+    outline: 2px solid #7fd0ff;
+    outline-offset: 2px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 20px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+  }
+
+  /* ---------- hero ---------- */
+
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: -60px;
+    transform: translateX(-50%);
+    width: min(760px, 150%);
+    height: 320px;
+    background: radial-gradient(closest-side, rgba(0, 162, 255, 0.20), rgba(0, 162, 255, 0));
+    pointer-events: none;
+  }
+
+  .logo {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 17px;
+    box-shadow: 0 10px 34px rgba(0, 162, 255, 0.35);
+  }
+
+  .title {
+    position: relative;
+    margin: 18px 0 0;
+    font-size: 44px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    color: #f5f7f9;
+  }
+
+  .pill {
+    position: relative;
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px 4px 9px;
+    border: 1px solid #23272e;
+    border-radius: 999px;
+    background: #121418;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #9aa3ad;
+    direction: ltr;
+  }
+
+  .pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00a2ff;
+    box-shadow: 0 0 10px #00a2ff;
+  }
+
+  .tag {
+    position: relative;
+    margin: 16px 0 0;
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 25px;
+    color: #9aa3ad;
+  }
+
+  .dl {
+    position: relative;
+    margin-top: 28px;
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #23272e;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #16191d, #121418);
+  }
+
+  .dl-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .dl-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #e8eaed;
+  }
+
+  .dl-meta {
+    font-size: 13px;
+    color: #6b747e;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+
+  .btn--primary {
+    background: #00a2ff;
+    border-color: #00a2ff;
+    color: #04121c;
+    box-shadow: 0 8px 24px rgba(0, 162, 255, 0.22);
+  }
+
+  .btn--primary:hover { background: #2bb2ff; border-color: #2bb2ff; }
+
+  .btn--ghost {
+    background: #1b1f24;
+    border-color: #2f353d;
+    color: #e8eaed;
+  }
+
+  .btn--ghost:hover { background: #232830; border-color: #3a424c; }
+
+  .btn svg { flex: none; }
+
+  /* ---------- sections ---------- */
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .group-head {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .group-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #00a2ff;
+  }
+
+  .group-title {
+    margin: 0;
+    font-size: 23px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #f5f7f9;
+  }
+
+  /* ---------- video ---------- */
+
+  .video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+  }
+
+  .player {
+    width: 100%;
+    max-width: 288px;
+    aspect-ratio: 9 / 16;
+    display: block;
+    border: 1px solid #23272e;
+    border-radius: 16px;
+    background: #000;
+  }
+
+  .video-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .factline {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #4cb8ff;
+  }
+
+  .body-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 24px;
+    color: #9aa3ad;
+  }
+
+  .links {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .links a {
+    color: #4cb8ff;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(76, 184, 255, 0.35);
+  }
+
+  .links a:hover { color: #8ad4ff; border-bottom-color: #8ad4ff; }
+
+  .dot { color: #4a525c; }
+
+  .hint {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 21px;
+    color: #6b747e;
+  }
+
+  /* ---------- steps ---------- */
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid #23272e;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #23272e;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    background: #121418;
+  }
+
+  .num {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 162, 255, 0.14);
+    color: #4cb8ff;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .step-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #e8eaed;
+  }
+
+  .step-desc {
+    font-size: 14px;
+    line-height: 23px;
+    color: #9aa3ad;
+  }
+
+  code {
+    display: inline-block;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 20px;
+    padding: 1px 7px;
+    border: 1px solid #2f353d;
+    border-radius: 6px;
+    background: #1b1f24;
+    color: #7fd0ff;
+  }
+
+  /* ---------- features ---------- */
+
+  .feats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    border: 1px solid #23272e;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #23272e;
+  }
+
+  .feat {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px 18px;
+    background: #121418;
+  }
+
+  .feat-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #e8eaed;
+    letter-spacing: -0.01em;
+    direction: ltr;
+    text-align: right;
+  }
+
+  .feat-desc {
+    font-size: 14px;
+    line-height: 23px;
+    color: #9aa3ad;
+  }
+
+  /* ---------- changelog ---------- */
+
+  .log-group { text-align: left; }
+
+  .log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border: 1px solid #23272e;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #23272e;
+  }
+
+  .log-item {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    padding: 18px;
+    background: #121418;
+  }
+
+  .log-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .log-ver {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: #00a2ff;
+    color: #04121c;
+  }
+
+  .log-date {
+    font-size: 12.5px;
+    color: #6b747e;
+  }
+
+  .log-notes {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .log-notes li {
+    font-size: 14px;
+    line-height: 23px;
+    color: #9aa3ad;
+  }
+
+  .log-notes li::marker { color: #4cb8ff; }
+
+  /* ---------- footer ---------- */
+
+  .closing {
+    margin: 0;
+    padding-top: 24px;
+    border-top: 1px solid #1d2126;
+    font-size: 13px;
+    line-height: 22px;
+    color: #6b747e;
+  }
+
+  .closing a { color: #6b747e; }
+  .closing a:hover { color: #9aa3ad; }
+
+  @media (min-width: 640px) {
+    .wrap { padding: 56px 28px 80px; }
+    .title { font-size: 52px; }
+    .dl {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 16px 18px;
+    }
+    .dl-info { align-items: flex-start; }
+    .btn { width: auto; }
+    .btn--wide { width: 100%; }
+  }
+
+  @media (min-width: 860px) {
+    .video {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 34px;
+    }
+    .player { max-width: 282px; }
+    .video-side { padding-top: 4px; }
+    .feats { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
+    <h1 class="title">RoKit</h1>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v2.7.0</span></span>
+    <p class="tag">كل حاجة الإكستنشن بيعملها، وكل ملفاته، في صفحة واحدة تفتحها من الكمبيوتر.</p>
+
+    <div class="dl">
+      <div class="dl-info">
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-2.7.0.zip</span>
+        <span class="dl-meta"><span id="dl-size">95 كيلوبايت</span> · Chrome 116 أو أحدث</span>
+        <span class="dl-meta">آخر تحديث: <span id="dl-date">25 ديسمبر 2026</span></span>
+      </div>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-2.7.0.zip">
+        نزّل النسخة <span id="btn-ver">2.7.0</span>
+      </a>
+    </div>
+  </header>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">برومو</p>
+      <h2 class="group-title">الفيديو</h2>
+    </div>
+    <div class="video">
+      <video class="player" controls playsinline preload="metadata" poster="RoKit-cover.png">
+        <source src="RoKit-promo.mp4" type="video/mp4">
+        المتصفح مش بيشغّل الفيديو، تقدر تنزّله من اللينك تحت.
+      </video>
+      <div class="video-side">
+        <p class="factline">33 ثانية · <span dir="ltr">1080×1920</span> · صوت إنجليزي</p>
+        <p class="body-text">فيديو البرومو: بيلف على السكين والثيمات والخلفية والسيرفرات والتريدات والبروفايل، وكله crop حقيقي من الإكستنشن نفسه. الكابشنز محروقة في الصورة، والصوت راجل أمريكي بيقدّم البرودكت.</p>
+        <a class="btn btn--primary btn--wide" href="RoKit-promo.mp4" download="RoKit-promo.mp4">نزّل الفيديو</a>
+        <p class="links">
+          <a href="RoKit-promo.mp4" target="_blank" rel="noopener">افتح الفيديو في تاب</a>
+          <span class="dot">·</span>
+          <a href="RoKit-cover.png" download="RoKit-cover.png">نزّل الغلاف</a>
+        </p>
+        <p class="hint">الفيديو متصوّر على نسخة 2.4.0، والـzip فوق نسخة <span id="hint-ver">2.7.0</span>. حاجات كتير اتغيّرت بعد الفيديو: السيرفرات بقت صف لكل سيرفر بصور اللاعبين، والخلفية بقت تاب لوحدها، والأزرار اتقللت.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">خطوة بخطوة</p>
+      <h2 class="group-title">تركيبه في Chrome</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="num">1</span>
+        <div class="step-body">
+          <span class="step-title">نزّل الـzip وفك ضغطه</span>
+          <span class="step-desc">من فوق، وبعدها فك الضغط في فولدر ثابت على الكمبيوتر. متنقلوش بعد كده، Chrome بيقرأ منه على طول.</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">2</span>
+        <div class="step-body">
+          <span class="step-title">افتح صفحة الإكستنشنز</span>
+          <span class="step-desc">اكتب في شريط العنوان: <code>chrome://extensions</code></span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">3</span>
+        <div class="step-body">
+          <span class="step-title">شغّل Developer mode</span>
+          <span class="step-desc">المفتاح في أعلى يمين الصفحة.</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">4</span>
+        <div class="step-body">
+          <span class="step-title">دوس Load unpacked</span>
+          <span class="step-desc">واختار الفولدر اللي فكيته، اللي جواه <code>manifest.json</code>.</span>
+        </div>
+      </li>
+      <li class="step">
+        <span class="num">5</span>
+        <div class="step-body">
+          <span class="step-title">افتح roblox.com</span>
+          <span class="step-desc">الـpanel هيظهر من التولبار، ومن نفس الصفحة كمان.</span>
+        </div>
+      </li>
+    </ol>
+    <p class="hint">لما تنزّل نسخة جديدة بعدين: بدّل الفولدر، وبعدها دوس Reload على كارت RoKit في صفحة الإكستنشنز.</p>
+  </section>
+
+  <section class="group">
+    <div class="group-head">
+      <p class="group-label">جوه الإكستنشن</p>
+      <h2 class="group-title">بيعمل إيه</h2>
+    </div>
+    <div class="feats">
+      <div class="feat">
+        <span class="feat-name">Roblox site skin</span>
+        <span class="feat-desc">سكين كامل على موقع روبلوكس، مش على صفحة واحدة. والحجم زي روبلوكس بالظبط، مش مكبّر.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">12 themes</span>
+        <span class="feat-desc">من Dark لـ Sakura، وكل ثيم بيغيّر الموقع والبوردة في نفس اللحظة.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Custom background</span>
+        <span class="feat-desc">صورة أو GIF من جهازك بضغطة واحدة، من تاب الخلفية اللي بقى لوحده. مع blur وشفافية عشان الكلام يفضل مقروء.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Button styles</span>
+        <span class="feat-desc">3 أشكال للأزرار، واحد منهم Roblox Classic بالضغطة بتاعته.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Server list</span>
+        <span class="feat-desc">صف لكل سيرفر زي صفحة روبلوكس بالظبط: صور اللاعبين اللي جواه، البينج بلونه، العدد، وزرار دخول. وفوقهم: Rejoin آخر سيرفر، وJoin لصاحبك، وأقل بينج.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Trade auto-decline</span>
+        <span class="feat-desc">يرفض التريدات الوحشة لوحده، والحد انت اللي تحدده.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Robux converter</span>
+        <span class="feat-desc">سعر أي حاجة بالجنيه، purchase rate قصاد DevEx.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Profile stats</span>
+        <span class="feat-desc">RAP والقيمة والأصدقاء والعمر، على البروفايل على طول.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Power search</span>
+        <span class="feat-desc">بحث واحد على الجيمز والناس والأيتمات مع بعض.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">5 tabs · 4 icons</span>
+        <span class="feat-desc">البوردة بقت 5 تابات بس، والتولبار 4 أيقونات، والباقي كله جوه Settings في 14 مجموعة.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="group log-group" id="changelog" dir="ltr" lang="en">
+    <div class="group-head">
+      <p class="group-label">Updates</p>
+      <h2 class="group-title">Changelog</h2>
+    </div>
+    <p class="hint">Every version, newest first. Each entry is one line in the list below, so the next build gets one more entry on top.</p>
+    <!-- New version: copy one <li class="log-item"> block and put it at the top of this list. -->
+    <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.7.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Friend avatars fixed: 44px circular frames, the real headshot at full brightness on every theme.</li>
+          <li>Default density back to stock Roblox: 40px navbar, Roblox's own button height, no reserved blank caption lines.</li>
+          <li>Game tiles keep their own ratio (object-fit: cover) and hover motion is translate only, never scale.</li>
+          <li>Server list rebuilt: player headshots per server, latency colour, player count, one-click Join, friend markers, plus rejoin last server / join a friend / lowest ping.</li>
+          <li>Fewer buttons: 5 tabs and 4 dock icons, everything else in Settings. Background moved to its own tab.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.6.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>White page surfaces gone: a paint sweep finds every light-painted container and repaints it from the theme.</li>
+          <li>Custom background: an image or GIF from the device, with fit, blur and dim, kept across reloads.</li>
+          <li>Three button styles: Flat, Roblox Classic, Soft.</li>
+          <li>Themes extended from 8 to 12: Sand, Slate, Ocean and Bubblegum added.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.5.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Theme system: 8 full themes applied to the site, the panel and the popup at once, with no reload and no flash.</li>
+          <li>Accent colour slider and presets, density (compact or comfortable), motion options.</li>
+          <li>Contrast checked per theme; the Sakura accent was darkened to pass 4.5:1 on white.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.4.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Full site skin over roblox.com: buttons, navbar, catalog and charts tiles, profile, and presence artwork (Online / In game / In Studio / Offline).</li>
+          <li>186 switches; turning the master switch off strips every tag the skin added.</li>
+          <li>Tile captions rebuilt: two-line name clamp, with the price and creator rows always inside the tile.</li>
+          <li>First demo video recorded from the build itself.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.3.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Trade notifications, trade filters, and auto-decline (off by default, log-only until confirmed twice).</li>
+          <li>PowerSearch: one box for games, people and items.</li>
+          <li>Latency bands instead of an invented region map, and an honest state wherever Roblox publishes no data.</li>
+          <li>Value projection, avatar sandbox, profile themes, pinned most-played. 178 switches.</li>
+          <li>Rebuilt the same day so PowerSearch never shows a bare item id.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.2.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Trade verdict chips, watchlist with price alerts and a dock badge, game trend sparkline, playtime tracking.</li>
+          <li>Hover profile peek, compare two accounts, CSV export, update feed, account dashboard.</li>
+          <li>Robux to money converter: purchase rate against DevEx, with a live USD and EGP rate.</li>
+          <li>163 switches.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">2.0.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>Full redesign: flat surfaces, 1px hairlines, one accent, a 20px SVG icon set, tabular numbers, 4/8 spacing.</li>
+          <li>142 switches in 13 groups, with a searchable settings panel and a command palette (Ctrl+K).</li>
+          <li>Light mode designed properly instead of inverted; motion 150ms, and 1ms under reduce-motion.</li>
+        </ul>
+      </li>
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">1.0.0</span><span class="log-date">December 25, 2026</span></div>
+        <ul class="log-notes">
+          <li>First build: server browser (100 live servers, ping sort, join, hop), profile stats, item values, quick-links dock.</li>
+          <li>Dark and light theme, accent colour, custom background.</li>
+          <li>Popup, and settings stored in chrome.storage.</li>
+        </ul>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="closing">
+    RoKit <span id="foot-ver">2.7.0</span>. الصفحة دي بتنزّل الملفات بس، مفيش حاجة بتتركب لوحدها، ومفيش حاجة بتتبعت منك.
+  </footer>
+
+</main>
+<script>
+  // Everything version-specific lives in version.json. To ship a new build:
+  // replace RoKit-latest.zip, edit version.json, add a changelog entry above.
+  (function () {
+    function set(id, text) {
+      var node = document.getElementById(id);
+      if (node && text) node.textContent = text;
+    }
+    fetch('version.json', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('no version.json'); return res.json(); })
+      .then(function (v) {
+        if (!v || !v.version) return;
+        set('ver-pill', 'v' + v.version);
+        set('btn-ver', v.version);
+        set('hint-ver', v.version);
+        set('foot-ver', v.version);
+        set('dl-name', 'RoKit-' + v.version + '.zip');
+        if (v.size_kb) set('dl-size', v.size_kb + ' \u0643\u064a\u0644\u0648\u0628\u0627\u064a\u062a');
+        if (v.date_label) set('dl-date', v.date_label);
+        var btn = document.getElementById('dl-btn');
+        if (btn) {
+          btn.setAttribute('download', 'RoKit-' + v.version + '.zip');
+          if (v.file) btn.setAttribute('href', v.file);
+        }
+        document.title = 'RoKit ' + v.version + ' \u2014 \u0646\u0632\u0651\u0644 \u0627\u0644\u0625\u0643\u0633\u062a\u0646\u0634\u0646';
+      })
+      .catch(function () { /* static fallback already in the markup */ });
+  })();
+</script>
+</body>
+</html>
