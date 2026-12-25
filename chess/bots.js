@@ -1,6 +1,6 @@
 // The opponents. Each one is a face, a rating and a real playing style laid on
 // top of the existing search: same rules, same Elo, different character.
-import { makeMove, legalMoves, colorOf, attacksFrom, isAttacked, inCheck, kingSquare } from './engine.js';
+import { makeMove, legalMoves, colorOf, attacksFrom, isAttacked, inCheck, kingSquare, sqName } from './engine.js';
 
 const VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
 const val = (p) => (p ? VAL[p.toUpperCase()] : 0);
@@ -75,10 +75,29 @@ function punisher(m, st) {
   return b;
 }
 
-const STYLES = { aggressive, cautious, trickster, punisher };
+// the assistant's own character: sound development, safe king, punishes loose pieces
+function assistant(m, st) {
+  const after = makeMove(st, m);
+  const us = st.turn, them = us === 'w' ? 'b' : 'w';
+  let b = 0;
+  const home = us === 'w' ? ['d1', 'e1', 'c1', 'f1', 'b1', 'g1'] : ['d8', 'e8', 'c8', 'f8', 'b8', 'g8'];
+  if (['d4', 'e4', 'd5', 'e5', 'c4', 'c5'].includes(sqName(m.to))) b += 9;
+  const piece = st.board[m.from] ? st.board[m.from].toUpperCase() : '';
+  if ((piece === 'N' || piece === 'B') && home.includes(sqName(m.from))) b += 8;
+  if (!m.cap && !inCheck(after) && attacked(after, m.to, them) && !attacked(after, m.to, us)) b -= 34;
+  if (m.cap) b += Math.min(30, val(m.cap) / 30);
+  const ek = kingSquare(after, them);
+  if (ek >= 0 && attacksFrom(after, m.to).includes(ek)) b += 16;
+  if (m.promo) b += 45;
+  if (piece === 'Q' && !m.cap && !inCheck(after)) b -= 14;
+  return b;
+}
+
+const STYLES = { aggressive, cautious, trickster, punisher, assistant };
 
 // ---- avatars: drawn here, one character each ----
 const AV = {
+  instinct: `<rect width="100" height="100" fill="#2c4a37"/><circle cx="50" cy="52" r="34" fill="#3d6349"/><path d="M36 82c-1-13 2-24 9-33-9-2-16-9-18-17-2-4 0-8 4-9 4-1 8 0 11 2-1-7 0-13 4-19l-2-9c6 3 8 8 9 12l7-8c1 9 0 16-3 21 9 4 15 14 17 25l2 35z" fill="#ebecd0"/><circle cx="40" cy="34" r="3" fill="#2c4a37"/>`,
   salma: `<rect width="100" height="100" fill="#f3b7c8"/><circle cx="50" cy="54" r="26" fill="#f6d2b4"/><path d="M24 52c0-18 11-30 26-30s26 12 26 30c0-6-8-10-13-16-6 6-22 8-32 6-4 2-7 6-7 10z" fill="#5b3a2a"/><path d="M76 46c8 6 8 18 2 24-2-8-2-16-2-24z" fill="#5b3a2a"/><circle cx="41" cy="54" r="3.4" fill="#3a2a22"/><circle cx="59" cy="54" r="3.4" fill="#3a2a22"/><path d="M44 66c4 3 8 3 12 0" stroke="#c4736f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="30" cy="60" r="4" fill="#efa0a0" opacity=".6"/><circle cx="70" cy="60" r="4" fill="#efa0a0" opacity=".6"/><path d="M34 82h32c2 6 3 10 4 12H30c1-2 2-6 4-12z" fill="#d96a86"/>`,
   ziad: `<rect width="100" height="100" fill="#a9d5a0"/><circle cx="50" cy="55" r="26" fill="#e8b98e"/><path d="M25 50c2-16 12-25 25-25s23 9 25 25c-4-8-10-12-25-12s-21 4-25 12z" fill="#2f2a25"/><path d="M28 44l6-12 4 8 6-11 5 10 6-9 5 11 6-8 4 11z" fill="#2f2a25"/><circle cx="41" cy="56" r="3.4" fill="#2f2a25"/><circle cx="59" cy="56" r="3.4" fill="#2f2a25"/><path d="M42 68c5 4 11 4 16 0" stroke="#a4573f" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 82h36l4 12H28z" fill="#3f7f45"/>`,
   sayed: `<rect width="100" height="100" fill="#c9c2ae"/><circle cx="50" cy="56" r="26" fill="#dcae83"/><path d="M26 44c4-14 12-20 24-20s20 6 24 20c-8-4-16-6-24-6s-16 2-24 6z" fill="#b9b3a4"/><path d="M24 42h52v6H24z" fill="#8d8577"/><circle cx="40" cy="56" r="7.5" fill="none" stroke="#4a423a" stroke-width="2.6"/><circle cx="60" cy="56" r="7.5" fill="none" stroke="#4a423a" stroke-width="2.6"/><path d="M47.5 56h5" stroke="#4a423a" stroke-width="2.6"/><circle cx="40" cy="56" r="2.6" fill="#3a332c"/><circle cx="60" cy="56" r="2.6" fill="#3a332c"/><path d="M40 70c6 2 14 2 20 0" stroke="#6f6459" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M32 84h36l3 10H29z" fill="#7a6b52"/>`,
@@ -136,6 +155,15 @@ export const BOTS = [
     blurb: { ar: 'أقوى واحد. بيحسب ٥ نقلات قدام ومش بيرحم.', en: 'The strongest one. Looks five moves ahead and doesn’t let go.' },
     say: { start: { ar: 'الرقعة بتتكلم. اسمعها.', en: 'The board talks. Listen to it.' }, win: { ar: 'الدرس ده هتفتكره.', en: 'You’ll remember this lesson.' }, lose: { ar: 'أنت أحسن من اللي كنت متوقع.', en: 'You’re better than I expected.' } },
   },
+  {
+    id: 'instinct', name: { ar: 'المنسّق', en: 'Instinct' }, level: 6, face: 'instinct', style: 'assistant',
+    blurb: { ar: 'أنا. بلعب بجد، بحاسب على كل قطعة سايبة، وبقولك رأيي في النقلة أول ما تلعبها.', en: 'Me. I play it straight, punish loose pieces, and tell you what I think of a move as soon as you play it.' },
+    say: { start: { ar: 'يلا بينا. أنا مش هسيب لك قطعة سايبة.', en: 'Let us go. I will not leave a loose piece alone.' }, win: { ar: 'قربت أوي. راجع النقلات اللي سبت فيها قطعة مكشوفة.', en: 'You were close. Look at the moves where you left a piece loose.' }, lose: { ar: 'كسبتني بجد. النقلة اللي عملتها كانت أحسن من اللي كنت متوقع.', en: 'You beat me properly. That was better than I expected.' } },
+    chat: {
+      ar: ['بحاسب على كل قطعة سايبة.', 'خد وقتك، أنا مش مستعجل.', 'النقلة دي بتفتح عليك ملكك.', 'شوف القطعة اللي مش محمية دي.', 'لو سبت الحصان ده كده هاخده.', 'الوسط بيتحكم في اللعبة.'],
+      en: ['I punish every loose piece.', 'Take your time, I am not in a hurry.', 'That move opens your king.', 'Look at the piece with nothing defending it.', 'Leave that knight there and I will take it.', 'The centre decides the game.'],
+    },
+  },
 ];
 
 export const STYLE = {
@@ -145,6 +173,7 @@ export const STYLE = {
   trickster: { ar: 'مخادع', en: 'Tricky' },
   punisher: { ar: 'بيرد على الغلط', en: 'Punishing' },
   solid: { ar: 'متوازن', en: 'Solid' },
+  assistant: { ar: 'المنسّق', en: 'Assistant' },
 };
 
 export function botById(id) {

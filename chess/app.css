@@ -625,3 +625,24 @@ button.coach { border: 1px solid var(--line); width: 100%; cursor: pointer; font
 .pin-card { display: flex; flex-direction: column; gap: 10px; }
 .pin-card h3 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 17px; }
 .pinin { background: #211f1c; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; padding: 12px; color: #efeee9; font-size: 20px; letter-spacing: 6px; text-align: center; }
+
+/* ---------- replays ---------- */
+.replay-list { display: flex; flex-direction: column; gap: 8px; }
+.replay-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: #2b2926; border: 1px solid rgba(255,255,255,.06); border-radius: 10px; padding: 9px 11px; color: inherit; cursor: pointer; }
+.replay-row:hover { border-color: rgba(255,255,255,.18); }
+.replay-row .rline { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.replay-row .rline b { font-size: 13.5px; }
+.replay-row .rline span { font-size: 11px; color: #9d9a92; }
+.rtag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+.rtag.rwin { background: #33481f; color: #b6dc84; }
+.rtag.rloss { background: #4a2222; color: #e8b0b0; }
+.rtag.rdraw { background: #3a3733; color: #cfc9bd; }
+.repctl { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.repctl input[type=range] { flex: 1; accent-color: #7fa650; }
+.repctl .btn { padding: 6px 9px; font-size: 9.5px; min-width: 34px; }
+.mv.vd-brilliant { color: #1baca6; }
+.mv.vd-best { color: #a6d477; }
+.mv.vd-good { color: #b9cf8a; }
+.mv.vd-inaccuracy { color: #f7c631; }
+.mv.vd-mistake { color: #e58f2a; }
+.mv.vd-blunder { color: #e0706c; }

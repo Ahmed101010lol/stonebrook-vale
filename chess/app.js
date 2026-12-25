@@ -177,6 +177,8 @@ function rerender() {
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
+  if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
+  if (route === 'replays') { renderReplays(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 }
@@ -270,7 +272,14 @@ async function endGame(status) {
   S.games.push({
     bot: bot.id, level: G.level, result, delta, rating: S.rating, blunders: G.blunders,
     mistakes: G.mistakes, plies: G.sans.length, at: Date.now(), reason: status.reason,
+    sans: G.sans.slice(),
+    hist: (G.history || []).map((h) => ({ ply: h.ply, san: h.san, label: h.label, text: h.text, bestSan: h.bestSan, lossCp: h.lossCp })),
   });
+  // keep the full move lists on the recent games only, so storage stays small
+  for (let i = 0; i < S.games.length - 40; i++) {
+    const old = S.games[i];
+    if (old && old.sans) { delete old.sans; delete old.hist; }
+  }
   S.elo.push({ r: S.rating, at: Date.now() });
   save();
   ratingPill();
@@ -295,6 +304,8 @@ async function endGame(status) {
   const botAcc = accuracyOf(G.botHistory);
   const myCounts = countLabels(G.history);
   const botCounts = countLabels(G.botHistory);
+  const rec = S.games[S.games.length - 1];
+  if (rec) { rec.acc = Math.round(myAcc); rec.bacc = Math.round(botAcc); save(); }
   const order = ['brilliant', 'best', 'good', 'inaccuracy', 'mistake', 'blunder'];
   const worst = (G.history || [])
     .filter((h) => (h.lossCp || 0) >= 100)
@@ -445,6 +456,10 @@ async function playerMove(m) {
   const bd2 = boardEl();
   if (bd2) bd2.setFen(fen2, G.last, mv);
   sfx(moveSound(aiSan));
+  if (bot.chat && Math.random() < 0.32) {
+    const lines = T(bot.chat);
+    if (lines && lines.length) toast(lines[Math.floor(Math.random() * lines.length)], 2600);
+  }
   G.fen = fen2;
   renderMoveList();
   saveGame();
@@ -554,6 +569,7 @@ function renderGame() {
     <div class="actions">
       <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>${t('تراجع','Undo')}</button>
       <button class="btn alt small" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/></svg>${t('مساعدة','Hint')}</button>
+      <button class="btn alt small" id="watchBtn">${G.watch ? t('وقّف','Stop') : t('المنسّق يلعب بدالك','Assistant plays')}</button>
       <button class="btn alt small" id="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4h9l-1 3h6l-2 5 2 5h-7l-1-3H5"/></svg>${t('استسلم','Resign')}</button>
     </div>
     <button class="btn ghost small" id="openCoach"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1-5a8 8 0 1 1 17-6z"/></svg>${t('افتح المدرب','Open the coach')}</button>
@@ -571,6 +587,7 @@ function renderGame() {
   renderMoveList();
   setStatus(G.over ? '' : G.thinking ? t('بيفكر…','Thinking…') : t('دورك','Your move'));
   el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm(t('تسيب اللعبة وتغيّر الخصم؟','Leave this game and change opponent?'))) return; } go('play'); };
+  el('watchBtn').onclick = toggleWatch;
   el('undo').onclick = undo;
   el('hint').onclick = hint;
   el('resign').onclick = () => { if (G && !G.over) endGame({ over: true, reason: 'checkmate', winner: 'b', resigned: true }); };
@@ -683,6 +700,7 @@ function render(route) {
   else if (r === 'stats') renderStats();
   else if (r === 'tactics') renderTactics();
   else if (r === 'account') renderAccount();
+  else if (r === 'replays') renderReplays();
   ratingPill();
 }
 
@@ -700,6 +718,7 @@ function renderHome() {
       <div class="btn-row" style="margin-bottom:10px">
         <button class="btn" data-go="play">${t('العب دلوقتي','Play now')}</button>
         <button class="btn alt" data-go="learn">${t('اتعلم','Learn')}</button>
+        <button class="btn ghost" data-go="replays">${t('ماتشاتك','Your games')}</button>
       </div>
       <div class="tiles" dir="rtl">
         <div class="tile"><b>${S.rating}</b><span>${t('تقييمك','Your rating')}</span></div>
@@ -1184,6 +1203,166 @@ function renderAccount() {
   };
 }
 
+// ---------------- watch mode: the assistant plays his side ----------------
+async function watchTurn() {
+  if (!G || !G.watch || G.over) return;
+  const st = parseFEN(G.fen);
+  if (st.turn !== 'w') { setTimeout(watchTurn, 450); return; }
+  setStatus(t('المنسّق بيلعب بدالك…','The assistant is playing your side…'));
+  const r = await ask('ai', { fen: G.fen, level: 6, style: 'solid' });
+  if (!G || !G.watch || G.over) return;
+  const st2 = parseFEN(G.fen);
+  const mv = legalMoves(st2).find((x) => r.move && x.from === r.move.from && x.to === r.move.to && (x.promo || '') === (r.move.promo || ''));
+  if (!mv) { G.watch = false; renderGame(); return; }
+  const san = moveToSAN(st2, mv);
+  await playerMove(mv);
+  if (G && !G.over) toast(t('المنسّق لعب ', 'The assistant played ') + san, 1400);
+  if (G && G.watch && !G.over) setTimeout(watchTurn, 550);
+}
+
+function toggleWatch() {
+  if (!G || G.over) return;
+  G.watch = !G.watch;
+  if (G.watch) {
+    toast(t('المنسّق بيلعب بدالك. دوس «وقّف» في أي وقت ترجع تلعب.','The assistant plays your side now. Tap Stop any time to take back control.'), 3200);
+    watchTurn();
+  } else {
+    setStatus(t('دورك','Your move'));
+  }
+  renderGame();
+}
+
+// ---------------- replays ----------------
+const RESULT_TXT = {
+  win: { ar: 'كسبت', en: 'Won', cls: 'rwin' },
+  loss: { ar: 'خسرت', en: 'Lost', cls: 'rloss' },
+  draw: { ar: 'تعادل', en: 'Draw', cls: 'rdraw' },
+};
+
+function replayList() {
+  return S.games.map((g, i) => ({ g, i })).filter((x) => x.g && Array.isArray(x.g.sans) && x.g.sans.length).reverse();
+}
+
+function whenTxt(at) {
+  try {
+    const d = new Date(at || Date.now());
+    return d.toLocaleDateString(isAr() ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' }) + ' · ' +
+      d.toLocaleTimeString(isAr() ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return ''; }
+}
+
+function renderReplays() {
+  tabbar('home');
+  const rows = replayList();
+  el('screen').innerHTML = `<div class="screen">
+    <h2>${t('ماتشاتك','Your games')}</h2>
+    <p class="note">${t('كل ماتش بيتحفظ بنقلاته، وتقدر تفتحه وتتنقل نقلة نقلة، وتشوف حكم المدرب على كل نقلة على الرقعة نفسها.','Every game is kept with its moves. Open one and step through it: the coach verdict shows on the board for each move.')}</p>
+    ${rows.length ? `<div class="replay-list">${rows.map(({ g, i }) => {
+      const bot = botById(g.bot);
+      const rt = RESULT_TXT[g.result] || RESULT_TXT.draw;
+      return `<button class="replay-row" data-replay="${i}">
+        <div class="avatar opp" style="width:34px;height:34px">${avatarSVG(bot)}</div>
+        <span class="rline"><b>${esc(T(bot.name))}</b><span>${whenTxt(g.at)} · ${g.sans.length} ${t('نقلة','moves')}${g.acc ? ` · ${g.acc}% ${t('دقة','accuracy')}` : ''}</span></span>
+        <span class="rtag ${rt.cls}">${esc(T(rt))}</span>
+      </button>`;
+    }).join('')}</div>` : `<div class="card"><p class="muted">${t('لسه مفيش ماتشات محفوظة. العب ماتش وارجع هنا.','No saved games yet. Play one and come back.')}</p></div>`}
+  </div>`;
+  el('screen').querySelectorAll('[data-replay]').forEach((b) => b.onclick = () => go('replay/' + b.dataset.replay));
+}
+
+function renderReplay(i) {
+  const g = S.games[Number(i)];
+  if (!g || !Array.isArray(g.sans) || !g.sans.length) { go('replays'); return; }
+  tabbar('home');
+  const bot = botById(g.bot);
+  const steps = [{ fen: START_FEN, san: null, from: null, to: null, h: null }];
+  const byPly = {};
+  (g.hist || []).forEach((h) => { byPly[h.ply] = h; });
+  let st = parseFEN(START_FEN);
+  for (let k = 0; k < g.sans.length; k++) {
+    const m = findMove(st, g.sans[k]);
+    if (!m) break;
+    const san = moveToSAN(st, m);
+    st = makeMove(st, m);
+    steps.push({ fen: toFEN(st), san, from: m.from, to: m.to, h: byPly[k + 1] || null });
+  }
+  let at = steps.length - 1;
+  const rt = RESULT_TXT[g.result] || RESULT_TXT.draw;
+
+  el('screen').innerHTML = `<div class="screen game">
+    <div class="game-main">
+      <div class="playerbar">
+        <div class="avatar opp">${avatarSVG(bot)}</div>
+        <div class="pinfo"><b>${esc(T(bot.name))}</b><span>${T(STYLE[bot.style]) || ''} · ${g.sans.length} ${t('نقلة','moves')}</span></div>
+        <span class="rtag ${rt.cls}">${esc(T(rt))}</span>
+      </div>
+      <div class="boardwrap" id="boardHost"></div>
+      <div class="playerbar">
+        <div class="avatar me">${t('أ','A')}</div>
+        <div class="pinfo"><b>${t('أنت','You')}</b><span id="repStep">—</span></div>
+      </div>
+      <div class="repctl">
+        <button class="btn alt small" id="repFirst">⏮</button>
+        <button class="btn alt small" id="repPrev">◀</button>
+        <input id="repRange" type="range" min="0" max="${steps.length - 1}" value="${at}">
+        <button class="btn alt small" id="repNext">▶</button>
+        <button class="btn alt small" id="repLast">⏭</button>
+      </div>
+    </div>
+    <div class="game-side">
+      <div class="coach live" id="repCard"></div>
+      <div class="moves" id="moves"></div>
+      <button class="btn ghost small" id="repBack">${t('كل الماتشات','All games')}</button>
+    </div>
+  </div>`;
+
+  const host = el('boardHost');
+  const bd = mountBoard(host, { fen: steps[0].fen, mode: 'view', showCheck: true, onMove: () => {} });
+  host.__board = bd;
+
+  const show = (k) => {
+    at = clamp(k, 0, steps.length - 1);
+    const s = steps[at];
+    bd.setFen(s.fen, s.from != null ? [s.from, s.to] : null);
+    const L = s.h && LABELS[s.h.label];
+    if (L && s.from != null) bd.setVerdict(s.h.label, s.from, s.to, L.color, L.icon);
+    else bd.setVerdict(null);
+    el('repStep').textContent = at ? `${t('نقلة','Move')} ${at}/${steps.length - 1}` : t('البداية','Start');
+    el('repRange').value = String(at);
+    const card = el('repCard');
+    if (!at) card.innerHTML = `<div class="badge" style="background:#5b8baf">i</div><div class="ctext">${t('دي بداية الماتش. دوس ▶ عشان تتنقل نقلة نقلة.','This is the start. Tap ▶ to step through the game.')}</div>`;
+    else if (s.h) {
+      card.innerHTML = `<div class="badge" style="background:${L.color}">${L.icon}</div>
+        <div class="ctext">${esc(s.san)} · ${esc(T(L))}<small>${esc(T(s.h.text))}${s.h.bestSan && s.h.label !== 'best' ? ` · ${t('الأحسن كان','best was')} ${esc(s.h.bestSan)}` : ''}</small></div>`;
+    } else {
+      card.innerHTML = `<div class="badge" style="background:#5b8baf">·</div><div class="ctext">${esc(s.san)}<small>${t('النقلة دي من الخصم.','That move was the opponent\'s.')}</small></div>`;
+    }
+    renderReplayMoves(steps, at);
+  };
+
+  function renderReplayMoves(list, cur) {
+    const box = el('moves');
+    if (!box) return;
+    let html = '';
+    for (let k = 1; k < list.length; k++) {
+      const s = list[k];
+      const L = s.h && LABELS[s.h.label];
+      if (k % 2 === 1) html += `<span class="mvnum">${(k + 1) / 2}.</span>`;
+      html += `<button class="mv${k === cur ? ' on' : ''}${L ? ' vd-' + s.h.label : ''}" data-at="${k}">${esc(s.san)}</button>`;
+    }
+    box.innerHTML = html;
+    box.querySelectorAll('[data-at]').forEach((b) => b.onclick = () => show(Number(b.dataset.at)));
+  }
+
+  el('repFirst').onclick = () => show(0);
+  el('repPrev').onclick = () => show(at - 1);
+  el('repNext').onclick = () => show(at + 1);
+  el('repLast').onclick = () => show(steps.length - 1);
+  el('repRange').oninput = (e) => show(Number(e.target.value));
+  el('repBack').onclick = () => go('replays');
+  show(at);
+}
+
 function renderTactics() {
   tabbar('learn');
   el('screen').innerHTML = `<div class="screen">
@@ -1297,6 +1476,8 @@ function boot2() {
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
+  if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
+  if (route === 'replays') { renderReplays(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } render('game'); return; }
   render(route || 'home');
 }
@@ -1306,6 +1487,8 @@ window.addEventListener('hashchange', () => {
   if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
   if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
   if (route.startsWith('tactic/')) { renderTactic(route.split('/')[1]); return; }
+  if (route.startsWith('replay/')) { renderReplay(route.split('/')[1]); return; }
+  if (route === 'replays') { renderReplays(); return; }
   if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
   render(route || 'home');
 });
@@ -1509,4 +1692,55 @@ function acctTest() {
     try { localStorage.clear(); } catch (e) {}
     go('account'); renderAccount(); ratingPill();
   }, 400);
+}
+
+// ---------------- dev hooks: replays + watch (headless checks only) ----------------
+function seedReplay() {
+  try { localStorage.clear(); } catch (e) {}
+  reloadSave();
+  S.games.push({
+    bot: 'instinct', level: 6, result: 'win', delta: 12, rating: 512, blunders: 1, mistakes: 1,
+    plies: 8, at: Date.now(), reason: 'checkmate', acc: 68, bacc: 74,
+    sans: ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5', 'Qxf7', 'Kxf7'],
+    hist: [
+      { ply: 1, san: 'e4', label: 'best', text: { ar: 'أفضل نقلة', en: 'Best move' }, bestSan: 'e4', lossCp: 0 },
+      { ply: 3, san: 'Nf3', label: 'good', text: { ar: 'كويسة', en: 'Good' }, bestSan: 'Nf3', lossCp: 15 },
+      { ply: 5, san: 'Bc4', label: 'inaccuracy', text: { ar: 'مش دقيقة', en: 'Inaccuracy' }, bestSan: 'd4', lossCp: 80 },
+      { ply: 7, san: 'Qxf7', label: 'blunder', text: { ar: 'غلطة كبيرة', en: 'A blunder' }, bestSan: 'd3', lossCp: 430 },
+    ],
+  });
+  save();
+}
+
+{
+  const qw = new URLSearchParams(location.search);
+  if (qw.has('reptest')) setTimeout(() => {
+    seedReplay();
+    go('replays');
+    const n = document.querySelectorAll('[data-replay]').length;
+    document.title = 'REP list:' + n;
+  }, 400);
+  if (qw.has('replayopen')) setTimeout(() => {
+    seedReplay();
+    go('replay/0');
+    setTimeout(() => {
+      const mv = document.querySelectorAll('.moves .mv').length;
+      document.title = 'REP open moves:' + mv + ' step:' + (document.getElementById('repStep') || {}).textContent;
+    }, 300);
+  }, 400);
+  if (qw.has('watch')) setTimeout(() => {
+    try { localStorage.clear(); } catch (e) {}
+    reloadSave();
+    newGame(qw.get('bot') || 'instinct');
+    setTimeout(() => { if (G) { G.watch = true; watchTurn(); } }, 800);
+    setTimeout(() => {
+      if (G) G.watch = false;
+      const d = document.createElement('pre');
+      d.id = 'watchout';
+      d.style.cssText = 'position:fixed;top:0;left:0;z-index:9999;background:#000;color:#0f0;font:10px monospace;padding:2px';
+      d.textContent = 'WATCH:' + JSON.stringify({ plies: G ? G.sans.length : -1, over: G ? G.over : null, watch: G ? !!G.watch : null, sans: G ? G.sans.slice(0, 8).join(' ') : '' });
+      document.body.appendChild(d);
+      document.title = 'WATCH ' + (G ? G.sans.length : -1);
+    }, Number(qw.get('wms') || 14000));
+  }, 500);
 }
