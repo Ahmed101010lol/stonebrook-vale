@@ -127,6 +127,30 @@ export function hangingPiece(st, color) {
   return worst;
 }
 
+// A brilliant move is a real sacrifice, not merely a good move:
+// material is left hanging, the opponent's own best reply is to take it,
+// we are still clearly winning after that, and no quiet move is nearly as good.
+export const BRILL_DEBUG = { candidates: 0, scoreFail: 0, hangFail: 0, tookFail: 0, altFail: 0, passed: 0 };
+
+function brilliantOk(st, move, after, reply, scoreBefore, scoreAfter, depth, time) {
+  BRILL_DEBUG.candidates++;
+  if (!(scoreAfter >= 50)) { BRILL_DEBUG.scoreFail++; return false; }
+  const hang = hangingPiece(after, st.turn);
+  if (!hang || hang.net < 150) { BRILL_DEBUG.hangFail++; return false; }
+  const tookIt = reply.move && reply.move.to === hang.move.to && !!after.board[reply.move.from];
+  if (!tookIt) { BRILL_DEBUG.tookFail++; return false; }
+  // a simpler move that keeps the material must not be nearly as good as this one
+  const quiet = legalMoves(st).filter((m) => !m.cap && !(m.from === move.from && m.to === move.to)).slice(0, 4);
+  const altTime = time || 400;
+  for (const alt of quiet) {
+    const r = think(makeMove(st, alt), { depth: Math.min(depth, 2), noise: 0, random: 0, time: altTime });
+    const altScore = r.move ? -r.score : -MATE;
+    if (altScore >= scoreAfter - 50) { BRILL_DEBUG.altFail++; return false; }
+  }
+  BRILL_DEBUG.passed++;
+  return true;
+}
+
 // Does this move satisfy a puzzle's goal? One rule set, used by lessons and drills.
 export function puzzleOk(st, move, goal) {
   const after = makeMove(st, move);
@@ -177,9 +201,8 @@ export function analyzeMove(st, move, opts = {}) {
   else if (hangNet >= 200) label = 'mistake';
   else if (isBest || lossCp <= 40) {
     const sac = materialGiven(st, move);
-    // brilliant: a real sacrifice that is still as good as the engine's choice
-    const nearBest = isBest || lossCp <= 25;
-    label = nearBest && sac >= 180 && scoreAfter > -100 ? 'brilliant' : isBest ? 'best' : 'good';
+    label = isBest ? 'best' : 'good';
+    if (isBest && sac >= 100 && brilliantOk(st, move, after, reply, scoreBefore, scoreAfter, depth, opts.time ? Math.round(opts.time / 3) : 400)) label = 'brilliant';
   } else if (lossCp <= 120) label = 'good';
   else if (lossCp <= 250) label = 'inaccuracy';
   else if (scoreAfter < -100) label = 'mistake';

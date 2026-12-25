@@ -1752,7 +1752,7 @@ window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise
 initWorker();
 
 // ---------------- build stamp + self-update ----------------
-const BUILD = 'v15';
+const BUILD = 'v16';
 const BUILD_KEY = 'chess.build.seen';
 
 function stampBuild() {
