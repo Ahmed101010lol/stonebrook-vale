@@ -92,59 +92,59 @@ const AV = {
 
 export const BOTS = [
   {
-    id: 'salma', name: 'سلمى', level: 1, face: 'salma', style: 'random',
-    blurb: 'لسه بتتعلم. بتسيب قطع كتير وبتفرح لما تاخد حاجة.',
-    say: { start: 'يلا نلعب! أنا لسه بتعلم.', win: 'كسبت؟! مش مصدقة نفسي.', lose: 'مبروك! علمني إزاي عملتها.' },
+    id: 'salma', name: { ar: 'سلمى', en: 'Salma' }, level: 1, face: 'salma', style: 'random',
+    blurb: { ar: 'لسه بتتعلم. بتسيب قطع كتير وبتفرح لما تاخد حاجة.', en: 'Still learning. Leaves pieces hanging and lights up when she wins one.' },
+    say: { start: { ar: 'يلا نلعب! أنا لسه بتعلم.', en: 'Let’s play! I’m still learning.' }, win: { ar: 'كسبت؟! مش مصدقة نفسي.', en: 'I won?! I don’t believe it.' }, lose: { ar: 'مبروك! علمني إزاي عملتها.', en: 'Well done! Teach me how you did that.' } },
   },
   {
-    id: 'ziad', name: 'زياد', level: 2, face: 'ziad', style: 'aggressive',
-    blurb: 'بيحب ياخد أي قطعة قدامه، ومش بيفكر كتير في اللي ورا.',
-    say: { start: 'أنا هاخد قطعك كلها.', win: 'قلتلك، الأخذ هو اللعب.', lose: 'خدت مني كل حاجة… تاني.' },
+    id: 'ziad', name: { ar: 'زياد', en: 'Ziad' }, level: 2, face: 'ziad', style: 'aggressive',
+    blurb: { ar: 'بيحب ياخد أي قطعة قدامه، ومش بيفكر كتير في اللي ورا.', en: 'Takes anything within reach and rarely thinks about what comes back.' },
+    say: { start: { ar: 'أنا هاخد قطعك كلها.', en: 'I’m taking all your pieces.' }, win: { ar: 'قلتلك، الأخذ هو اللعب.', en: 'Told you. Taking is the game.' }, lose: { ar: 'خدت مني كل حاجة… تاني.', en: 'You took everything. Again.' } },
   },
   {
-    id: 'sayed', name: 'العم سيد', level: 2, face: 'sayed', style: 'cautious',
-    blurb: 'حذر. بيدافع وبيرجع ورا، ونادراً ما يغلط في حاجة مكشوفة.',
-    say: { start: 'خد وقتك، أنا مش مستعجل.', win: 'الصبر بيكسب.', lose: 'شاطر يا وله، شاطر.' },
+    id: 'sayed', name: { ar: 'العم سيد', en: 'Uncle Sayed' }, level: 2, face: 'sayed', style: 'cautious',
+    blurb: { ar: 'حذر. بيدافع وبيرجع ورا، ونادراً ما يغلط في حاجة مكشوفة.', en: 'Cautious. Defends, retreats, and almost never leaves a piece hanging.' },
+    say: { start: { ar: 'خد وقتك، أنا مش مستعجل.', en: 'Take your time. I’m in no rush.' }, win: { ar: 'الصبر بيكسب.', en: 'Patience wins.' }, lose: { ar: 'شاطر يا وله، شاطر.', en: 'Clever, kid. Very clever.' } },
   },
   {
-    id: 'marwan', name: 'مروان', level: 3, face: 'marwan', style: 'trickster',
-    blurb: 'بيدور على الشوكات. بيحب يحبس قطعتين ورا حصانه.',
-    say: { start: 'خد بالك من حصاني.', win: 'الشوكة أهي، من أولها.', lose: 'شوفت الشوكة؟ لأ؟ طب خير.' },
+    id: 'marwan', name: { ar: 'مروان', en: 'Marwan' }, level: 3, face: 'marwan', style: 'trickster',
+    blurb: { ar: 'بيدور على الشوكات. بيحب يحبس قطعتين ورا حصانه.', en: 'Hunts forks. Likes to trap two pieces behind his knight.' },
+    say: { start: { ar: 'خد بالك من حصاني.', en: 'Watch my knight.' }, win: { ar: 'الشوكة أهي، من أولها.', en: 'There’s the fork, right at the start.' }, lose: { ar: 'شوفت الشوكة؟ لأ؟ طب خير.', en: 'You saw the fork? No? Never mind.' } },
   },
   {
-    id: 'dalida', name: 'داليدا', level: 4, face: 'dalida', style: 'aggressive',
-    blurb: 'هجومية. بتحب الكش وبتفتح على ملكك بدري.',
-    say: { start: 'أنا هجوم من أول نقلة.', win: 'الملك بتاعك مكنش عنده فرصة.', lose: 'هجومي كان أسرع من اللازم.' },
+    id: 'dalida', name: { ar: 'داليدا', en: 'Dalida' }, level: 4, face: 'dalida', style: 'aggressive',
+    blurb: { ar: 'هجومية. بتحب الكش وبتفتح على ملكك بدري.', en: 'Attacking. Loves checks and comes at your king early.' },
+    say: { start: { ar: 'أنا هجوم من أول نقلة.', en: 'I attack from move one.' }, win: { ar: 'الملك بتاعك مكنش عنده فرصة.', en: 'Your king never had a chance.' }, lose: { ar: 'هجومي كان أسرع من اللازم.', en: 'My attack came too fast for me.' } },
   },
   {
-    id: 'rami', name: 'كابتن رامي', level: 4, face: 'rami', style: 'solid',
-    blurb: 'متوازن. بيطوّر قطعه الأول وبعدين يضغط. مش بياخد مخاطرة.',
-    say: { start: 'خطة، صبر، وبعدين ضغط.', win: 'الخطة مشيت زي ما رسمتها.', lose: 'خطتي كانت أبطأ منك.' },
+    id: 'rami', name: { ar: 'كابتن رامي', en: 'Captain Rami' }, level: 4, face: 'rami', style: 'solid',
+    blurb: { ar: 'متوازن. بيطوّر قطعه الأول وبعدين يضغط. مش بياخد مخاطرة.', en: 'Balanced. Develops first, then squeezes. Takes no risks.' },
+    say: { start: { ar: 'خطة، صبر، وبعدين ضغط.', en: 'Plan, patience, then pressure.' }, win: { ar: 'الخطة مشيت زي ما رسمتها.', en: 'The plan worked exactly as drawn.' }, lose: { ar: 'خطتي كانت أبطأ منك.', en: 'My plan was a move too slow.' } },
   },
   {
-    id: 'nouga', name: 'نوجا', level: 5, face: 'nouga', style: 'trickster',
-    blurb: 'ماكرة. بتعمل فخاخ وشوكات من مكان مش متوقع.',
-    say: { start: 'مش هتعرف أنا رايحة فين.', win: 'الفخ كان مفتوح من زمان.', lose: 'شفت الفخ قبل ما أدخل فيه.' },
+    id: 'nouga', name: { ar: 'نوجا', en: 'Nouga' }, level: 5, face: 'nouga', style: 'trickster',
+    blurb: { ar: 'ماكرة. بتعمل فخاخ وشوكات من مكان مش متوقع.', en: 'Sly. Sets traps and forks from squares you didn’t check.' },
+    say: { start: { ar: 'مش هتعرف أنا رايحة فين.', en: 'You won’t see where I’m going.' }, win: { ar: 'الفخ كان مفتوح من زمان.', en: 'The trap was open the whole time.' }, lose: { ar: 'شفت الفخ قبل ما أدخل فيه.', en: 'You saw the trap before I fell in.' } },
   },
   {
-    id: 'prof', name: 'البروفيسور', level: 5, face: 'prof', style: 'punisher',
-    blurb: 'بيرد على كل غلطة. أي قطعة مكشوفة هتضيع.',
-    say: { start: 'كل غلطة لها تمن هنا.', win: 'الغلطة كانت في النقلة ١٢.', lose: 'تحليل جيد. أهنيك.' },
+    id: 'prof', name: { ar: 'البروفيسور', en: 'The Professor' }, level: 5, face: 'prof', style: 'punisher',
+    blurb: { ar: 'بيرد على كل غلطة. أي قطعة مكشوفة هتضيع.', en: 'Punishes everything. Any loose piece is gone.' },
+    say: { start: { ar: 'كل غلطة لها تمن هنا.', en: 'Every mistake has a price here.' }, win: { ar: 'الغلطة كانت في النقلة ١٢.', en: 'The mistake was on move 12.' }, lose: { ar: 'تحليل جيد. أهنيك.', en: 'Good play. I mean that.' } },
   },
   {
-    id: 'moallem', name: 'المعلم', level: 6, face: 'moallem', style: 'solid',
-    blurb: 'أقوى واحد. بيحسب ٥ نقلات قدام ومش بيرحم.',
-    say: { start: 'الرقعة بتتكلم. اسمعها.', win: 'الدرس ده هتفتكره.', lose: 'أنت أحسن من اللي كنت متوقع.' },
+    id: 'moallem', name: { ar: 'المعلم', en: 'The Master' }, level: 6, face: 'moallem', style: 'solid',
+    blurb: { ar: 'أقوى واحد. بيحسب ٥ نقلات قدام ومش بيرحم.', en: 'The strongest one. Looks five moves ahead and doesn’t let go.' },
+    say: { start: { ar: 'الرقعة بتتكلم. اسمعها.', en: 'The board talks. Listen to it.' }, win: { ar: 'الدرس ده هتفتكره.', en: 'You’ll remember this lesson.' }, lose: { ar: 'أنت أحسن من اللي كنت متوقع.', en: 'You’re better than I expected.' } },
   },
 ];
 
-export const STYLE_AR = {
-  random: 'عشوائي',
-  aggressive: 'هجومي',
-  cautious: 'حذر',
-  trickster: 'مخادع',
-  punisher: 'بيرد على الغلط',
-  solid: 'متوازن',
+export const STYLE = {
+  random: { ar: 'عشوائي', en: 'Unpredictable' },
+  aggressive: { ar: 'هجومي', en: 'Aggressive' },
+  cautious: { ar: 'حذر', en: 'Cautious' },
+  trickster: { ar: 'مخادع', en: 'Tricky' },
+  punisher: { ar: 'بيرد على الغلط', en: 'Punishing' },
+  solid: { ar: 'متوازن', en: 'Solid' },
 };
 
 export function botById(id) {

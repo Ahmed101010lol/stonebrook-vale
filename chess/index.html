@@ -26,12 +26,14 @@
     </div>
     <nav class="topnav" id="topnav"></nav>
     <div class="pill" id="ratingPill">—</div>
+    <button class="pill lang" id="langBtn">EN</button>
   </header>
   <main id="screen"></main>
 </div>
 <nav class="tabbar"><div class="inner" id="tabbar"></div></nav>
 <div id="overlay"></div>
 <div id="toast" class="toast" hidden></div>
+<script>window.addEventListener("error",function(e){document.title="ERR "+(e.message||(e.target&&(e.target.src||e.target.tagName))||"unknown");},true);</script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

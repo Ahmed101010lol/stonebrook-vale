@@ -4,16 +4,18 @@ import { think, MATE, findMateInOne } from './ai.js';
 
 export const PIECE_AR = { P: 'البيدق', N: 'الحصان', B: 'الفيل', R: 'الرخ', Q: 'الوزير', K: 'الملك' };
 export const PIECE_BARE = { P: 'بيدق', N: 'حصان', B: 'فيل', R: 'رخ', Q: 'وزير', K: 'ملك' };
+export const PIECE_EN = { P: 'the pawn', N: 'the knight', B: 'the bishop', R: 'the rook', Q: 'the queen', K: 'the king' };
+export const PIECE_EN_BARE = { P: 'pawn', N: 'knight', B: 'bishop', R: 'rook', Q: 'queen', K: 'king' };
 const VAL = { P: 100, N: 320, B: 330, R: 500, Q: 900, K: 0 };
 
 export const LABELS = {
-  brilliant: { ar: 'عبقرية', color: '#1baca6', icon: '!!' },
-  great: { ar: 'ممتازة', color: '#5b8baf', icon: '!' },
-  best: { ar: 'أفضل نقلة', color: '#81b64c', icon: '★' },
-  good: { ar: 'كويسة', color: '#95bb4a', icon: '✓' },
-  inaccuracy: { ar: 'مش دقيقة', color: '#f7c631', icon: '?!' },
-  mistake: { ar: 'غلطة', color: '#e58f2a', icon: '?' },
-  blunder: { ar: 'غلطة كبيرة', color: '#ca3431', icon: '??' },
+  brilliant: { ar: 'عبقرية', en: 'Brilliant', color: '#1baca6', icon: '!!' },
+  great: { ar: 'ممتازة', en: 'Great', color: '#5b8baf', icon: '!' },
+  best: { ar: 'أفضل نقلة', en: 'Best move', color: '#81b64c', icon: '★' },
+  good: { ar: 'كويسة', en: 'Good', color: '#95bb4a', icon: '✓' },
+  inaccuracy: { ar: 'مش دقيقة', en: 'Inaccuracy', color: '#f7c631', icon: '?!' },
+  mistake: { ar: 'غلطة', en: 'Mistake', color: '#e58f2a', icon: '?' },
+  blunder: { ar: 'غلطة كبيرة', en: 'Blunder', color: '#ca3431', icon: '??' },
 };
 
 const val = (p) => (p ? VAL[p.toUpperCase()] : 0);
@@ -197,49 +199,58 @@ function explain(st, move, f) {
   const us = st.turn;
   const piece = st.board[move.from].toUpperCase();
   const pn = PIECE_AR[piece];
+  const pe = PIECE_EN[piece];
   const parts = [];
+  const add = (ar, en) => parts.push({ ar, en });
 
   if (f.tags.includes('mate')) {
-    return `كش مات! ${pn} قفلها خلاص — مفيش نقلة للخصم.`;
+    const cap = pe.charAt(0).toUpperCase() + pe.slice(1);
+    return { ar: `كش مات! ${pn} قفلها خلاص — مفيش نقلة للخصم.`, en: `Checkmate. ${cap} shuts it down — the opponent has no move left.` };
   }
   if (f.label === 'brilliant') {
-    parts.push(`نقلة عبقرية: ضحيت بـ${pn} والوضع لسه في صالحك.`);
+    add(`نقلة عبقرية: ضحيت بـ${pn} والوضع لسه في صالحك.`, `Brilliant: you gave up ${pe} and the position is still yours.`);
   }
-  if (f.tags.includes('castle')) parts.push('التبييت بيحمي ملكك وبيطلّع الرخ في اللعب.');
-  if (f.tags.includes('promo')) parts.push('الترقية! البيدق بقى وزير.');
-  if (f.tags.includes('fork')) parts.push(`شوكة: ${pn} بيهدد أكتر من قطعة في نفس الوقت.`);
-  if (f.tags.includes('pin')) parts.push('تثبيت: قطعة الخصم مش قادرة تتحرك من غير ما تكشف ملكه.');
-  if (f.tags.includes('check') && f.label !== 'brilliant') parts.push('كش.');
+  if (f.tags.includes('castle')) add('التبييت بيحمي ملكك وبيطلّع الرخ في اللعب.', 'Castling tucks your king away and brings the rook into the game.');
+  if (f.tags.includes('promo')) add('الترقية! البيدق بقى وزير.', 'Promotion. The pawn is a queen now.');
+  if (f.tags.includes('fork')) add(`شوكة: ${pn} بيهدد أكتر من قطعة في نفس الوقت.`, `A fork: ${pe} hits more than one piece at once.`);
+  if (f.tags.includes('pin')) add('تثبيت: قطعة الخصم مش قادرة تتحرك من غير ما تكشف ملكه.', 'A pin: their piece cannot move without exposing the king.');
+  if (f.tags.includes('check') && f.label !== 'brilliant') add('كش.', 'Check.');
 
   if (f.missedMate) {
-    parts.push(`كان عندك كش مات في نقلة: ${f.bestSan}.`);
+    add(`كان عندك كش مات في نقلة: ${f.bestSan}.`, `You had mate in one: ${f.bestSan}.`);
   }
   if (f.allowsMate) {
-    parts.push('خد بالك: الخصم عنده كش مات في النقلة الجاية.');
+    add('خد بالك: الخصم عنده كش مات في النقلة الجاية.', 'Careful: the opponent has mate next move.');
   } else if (f.label === 'blunder' || f.label === 'mistake') {
     const hang = hangingPiece(makeMove(st, move), us);
     if (hang && hang.net >= 100) {
-      parts.push(`${PIECE_AR[hang.captured.toUpperCase()]} بقى مكشوف في ${sqName(hang.move.to)} — الخصم هياخده بال${PIECE_BARE[hang.attacker.toUpperCase()]}.`);
+      const t2 = hang.captured.toUpperCase();
+      const a2 = hang.attacker.toUpperCase();
+      add(`${PIECE_AR[t2]} بقى مكشوف في ${sqName(hang.move.to)} — الخصم هياخده بال${PIECE_BARE[a2]}.`,
+        `Your ${PIECE_EN_BARE[t2]} on ${sqName(hang.move.to)} is hanging — their ${PIECE_EN_BARE[a2]} takes it.`);
     } else if (f.reply && f.lossCp >= 130) {
-      parts.push(`الخصم هيلعب ${f.reply.san} ويبقى وضعه أحسن.`);
+      add(`الخصم هيلعب ${f.reply.san} ويبقى وضعه أحسن.`, `They play ${f.reply.san} and come out better.`);
     }
   } else if (f.label === 'inaccuracy') {
-    if (f.reply) parts.push(`مش غلطة كبيرة، بس الخصم هيلعب ${f.reply.san} ويبقى وضعه أحسن.`);
+    if (f.reply) add(`مش غلطة كبيرة، بس الخصم هيلعب ${f.reply.san} ويبقى وضعه أحسن.`, `Not a disaster, but ${f.reply.san} leaves them better.`);
   }
 
   if (f.tags.includes('capture') && !parts.length) {
-    parts.push(`خدت ${PIECE_AR[move.cap.toUpperCase()]}.`);
+    add(`خدت ${PIECE_AR[move.cap.toUpperCase()]}.`, `You took ${PIECE_EN[move.cap.toUpperCase()]}.`);
   }
   if (!parts.length) {
-    if (f.label === 'best') parts.push('أحسن نقلة في الوضع ده.');
-    else parts.push('نقلة معقولة، بتسيب لك كل الاختيارات مفتوحة.');
+    if (f.label === 'best') add('أحسن نقلة في الوضع ده.', 'The best move in the position.');
+    else add('نقلة معقولة، بتسيب لك كل الاختيارات مفتوحة.', 'A sensible move. It keeps all your options open.');
   }
 
-  let text = parts.slice(0, 2).join(' ');
-  if (!f.missedMate && !f.isBest && f.label !== 'best' && f.bestSan !== f.playedSan) {
-    text += ` الأحسن كان ${f.bestSan}.`;
-  }
-  return text;
+  const take = parts.slice(0, 2);
+  const ar = take.map((x) => x.ar).join(' ');
+  const en = take.map((x) => x.en).join(' ');
+  const tail = !f.missedMate && !f.isBest && f.label !== 'best' && f.bestSan !== f.playedSan;
+  return {
+    ar: ar + (tail ? ` الأحسن كان ${f.bestSan}.` : ''),
+    en: en + (tail ? ` ${f.bestSan} was better.` : ''),
+  };
 }
 
 
@@ -262,22 +273,31 @@ export function advice(st, opts = {}) {
   const me = st.turn;
   const them = me === 'w' ? 'b' : 'w';
   const tips = [];
+  const add = (kind, ar, en) => tips.push({ kind, ar, en });
   const moves = legalMoves(st);
 
   if (inCheck(st)) {
-    tips.push({ kind: 'urgent', text: 'أنت في كش. لازم ترد دلوقتي: حرّك الملك، أو حط قطعة في الطريق، أو خد القطعة اللي بتكش.' });
+    add('urgent',
+      'أنت في كش. لازم ترد دلوقتي: حرّك الملك، أو حط قطعة في الطريق، أو خد القطعة اللي بتكش.',
+      'You are in check. Answer it now: move the king, block the line, or take the piece giving check.');
   }
   const mate = findMateInOne(st, moves);
-  if (mate) tips.push({ kind: 'good', text: `فيه كش مات في نقلة واحدة: ${moveToSAN(st, mate)}.` });
+  if (mate) add('good', `فيه كش مات في نقلة واحدة: ${moveToSAN(st, mate)}.`, `There is mate in one: ${moveToSAN(st, mate)}.`);
 
   const loose = loosePieces(st);
   if (loose.length) {
-    const p = loose[0];
-    tips.push({ kind: 'warn', text: `${PIECE_AR[p.type]} بتاعك على ${sqName(p.sq)} مكشوف ومش محمي — الخصم يقدر ياخده.` });
+    const l = loose[0];
+    add('warn',
+      `${PIECE_AR[l.type]} بتاعك على ${sqName(l.sq)} مكشوف ومش محمي — الخصم يقدر ياخده.`,
+      `Your ${PIECE_EN_BARE[l.type]} on ${sqName(l.sq)} is attacked and undefended — they can just take it.`);
   }
   const free = hangingPiece(st, them);
   if (free && free.net >= 150) {
-    tips.push({ kind: 'good', text: `${PIECE_AR[free.captured.toUpperCase()]} الخصم على ${sqName(free.move.to)} ممكن تكسبه بالـ${PIECE_BARE[free.attacker.toUpperCase()]}.` });
+    const t2 = free.captured.toUpperCase();
+    const a2 = free.attacker.toUpperCase();
+    add('good',
+      `${PIECE_AR[t2]} الخصم على ${sqName(free.move.to)} ممكن تكسبه بالـ${PIECE_BARE[a2]}.`,
+      `Their ${PIECE_EN_BARE[t2]} on ${sqName(free.move.to)} is there for the taking with your ${PIECE_EN_BARE[a2]}.`);
   }
 
   const backRank = me === 'w' ? [56, 57, 58, 59, 60, 61, 62, 63] : [0, 1, 2, 3, 4, 5, 6, 7];
@@ -287,14 +307,21 @@ export function advice(st, opts = {}) {
   }).length;
   const castleRight = (st.castling || '').match(me === 'w' ? /[KQ]/ : /[kq]/);
   if (st.full <= 12 && homeMinors >= 2) {
-    tips.push({ kind: 'idea', text: 'لسه فيه قطع في مكانها. طلّع الحصان والفيل بدري عشان يدخلوا اللعب.' });
+    add('idea',
+      'لسه فيه قطع في مكانها. طلّع الحصان والفيل بدري عشان يدخلوا اللعب.',
+      'You still have pieces at home. Get the knights and bishops out early so they do something.');
   } else if (st.full <= 14 && castleRight) {
-    tips.push({ kind: 'idea', text: 'الملك لسه في النص. التبييت بيحميه وبيطلّع الرخ.' });
+    add('idea',
+      'الملك لسه في النص. التبييت بيحميه وبيطلّع الرخ.',
+      'Your king is still in the middle. Castling hides it and brings the rook out.');
   }
 
   if (!tips.length) {
     const r = opts.suggest === false ? null : think(st, { depth: 2, noise: 0, random: 0, time: 500 });
-    if (r && r.move) tips.push({ kind: 'idea', text: `مفيش حاجة مستعجلة. أحسن نقلة عندك دلوقتي: ${moveToSAN(st, r.move)}.` });
+    if (r && r.move) {
+      const san = moveToSAN(st, r.move);
+      add('idea', `مفيش حاجة مستعجلة. أحسن نقلة عندك دلوقتي: ${san}.`, `Nothing is urgent. Your best move right now is ${san}.`);
+    }
   }
   return tips.slice(0, 4);
 }

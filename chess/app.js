@@ -7,10 +7,17 @@ import { analyzeMove, advice, LABELS, PIECE_AR, PIECE_BARE, tacticTags, puzzleOk
 import { pieceSVG, pieceInner, PIECE_ORDER } from './pieces.js';
 import { LESSONS as LESSONS1, DRILL_CATEGORIES } from './lessons.js';
 import { LESSONS2 } from './lessons2.js';
-import { BOTS, botById, botConfig, avatarSVG, STYLE_AR } from './bots.js';
+import { BOTS, botById, botConfig, avatarSVG, STYLE } from './bots.js';
+import { t, p as T, pl, getLang, isAr, setLang, toggleLang } from './i18n.js';
 import { mountBoard } from './board.js';
 
 const LESSONS = [...LESSONS1, ...LESSONS2];
+
+// the language can also come from the URL, before anything renders
+try {
+  const lq = new URLSearchParams(location.search).get('lang');
+  if (lq) setLang(lq);
+} catch (e) { /* no URL access */ }
 
 const LEVEL_ELO = { 1: 400, 2: 600, 3: 850, 4: 1100, 5: 1400, 6: 1750 };
 const SAVE = 'chess.save.v1';
@@ -109,10 +116,10 @@ const ICONS = {
 
 function tabbar(active) {
   const tabs = [
-    ['home', 'الرئيسية', ICONS.home],
-    ['play', 'العب', ICONS.play],
-    ['learn', 'اتعلم', ICONS.learn],
-    ['stats', 'تقدمي', ICONS.stats],
+    ['home', t('الرئيسية','Home'), ICONS.home],
+    ['play', t('العب','Play'), ICONS.play],
+    ['learn', t('اتعلم','Learn'), ICONS.learn],
+    ['stats', t('تقدمي','Progress'), ICONS.stats],
   ];
   el('tabbar').innerHTML = tabs.map(([k, n, ic]) => `<button class="tab ${k === active ? 'on' : ''}" data-go="${k}">${ic}<span>${n}</span></button>`).join('');
   el('tabbar').querySelectorAll('[data-go]').forEach((b) => b.onclick = () => go(b.dataset.go));
@@ -121,10 +128,25 @@ function tabbar(active) {
 
 function ratingPill() {
   el('ratingPill').innerHTML = `⭐ <b>${S.rating}</b>`;
+  const b = el('langBtn');
+  if (b) {
+    b.textContent = isAr() ? 'EN' : 'عربي';
+    b.title = isAr() ? 'Switch to English' : 'Switch to Arabic';
+    b.onclick = () => { toggleLang(); rerender(); };
+  }
+}
+
+function rerender() {
+  const route = (location.hash || '#/home').replace('#/', '');
+  ratingPill();
+  if (route.startsWith('lesson/')) { renderLesson(route.split('/')[1]); return; }
+  if (route.startsWith('drill/')) { renderDrill(route.split('/')[1]); return; }
+  if (route === 'game') { if (!G && !restoreGame()) { go('play'); return; } renderGame(); return; }
+  render(route || 'home');
 }
 
 function topnav(active) {
-  const items = [['home', 'الرئيسية'], ['play', 'العب'], ['learn', 'اتعلم'], ['stats', 'تقدمي']];
+  const items = [['home', t('الرئيسية','Home')], ['play', t('العب','Play')], ['learn', t('اتعلم','Learn')], ['stats', t('تقدمي','Progress')]];
   const nav = document.getElementById('topnav');
   if (!nav) return;
   nav.innerHTML = items.map(([k, n]) => `<button class="tnav ${k === active ? 'on' : ''}" data-go="${k}">${n}</button>`).join('');
@@ -137,8 +159,8 @@ function topnav(active) {
 function pickPromotion(color, cb) {
   const ov = el('overlay');
   ov.innerHTML = `<div class="sheet"><div class="card">
-    <h3>اختار القطعة</h3>
-    <p>البيدق وصل لآخر صف. الوزير هو الاختيار المعتاد.</p>
+    <h3>${t('اختار القطعة','Choose a piece')}</h3>
+    <p>${t('البيدق وصل لآخر صف. الوزير هو الاختيار المعتاد.','Your pawn reached the last rank. The queen is the usual choice.')}</p>
     <div class="promo-row">${['q', 'r', 'b', 'n'].map((t) => `<button data-p="${t}">${pieceSVG(t, color)}</button>`).join('')}</div>
   </div></div>`;
   ov.querySelectorAll('[data-p]').forEach((b) => b.onclick = () => {
@@ -215,33 +237,33 @@ function endGame(status) {
   save();
   ratingPill();
   const titles = {
-    win: ['كسبت', 'الملك بتاع الخصم وقع.'],
-    loss: ['خسرت', 'معلش، ده جزء من التعلم. شوف فين غلطت وهاتها تاني.'],
-    draw: ['تعادل', 'محدش كسب.'],
+    win: [t('كسبت','You won'), t('الملك بتاع الخصم وقع.','Your opponent\'s king went down.')],
+    loss: [t('خسرت','You lost'), t('معلش، ده جزء من التعلم. شوف فين غلطت وهاتها تاني.','It happens. Find where it went wrong and take it again.')],
+    draw: [t('تعادل','Draw'), t('محدش كسب.','Nobody won.')],
   };
   const reasons = {
-    checkmate: 'كش مات',
-    stalemate: 'الملك مش قادر يتحرك ومش في كش (ستيلميت)',
-    fifty: '٥٠ نقلة من غير أخذ ولا بيدق اتحرك',
-    repetition: 'نفس الوضع اتكرر ٣ مرات',
-    material: 'القطع مش كفاية لكش مات',
+    checkmate: t('كش مات','Checkmate'),
+    stalemate: t('الملك مش قادر يتحرك ومش في كش (ستيلميت)','The king can\'t move and isn\'t in check (stalemate)'),
+    fifty: t('٥٠ نقلة من غير أخذ ولا بيدق اتحرك','Fifty moves with no capture and no pawn move'),
+    repetition: t('نفس الوضع اتكرر ٣ مرات','The same position came up three times'),
+    material: t('القطع مش كفاية لكش مات','Not enough material left to mate'),
   };
   const kind = result;
-  const line = bot.say && bot.say[kind === 'win' ? 'lose' : kind === 'loss' ? 'win' : 'lose'];
+  const line = bot.say && T(bot.say[kind === 'win' ? 'lose' : kind === 'loss' ? 'win' : 'lose']);
   const ov = el('overlay');
   ov.innerHTML = `<div class="sheet"><div class="card">
     <div class="endhead"><div class="endface">${avatarSVG(bot)}</div>
       <div><h3>${titles[kind][0]}</h3><p style="margin:0">${esc(reasons[status.reason] || '')} — ${titles[kind][1]}</p></div>
     </div>
-    ${line ? `<div class="quote">«${esc(line)}» <span>— ${esc(bot.name)}</span></div>` : ''}
+    ${line ? `<div class="quote">«${esc(line)}» <span>— ${esc(T(bot.name))}</span></div>` : ''}
     <div class="tiles" style="margin:12px 0">
-      <div class="tile"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>تقييمك</span></div>
-      <div class="tile"><b>${S.rating}</b><span>التقييم الجديد</span></div>
-      <div class="tile"><b>${G.blunders + G.mistakes}</b><span>أخطاء</span></div>
+      <div class="tile"><b><bdi dir="ltr">${delta > 0 ? '+' : ''}${delta}</bdi></b><span>${t('تقييمك','Your rating')}</span></div>
+      <div class="tile"><b>${S.rating}</b><span>${t('التقييم الجديد','New rating')}</span></div>
+      <div class="tile"><b>${G.blunders + G.mistakes}</b><span>${t('أخطاء','Mistakes')}</span></div>
     </div>
     <div class="btn-row">
-      <button class="btn alt" data-act="levels">خصم تاني</button>
-      <button class="btn" data-act="again">نفس الخصم</button>
+      <button class="btn alt" data-act="levels">${t('خصم تاني','Another opponent')}</button>
+      <button class="btn" data-act="again">${t('نفس الخصم','Same opponent')}</button>
     </div>
   </div></div>`;
   ov.querySelector('[data-act="again"]').onclick = () => { ov.innerHTML = ''; newGame(bot.id); };
@@ -277,7 +299,7 @@ async function playerMove(m) {
   G.fen = fen1;
   renderMoveList();
   saveGame();
-  setStatus('بيفكر…');
+  setStatus(t('بيفكر…','Thinking…'));
 
   const status = gameStatus(parseFEN(G.fen), G.keys);
   const coachP = coachFor(st, m).then((facts) => {
@@ -294,10 +316,10 @@ async function playerMove(m) {
   const bot = botById(G.bot);
   const aiP = ask('ai', { fen: G.fen, level: G.level, style: bot.style });
   const [ai] = await Promise.all([aiP, coachP.catch(() => {})]);
-  if (!ai || !ai.move) { G.thinking = false; setStatus('حصلت مشكلة في الكمبيوتر، جرّب تاني'); return; }
+  if (!ai || !ai.move) { G.thinking = false; setStatus(t('حصلت مشكلة في الكمبيوتر، جرّب تاني','Something went wrong with the computer. Try again.')); return; }
   const st2 = parseFEN(G.fen);
   const mv = legalMoves(st2).find((x) => x.from === ai.move.from && x.to === ai.move.to && (x.promo || '') === (ai.move.promo || ''));
-  if (!mv) { G.thinking = false; setStatus('نقلة الكمبيوتر مش مفهومة'); return; }
+  if (!mv) { G.thinking = false; setStatus(t('نقلة الكمبيوتر مش مفهومة','The computer\'s move made no sense')); return; }
   const aiSan = moveToSAN(st2, mv);
   G.keys.push(positionKey(st2));
   const fen2 = toFEN(makeMove(st2, mv));
@@ -311,7 +333,7 @@ async function playerMove(m) {
   G.thinking = false;
   const st3 = gameStatus(parseFEN(G.fen), G.keys);
   if (st3.over) { endGame(st3); return; }
-  setStatus(inCheck(parseFEN(G.fen)) ? 'كش! دورك' : 'دورك');
+  setStatus(inCheck(parseFEN(G.fen)) ? t('كش! دورك','Check! Your move') : t('دورك','Your move'));
   if (coachOpen()) renderCoachPanel();
 }
 
@@ -325,7 +347,7 @@ function setStatus(text) {
 function coachHTML(f) {
   const L = LABELS[f.label] || LABELS.good;
   return `<div class="badge" style="background:${L.color}">${L.icon}</div>
-    <div class="ctext">${esc(f.text)}<small>${L.ar}${f.bestSan && !f.isBest ? ` · الأحسن كان ${esc(f.bestSan)}` : ''}</small></div>`;
+    <div class="ctext">${esc(T(f.text))}<small>${T(L)}${f.bestSan && !f.isBest ? ` · ${t('الأحسن كان','best was')} ${esc(f.bestSan)}` : ''}</small></div>`;
 }
 
 function showCoach(f) {
@@ -387,31 +409,31 @@ function renderGame() {
     <div class="game-main">
     <div class="playerbar" id="barOpp">
       <div class="avatar opp">${avatarSVG(bot)}</div>
-      <div class="pinfo"><b>${esc(bot.name)}</b><span>${opp} · ${STYLE_AR[bot.style] || ''}</span></div>
+      <div class="pinfo"><b>${esc(T(bot.name))}</b><span>${opp} · ${T(STYLE[bot.style]) || ''}</span></div>
       <div class="captured">${oppCap.map((t) => pieceSVG(t, 'w')).join('')}${adv < 0 ? `<span class="adv">+${-adv}</span>` : ''}</div>
     </div>
     <div class="boardwrap" id="boardHost"></div>
     <div class="playerbar" id="barMe">
-      <div class="avatar me">أ</div>
-      <div class="pinfo"><b>أنت</b><span id="turnState">دورك</span></div>
+      <div class="avatar me">${t('أ','A')}</div>
+      <div class="pinfo"><b>${t('أنت','You')}</b><span id="turnState">${t('دورك','Your move')}</span></div>
       <div class="captured">${myCap.map((t) => pieceSVG(t, 'b')).join('')}${adv > 0 ? `<span class="adv">+${adv}</span>` : ''}</div>
     </div>
     </div>
     <div class="game-side">
     <div class="info-card oppcard" style="display:flex;align-items:center;gap:10px;padding:9px 11px">
       <div class="avatar opp" style="width:34px;height:34px">${avatarSVG(bot)}</div>
-      <div style="flex:1;min-width:0"><b style="font-size:13px">${esc(bot.name)} · ${opp}</b>
-        <div style="font-size:11.5px;color:#8b8884;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(bot.blurb)}</div></div>
-      <button class="btn ghost small" id="changeLevel" style="width:auto;padding:7px 10px">غيّر</button>
+      <div style="flex:1;min-width:0"><b style="font-size:13px">${esc(T(bot.name))} · ${opp}</b>
+        <div style="font-size:11.5px;color:#8b8884;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(T(bot.blurb))}</div></div>
+      <button class="btn ghost small" id="changeLevel" style="width:auto;padding:7px 10px">${t('غيّر','Change')}</button>
     </div>
-    <button class="coach ${G.coach ? 'live' : 'idle'}" id="coach" style="text-align:start">${G.coach ? coachHTML(G.coach) : '<div class="badge" style="background:#5b8baf">?</div><div class="ctext">العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.<small>دوس هنا تفتح المدرب</small></div>'}</button>
+    <button class="coach ${G.coach ? 'live' : 'idle'}" id="coach" style="text-align:start">${G.coach ? coachHTML(G.coach) : `<div class="badge" style="background:#5b8baf">?</div><div class="ctext">${t('العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.','Play a move and I\'ll tell you what I make of it, and what was better.')}<small>${t('دوس هنا تفتح المدرب','Tap here to open the coach')}</small></div>`}</button>
     <div class="moves" id="moves"></div>
     <div class="actions">
-      <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>تراجع</button>
-      <button class="btn alt small" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/></svg>مساعدة</button>
-      <button class="btn alt small" id="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4h9l-1 3h6l-2 5 2 5h-7l-1-3H5"/></svg>استسلم</button>
+      <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>${t('تراجع','Undo')}</button>
+      <button class="btn alt small" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10.5V16H8v-2.5A6 6 0 0 1 12 3z"/></svg>${t('مساعدة','Hint')}</button>
+      <button class="btn alt small" id="resign"><svg viewBox="0 0 24 24"><path d="M5 21V4h9l-1 3h6l-2 5 2 5h-7l-1-3H5"/></svg>${t('استسلم','Resign')}</button>
     </div>
-    <button class="btn ghost small" id="openCoach"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1-5a8 8 0 1 1 17-6z"/></svg>افتح المدرب</button>
+    <button class="btn ghost small" id="openCoach"><svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3 1-5a8 8 0 1 1 17-6z"/></svg>${t('افتح المدرب','Open the coach')}</button>
     </div>
   </div>`;
   const host = el('boardHost');
@@ -424,8 +446,8 @@ function renderGame() {
     onPromote: pickPromotion,
   });
   renderMoveList();
-  setStatus(G.over ? '' : G.thinking ? 'بيفكر…' : 'دورك');
-  el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm('تسيب اللعبة وتغيّر الخصم؟')) return; } go('play'); };
+  setStatus(G.over ? '' : G.thinking ? t('بيفكر…','Thinking…') : t('دورك','Your move'));
+  el('changeLevel').onclick = () => { if (G && !G.over && G.sans.length) { if (!confirm(t('تسيب اللعبة وتغيّر الخصم؟','Leave this game and change opponent?'))) return; } go('play'); };
   el('undo').onclick = undo;
   el('hint').onclick = hint;
   el('resign').onclick = () => { if (G && !G.over) endGame({ over: true, reason: 'checkmate', winner: 'b', resigned: true }); };
@@ -444,8 +466,8 @@ function openCoach() {
   if (ov.querySelector('.coach-panel')) return;
   ov.innerHTML = `<div class="sheet side"><div class="card coach-panel">
     <div class="panel-head">
-      <h3>المدرب</h3>
-      <button class="x" id="coachClose" aria-label="اقفل">✕</button>
+      <h3>${t('المدرب','Coach')}</h3>
+      <button class="x" id="coachClose" aria-label="${t('اقفل','Close')}">✕</button>
     </div>
     <div class="panel-body" id="coachBody"></div>
   </div></div>`;
@@ -471,46 +493,46 @@ function renderCoachPanel() {
   const L = last ? (LABELS[last.label] || LABELS.good) : null;
   body.innerHTML = `
     <div class="pnl-block">
-      <h4>آخر نقلة ليك</h4>
+      <h4>${t('آخر نقلة ليك','Your last move')}</h4>
       ${last ? `<div class="coach live" style="margin:0">
           <div class="badge" style="background:${L.color}">${L.icon}</div>
-          <div class="ctext">${esc(last.text)}<small>${L.ar}${last.bestSan && !last.isBest ? ` · الأحسن كان ${esc(last.bestSan)}` : ''}</small></div>
+          <div class="ctext">${esc(T(last.text))}<small>${T(L)}${last.bestSan && !last.isBest ? ` · ${t('الأحسن كان','best was')} ${esc(last.bestSan)}` : ''}</small></div>
         </div>`
-      : '<p class="muted">لسه مالعبتش نقلة. العب وأنا هحلل كل نقلة بتاعتك.</p>'}
+      : `<p class="muted">${t('لسه مالعبتش نقلة. العب وأنا هحلل كل نقلة بتاعتك.','You haven\'t moved yet. Play, and I\'ll judge every move you make.')}</p>`}
     </div>
     <div class="pnl-block">
-      <h4>بص على إيه دلوقتي</h4>
-      <ul class="tips">${tips.map((t) => `<li class="tip ${t.kind}"><i>${TIP_ICON[t.kind] || '•'}</i><span>${esc(t.text)}</span></li>`).join('')}</ul>
+      <h4>${t('بص على إيه دلوقتي','What to look at now')}</h4>
+      <ul class="tips">${tips.map((t) => `<li class="tip ${t.kind}"><i>${TIP_ICON[t.kind] || '•'}</i><span>${esc(T(t))}</span></li>`).join('')}</ul>
     </div>
     <div class="pnl-block">
-      <h4>نقلاتك في اللعبة <span class="muted">(${G.history.length})</span></h4>
+      <h4>${t('نقلاتك في اللعبة','Your moves in this game')} <span class="muted">(${G.history.length})</span></h4>
       ${hist.length ? `<div class="hist">${hist.map((h) => {
         const lb = LABELS[h.label] || LABELS.good;
         return `<details class="hrow">
           <summary><span class="hnum">${Math.ceil(h.ply / 2)}.</span><b>${esc(h.san)}</b>
-            <span class="hbadge" style="background:${lb.color}">${lb.ar}</span></summary>
-          <p>${esc(h.text)}${h.bestSan && !h.isBest ? ` <b>الأحسن كان ${esc(h.bestSan)}.</b>` : ''}</p>
+            <span class="hbadge" style="background:${lb.color}">${T(lb)}</span></summary>
+          <p>${esc(T(h.text))}${h.bestSan && !h.isBest ? ` <b>${t('الأحسن كان','best was')} ${esc(h.bestSan)}.</b>` : ''}</p>
         </details>`;
-      }).join('')}</div>` : '<p class="muted">مفيش نقلات لسه.</p>'}
+      }).join('')}</div>` : `<p class="muted">${t('مفيش نقلات لسه.','No moves yet.')}</p>`}
     </div>
-    <p class="muted" style="font-size:11.5px;line-height:1.7">الحكم على كل نقلة جاي من بحث حقيقي على الوضع، مش تخمين. لو النقلة كسبت مادة أو ماتت الملك بتتسجل على طول.</p>`;
+    <p class="muted" style="font-size:11.5px;line-height:1.7">${t('الحكم على كل نقلة جاي من بحث حقيقي على الوضع، مش تخمين. لو النقلة كسبت مادة أو ماتت الملك بتتسجل على طول.','Every verdict comes from a real search of the position, not a guess. If a move wins material or mates, it is recorded straight away.')}</p>`;
 }
 
 async function hint() {
   if (!G || G.over || G.thinking) return;
-  toast('بفكر…', 900);
+  toast(t('بفكر…','Thinking…'), 900);
   const r = await ask('ai', { fen: G.fen, level: 4, style: '' });
   const bd = boardEl();
   if (r && r.move && bd) {
     bd.hint(r.move.from);
     const st = parseFEN(G.fen);
     const mv = legalMoves(st).find((m) => m.from === r.move.from && m.to === r.move.to);
-    if (mv) toast(`جرّب ${moveToSAN(st, mv)}`);
+    if (mv) toast(`${t('جرّب','Try')} ${moveToSAN(st, mv)}`);
   }
 }
 
 function undo() {
-  if (!G || G.sans.length < 2) { toast('مفيش نقلات ترجعها'); return; }
+  if (!G || G.sans.length < 2) { toast(t('مفيش نقلات ترجعها','There is nothing to undo')); return; }
   G.sans = G.sans.slice(0, -2);
   G.history = G.history.filter((h) => h.ply <= G.sans.length);
   S.game = { bot: G.bot, level: G.level, sans: G.sans.slice(), blunders: G.blunders, mistakes: G.mistakes, history: G.history };
@@ -548,37 +570,37 @@ function renderHome() {
   const next = LESSONS.find((l) => !(S.lessons[l.id] && S.lessons[l.id].done));
   el('screen').innerHTML = `<div class="screen">
     <div class="hero">
-      <h2>${S.games.length ? 'يلا نكمل' : 'أهلاً يا أحمد'}</h2>
-      <p>العب على مستوى يناسبك، وأنا هقولك رأيي في كل نقلة، وأشرح لك الغلط وإزاي تصلحه.</p>
+      <h2>${S.games.length ? t('يلا نكمل','Let\'s keep going') : t('أهلاً يا أحمد','Hey Ahmed')}</h2>
+      <p>${t('العب على مستوى يناسبك، وأنا هقولك رأيي في كل نقلة، وأشرح لك الغلط وإزاي تصلحه.','Play at your own level. I\'ll judge every move and explain what went wrong and how to fix it.')}</p>
       <div class="btn-row" style="margin-bottom:10px">
-        <button class="btn" data-go="play">العب دلوقتي</button>
-        <button class="btn alt" data-go="learn">اتعلم</button>
+        <button class="btn" data-go="play">${t('العب دلوقتي','Play now')}</button>
+        <button class="btn alt" data-go="learn">${t('اتعلم','Learn')}</button>
       </div>
       <div class="tiles" dir="rtl">
-        <div class="tile"><b>${S.rating}</b><span>تقييمك</span></div>
-        <div class="tile"><b>${lessonsDone()}/${LESSONS.length}</b><span>حصص</span></div>
-        <div class="tile"><b>${wins()}</b><span>انتصارات</span></div>
+        <div class="tile"><b>${S.rating}</b><span>${t('تقييمك','Your rating')}</span></div>
+        <div class="tile"><b>${lessonsDone()}/${LESSONS.length}</b><span>${t('حصص','Lessons')}</span></div>
+        <div class="tile"><b>${wins()}</b><span>${t('انتصارات','Wins')}</span></div>
       </div>
     </div>
-    ${S.game && S.game.sans && S.game.sans.length ? `<button class="btn ghost" data-act="resume">كمّل اللعبة اللي وقفتها (${S.game.sans.length} نقلة)</button>` : ''}
-    ${next ? `<div class="section-title"><h3>الحصة اللي بعدها</h3><a href="#/learn">كل الحصص</a></div>
+    ${S.game && S.game.sans && S.game.sans.length ? `<button class="btn ghost" data-act="resume">${t('كمّل اللعبة اللي وقفتها (','Resume your game (')}${S.game.sans.length} ${t('نقلة)','moves)')}</button>` : ''}
+    ${next ? `<div class="section-title"><h3>${t('الحصة اللي بعدها','Next lesson')}</h3><a href="#/learn">${t('كل الحصص','All lessons')}</a></div>
       <button class="lesson-row next" data-lesson="${next.id}">
         <div class="num">${LESSONS.indexOf(next) + 1}</div>
-        <div class="ltxt"><b>${esc(next.title)}</b><span>${esc(next.lines[0].slice(0, 60))}…</span></div>
-        <div class="tag">${esc(next.tag)}</div>
+        <div class="ltxt"><b>${esc(T(next.title))}</b><span>${esc(pl(next.lines)[0].slice(0, 60))}…</span></div>
+        <div class="tag">${esc(T(next.tag))}</div>
       </button>` : ''}
-    <div class="section-title"><h3>تدريب سريع</h3><a href="#/learn">الألغاز</a></div>
+    <div class="section-title"><h3>${t('تدريب سريع','Quick practice')}</h3><a href="#/learn">${t('الألغاز','Puzzles')}</a></div>
     <div class="tiles">
-      <button class="tile" data-drill="mate"><b>♛</b><span>كش مات</span></button>
-      <button class="tile" data-drill="fork"><b>♞</b><span>شوكة</span></button>
-      <button class="tile" data-drill="win"><b>♜</b><span>اكسب قطعة</span></button>
+      <button class="tile" data-drill="mate"><b>♛</b><span>${t('كش مات','Checkmate')}</span></button>
+      <button class="tile" data-drill="fork"><b>♞</b><span>${t('شوكة','Fork')}</span></button>
+      <button class="tile" data-drill="win"><b>♜</b><span>${t('اكسب قطعة','Win a piece')}</span></button>
     </div>
     <div class="info-card">
-      <h4>إزاي بتشتغل</h4>
+      <h4>${t('إزاي بتشتغل','How it works')}</h4>
       <ul>
-        <li>تلعب على مستوى، وتقييمك بيتحرك مع نتايجك زي الشطرنج الحقيقي.</li>
-        <li>بعد كل نقلة بتاعتك، المدرب يقولك كانت كويسة ولا غلطة، وإيه الأحسن.</li>
-        <li>الحصص من أول حركة البيدق لحد الشوكة والتثبيت، وكل حصة فيها لغز تحله.</li>
+        <li>${t('تلعب على مستوى، وتقييمك بيتحرك مع نتايجك زي الشطرنج الحقيقي.','You play at a level, and your rating moves with your results like real chess.')}</li>
+        <li>${t('بعد كل نقلة بتاعتك، المدرب يقولك كانت كويسة ولا غلطة، وإيه الأحسن.','After each of your moves the coach says whether it was good or a mistake, and what was better.')}</li>
+        <li>${t('الحصص من أول حركة البيدق لحد الشوكة والتثبيت، وكل حصة فيها لغز تحله.','Lessons run from the first pawn move to forks and pins, and every lesson has a puzzle.')}</li>
       </ul>
     </div>
   </div>`;
@@ -603,25 +625,25 @@ function renderBots() {
     rec[k][g.result === 'win' ? 'w' : g.result === 'loss' ? 'l' : 'd']++;
   }
   el('screen').innerHTML = `<div class="screen">
-    <div class="section-title"><h3>اختار اللي تلعب ضده</h3><span class="pill">تقييمك <b>${S.rating}</b></span></div>
-    <p class="lead">كل واحد ليه أسلوب مختلف. الأسهل فوق، والأقوى تحت خالص.</p>
+    <div class="section-title"><h3>${t('اختار اللي تلعب ضده','Choose your opponent')}</h3><span class="pill">${t('تقييمك','Your rating')} <b>${S.rating}</b></span></div>
+    <p class="lead">${t('كل واحد ليه أسلوب مختلف. الأسهل فوق، والأقوى تحت خالص.','Everyone plays differently. Easiest at the top, strongest at the bottom.')}</p>
     <div class="bot-grid">${BOTS.map((b) => {
       const elo = LEVEL_ELO[b.level];
       const r = rec[b.id];
       const gap = elo - S.rating;
-      const fit = gap <= -150 ? 'أسهل منك' : gap < 120 ? 'قريب من مستواك' : gap < 350 ? 'أصعب منك' : 'تحدي كبير';
+      const fit = gap <= -150 ? t('أسهل منك','Easier than you') : gap < 120 ? t('قريب من مستواك','Around your level') : gap < 350 ? t('أصعب منك','Harder than you') : t('تحدي كبير','A big challenge');
       return `<button class="bot-card lv${b.level}" data-bot="${b.id}">
         <div class="bf">${avatarSVG(b)}</div>
         <div class="bi">
           <div class="bname"><b>${esc(b.name)}</b><em>${elo}</em></div>
           <div class="brow">${STYLE_AR[b.style] || ''} · ${fit}</div>
           <p>${esc(b.blurb)}</p>
-          ${r ? `<div class="brec">${r.w} كسب · ${r.d} تعادل · ${r.l} خسر</div>` : ''}
+          ${r ? `<div class="brec">${r.w} ${t('كسب','won')} · ${r.d} ${t('تعادل','Draw')} · ${r.l} ${t('خسر','lost')}</div>` : ''}
         </div>
-        <span class="bplay">العب</span>
+        <span class="bplay">${t('العب','Play')}</span>
       </button>`;
     }).join('')}</div>
-    <p class="muted" style="font-size:12px;line-height:1.7;margin:2px 2px 0">تقييمك بيتحرك مع نتايجك. كل ما تكسب واحد أعلى، التقييم بيطلع أسرع.</p>
+    <p class="muted" style="font-size:12px;line-height:1.7;margin:2px 2px 0">${t('تقييمك بيتحرك مع نتايجك. كل ما تكسب واحد أعلى، التقييم بيطلع أسرع.','Your rating moves with your results. Beat someone above you and it climbs faster.')}</p>
   </div>`;
   wire();
 }
@@ -629,19 +651,19 @@ function renderBots() {
 function renderLessons() {
   tabbar('learn');
   el('screen').innerHTML = `<div class="screen">
-    <div class="section-title"><h3>الحصص</h3><span class="pill">${lessonsDone()} من ${LESSONS.length}</span></div>
+    <div class="section-title"><h3>${t('الحصص','Lessons')}</h3><span class="pill">${lessonsDone()} ${t('من','of')} ${LESSONS.length}</span></div>
     ${LESSONS.map((l, i) => {
       const done = S.lessons[l.id] && S.lessons[l.id].done;
       const isNext = !done && LESSONS.slice(0, i).every((x) => S.lessons[x.id] && S.lessons[x.id].done);
       return `<button class="lesson-row ${done ? 'done' : ''} ${isNext ? 'next' : ''}" data-lesson="${l.id}">
         <div class="num">${done ? '✓' : i + 1}</div>
-        <div class="ltxt"><b>${esc(l.title)}</b><span>${esc(l.lines[0].slice(0, 54))}…</span></div>
-        <div class="tag">${esc(l.tag)}</div>
+        <div class="ltxt"><b>${esc(T(l.title))}</b><span>${esc(pl(l.lines)[0].slice(0, 54))}…</span></div>
+        <div class="tag">${esc(T(l.tag))}</div>
       </button>`;
     }).join('')}
-    <div class="section-title" style="margin-top:8px"><h3>تدريبات</h3></div>
+    <div class="section-title" style="margin-top:8px"><h3>${t('تدريبات','Practice')}</h3></div>
     <div class="tiles">
-      ${DRILL_CATEGORIES.map((c) => `<button class="tile" data-drill="${c.id}"><b>${c.id === 'mate' ? '♛' : c.id === 'fork' ? '♞' : c.id === 'pin' ? '♝' : c.id === 'win' ? '♜' : '★'}</b><span>${esc(c.name)}</span></button>`).join('')}
+      ${DRILL_CATEGORIES.map((c) => `<button class="tile" data-drill="${c.id}"><b>${c.id === 'mate' ? '♛' : c.id === 'fork' ? '♞' : c.id === 'pin' ? '♝' : c.id === 'win' ? '♜' : '★'}</b><span>${esc(T(c.name))}</span></button>`).join('')}
     </div>
   </div>`;
   wire();
@@ -657,30 +679,30 @@ function renderLesson(id) {
   const nextLesson = LESSONS[idx + 1];
   L = { lesson, puz: 0, tries: 0, solved: false };
   el('screen').innerHTML = `<div class="screen">
-    <div class="section-title"><a href="#/learn">‹ كل الحصص</a><span class="pill">${esc(lesson.tag)} · ${idx + 1}/${LESSONS.length}</span></div>
+    <div class="section-title"><a href="#/learn">‹ ${t('كل الحصص','All lessons')}</a><span class="pill">${esc(T(lesson.tag))} · ${idx + 1}/${LESSONS.length}</span></div>
     <div class="lesson-head">
-      <h2>${esc(lesson.title)}</h2>
-      <div class="body">${lesson.lines.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
+      <h2>${esc(T(lesson.title))}</h2>
+      <div class="body">${pl(lesson.lines).map((line) => `<p>${esc(line)}</p>`).join('')}</div>
     </div>
-    <div class="task" id="task">${esc(lesson.demo.task)}</div>
+    <div class="task" id="task">${esc(T(lesson.demo.task))}</div>
     <div class="boardwrap" id="demoHost"></div>
-    <div class="btn-row"><button class="btn ghost small" id="demoReset">رجّع الرقعة</button></div>
-    ${lesson.puzzles.length ? `<div class="section-title"><h3>دورك: ${esc(puzzleTitle(lesson.puzzles[0].goal))}</h3><span class="pill" id="puzCount">1 من ${lesson.puzzles.length}</span></div>
-    <div class="task" id="puzTask">${esc(lesson.puzzles[0].hint ? 'فكر الأول. لو مش لاقي، فيه تلميح.' : '')}</div>
+    <div class="btn-row"><button class="btn ghost small" id="demoReset">${t('رجّع الرقعة','Reset the board')}</button></div>
+    ${lesson.puzzles.length ? `<div class="section-title"><h3>${t('دورك:','Your turn:')} ${esc(puzzleTitle(lesson.puzzles[0].goal))}</h3><span class="pill" id="puzCount">1 ${t('من','of')} ${lesson.puzzles.length}</span></div>
+    <div class="task" id="puzTask">${esc(lesson.puzzles[0].hint ? t('فكر الأول. لو مش لاقي، فيه تلميح.','Think first. There\'s a hint if you get stuck.') : '')}</div>
     <div class="boardwrap" id="puzHost"></div>
-    <div class="btn-row"><button class="btn alt small" id="puzHint">تلميح</button><button class="btn alt small" id="puzAgain">من الأول</button></div>` : ''}
+    <div class="btn-row"><button class="btn alt small" id="puzHint">${t('تلميح','Hint')}</button><button class="btn alt small" id="puzAgain">${t('من الأول','From the start')}</button></div>` : ''}
     <div class="btn-row" style="margin-top:6px">
-      ${nextLesson ? `<button class="btn" id="nextLesson">الحصة اللي بعدها: ${esc(nextLesson.title)}</button>` : `<button class="btn" id="backLearn">خلصت، ارجع للحصص</button>`}
+      ${nextLesson ? `<button class="btn" id="nextLesson">${t('الحصة اللي بعدها:','Next lesson:')} ${esc(T(nextLesson.title))}</button>` : `<button class="btn" id="backLearn">${t('خلصت، ارجع للحصص','Done, back to lessons')}</button>`}
     </div>
   </div>`;
   const demoHost = el('demoHost');
   demoHost.__board = mountBoard(demoHost, {
     fen: lesson.demo.fen,
     mode: lesson.demo.mode === 'name' ? 'name' : 'play',
-    onSquare: (name) => { el('task').textContent = `المربع ده اسمه ${name}`; },
+    onSquare: (name) => { el('task').textContent = `${t('المربع ده اسمه','That square is')} ${name}`; },
     onMove: () => {},
   });
-  if (lesson.demo.mode === 'name') el('task').textContent = lesson.demo.task;
+  if (lesson.demo.mode === 'name') el('task').textContent = T(lesson.demo.task);
   el('demoReset').onclick = () => demoHost.__board.reset();
   if (lesson.puzzles.length) setupPuzzle();
   const nx = el('nextLesson');
@@ -692,17 +714,17 @@ function renderLesson(id) {
 
 function puzzleTitle(goal) {
   return {
-    mate: 'كش مات في نقلة',
-    win: 'اكسب قطعة',
-    fork: 'اعمل شوكة',
-    pin: 'اعمل تثبيت',
-    skewer: 'اعمل التفاف',
-    discovered: 'اعمل كشف',
-    escape: 'اهرب من الكش',
-    castle: 'بيّت الملك',
-    promo: 'رقّي البيدق',
-    capture: 'خد القطعة',
-  }[goal] || 'حل اللغز';
+    mate: t('كش مات في نقلة','Mate in one'),
+    win: t('اكسب قطعة','Win a piece'),
+    fork: t('اعمل شوكة','Make a fork'),
+    pin: t('اعمل تثبيت','Make a pin'),
+    skewer: t('اعمل التفاف','Make a skewer'),
+    discovered: t('اعمل كشف','Make a discovered attack'),
+    escape: t('اهرب من الكش','Get out of check'),
+    castle: t('بيّت الملك','Castle'),
+    promo: t('رقّي البيدق','Promote the pawn'),
+    capture: t('خد القطعة','Take the piece'),
+  }[goal] || t('حل اللغز','Solve the puzzle');
 }
 
 function setupPuzzle() {
@@ -712,9 +734,9 @@ function setupPuzzle() {
   L.solved = false;
   const host = el('puzHost');
   if (!host) return;
-  el('puzCount').textContent = `${L.puz + 1} من ${lesson.puzzles.length}`;
+  el('puzCount').textContent = `${L.puz + 1} ${t('من','of')} ${lesson.puzzles.length}`;
   el('puzTask').className = 'task';
-  el('puzTask').textContent = 'دورك. جرب النقلة اللي انت شايفها.';
+  el('puzTask').textContent = t('دورك. جرب النقلة اللي انت شايفها.','Your turn. Try the move you have in mind.');
   host.__board = mountBoard(host, {
     fen: p.fen,
     mode: 'play',
@@ -722,7 +744,7 @@ function setupPuzzle() {
   });
   el('puzHint').onclick = () => {
     el('puzTask').className = 'task';
-    el('puzTask').textContent = p.hint;
+    el('puzTask').textContent = T(p.hint);
   };
   el('puzAgain').onclick = () => { setupPuzzle(); };
 }
@@ -735,7 +757,7 @@ function checkPuzzle(m, san, p) {
   if (good) {
     L.solved = true;
     task.className = 'task ok';
-    task.textContent = `صح! ${p.why}`;
+    task.textContent = `${t('صح!','Correct!')} ${T(p.why)}`;
     const key = `${L.lesson.id}:${L.puz}`;
     S.puzzles[key] = (S.puzzles[key] || 0) + 1;
     const lp = S.lessons[L.lesson.id] || {};
@@ -747,12 +769,12 @@ function checkPuzzle(m, san, p) {
     if (L.puz < L.lesson.puzzles.length - 1) {
       setTimeout(() => { L.puz++; setupPuzzle(); }, 1500);
     } else {
-      setTimeout(() => { if (el('puzTask')) { el('puzTask').className = 'task ok'; el('puzTask').textContent = 'خلصت الحصة. الحصة اللي بعدها مستنياك.'; } }, 1200);
+      setTimeout(() => { if (el('puzTask')) { el('puzTask').className = 'task ok'; el('puzTask').textContent = t('خلصت الحصة. الحصة اللي بعدها مستنياك.','Lesson done. The next one is waiting for you.'); } }, 1200);
     }
   } else {
     L.tries++;
     task.className = 'task bad';
-    task.textContent = L.tries >= 2 ? `مش دي. ${p.hint}` : 'مش دي، جرّب تاني.';
+    task.textContent = L.tries >= 2 ? `${t('مش دي.','Not that one.')} ${T(p.hint)}` : t('مش دي، جرّب تاني.','Not that one. Try again.');
     setTimeout(() => { if (el('puzHost')) el('puzHost').__board.reset(p.fen); }, 700);
   }
 }
@@ -769,41 +791,41 @@ function renderDrill(cat) {
   const order = pool.slice().sort(() => Math.random() - 0.5);
   let at = 0, tries = 0, solvedCount = 0;
   el('screen').innerHTML = `<div class="screen">
-    <div class="section-title"><a href="#/learn">‹ رجوع</a><span class="pill" id="drillCount"></span></div>
+    <div class="section-title"><a href="#/learn">‹ ${t('رجوع','Back')}</a><span class="pill" id="drillCount"></span></div>
     <div class="task" id="drillTask"></div>
     <div class="boardwrap" id="drillHost"></div>
-    <div class="btn-row"><button class="btn alt small" id="drillHint">تلميح</button><button class="btn alt small" id="drillSkip">واحد تاني</button></div>
+    <div class="btn-row"><button class="btn alt small" id="drillHint">${t('تلميح','Hint')}</button><button class="btn alt small" id="drillSkip">${t('واحد تاني','Another one')}</button></div>
   </div>`;
   const show = () => {
     const p = order[at % order.length];
     tries = 0;
-    el('drillCount').textContent = `اتحل ${solvedCount} · ${p.title}`;
+    el('drillCount').textContent = `${t('اتحل','Solved')} ${solvedCount} · ${T(p.title)}`;
     el('drillTask').className = 'task';
-    el('drillTask').textContent = puzzleTitle(p.goal) + ' — دورك.';
+    el('drillTask').textContent = puzzleTitle(p.goal) + ' — ' + t('دورك.','Your turn.');
     const host = el('drillHost');
     host.__board = mountBoard(host, {
       fen: p.fen, mode: 'play',
       onMove: (m, san) => {
         const st = parseFEN(p.fen);
         const good = puzzleOk(st, m, p.goal);
-        const t = el('drillTask');
+        const taskEl = el('drillTask');
         if (good) {
           solvedCount++;
-          t.className = 'task ok';
-          t.textContent = `صح! ${p.why}`;
+          taskEl.className = 'task ok';
+          taskEl.textContent = `${t('صح!','Correct!')} ${T(p.why)}`;
           S.drills[cat] = (S.drills[cat] || 0) + 1;
           save();
           setTimeout(() => { at++; show(); }, 1400);
         } else {
           tries++;
-          t.className = 'task bad';
-          t.textContent = tries >= 2 ? `مش دي. ${p.hint}` : 'مش دي، جرّب تاني.';
+          taskEl.className = 'task bad';
+          taskEl.textContent = tries >= 2 ? `${t('مش دي.','Not that one.')} ${T(p.hint)}` : t('مش دي، جرّب تاني.','Not that one. Try again.');
           setTimeout(() => host.__board.reset(p.fen), 650);
         }
       },
     });
   };
-  el('drillHint').onclick = () => { el('drillTask').className = 'task'; el('drillTask').textContent = order[at % order.length].hint; };
+  el('drillHint').onclick = () => { el('drillTask').className = 'task'; el('drillTask').textContent = T(order[at % order.length].hint); };
   el('drillSkip').onclick = () => { at++; show(); };
   show();
 }
@@ -824,35 +846,35 @@ function renderStats() {
   const accuracy = games.length ? Math.round(100 - (games.reduce((n, g) => n + (g.blunders || 0) * 8 + (g.mistakes || 0) * 3, 0) / games.length)) : null;
   el('screen').innerHTML = `<div class="screen">
     <div class="stat-card">
-      <h4>تقييمك</h4>
+      <h4>${t('تقييمك','Your rating')}</h4>
       <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
         <div style="font-size:34px;font-weight:800">${S.rating}</div>
-        <div style="color:#8b8884;font-size:12px">${S.games.length ? `آخر ${S.games.length} مباراة` : 'لسه مفيش مباريات'}</div>
+        <div style="color:#8b8884;font-size:12px">${S.games.length ? `${t('آخر','your last')} ${S.games.length} ${t('مباراة','games')}` : t('لسه مفيش مباريات','No games yet')}</div>
       </div>
       ${spark ? `<svg viewBox="0 0 300 80" style="width:100%;height:80px">
         <polyline points="${spark}" fill="none" stroke="#81b64c" stroke-width="2.5" stroke-linejoin="round"/>
-      </svg>` : '<div style="color:#8b8884;font-size:12px">الخط هيظهر بعد أول مباراة.</div>'}
+      </svg>` : `<div style="color:#8b8884;font-size:12px">${t('الخط هيظهر بعد أول مباراة.','The line shows up after your first game.')}</div>`}
     </div>
     <div class="stat-card">
-      <h4>الأخطاء في آخر ${games.length || 0} مباراة</h4>
+      <h4>${t('الأخطاء في آخر','Mistakes in')} ${games.length || 0} ${t('مباراة','games')}</h4>
       <div class="bars">${games.length ? games.map((g) => `<div class="bar" style="height:${Math.max(4, ((g.blunders || 0) / maxB) * 100)}%"></div>`).join('') : '<div class="bar empty" style="height:8%"></div>'}</div>
       <div class="barlabels">${games.map((g, i) => `<span>${i + 1}</span>`).join('')}</div>
-      <div style="color:#8b8884;font-size:12px;margin-top:8px">كل عمود مباراة، وكل ما العمود يقصر يبقى أخطاءك بتقل.${accuracy != null ? ` متوسط دقتك ${accuracy}٪.` : ''}</div>
+      <div style="color:#8b8884;font-size:12px;margin-top:8px">${t('كل عمود مباراة، وكل ما العمود يقصر يبقى أخطاءك بتقل.','Each bar is a game. Shorter bars mean fewer mistakes.')}${accuracy != null ? ` ${t('متوسط دقتك','Your average accuracy is')} ${accuracy}${t('٪.','%.')}` : ''}</div>
     </div>
     <div class="tiles">
-      <div class="tile"><b>${lessonsDone()}</b><span>حصة خلصتها</span></div>
-      <div class="tile"><b>${puzzlesDone()}</b><span>لغز حليته</span></div>
-      <div class="tile"><b>${wins()}</b><span>مباراة كسبتها</span></div>
+      <div class="tile"><b>${lessonsDone()}</b><span>${t('حصة خلصتها','Lessons done')}</span></div>
+      <div class="tile"><b>${puzzlesDone()}</b><span>${t('لغز حليته','Puzzles solved')}</span></div>
+      <div class="tile"><b>${wins()}</b><span>${t('مباراة كسبتها','Games won')}</span></div>
     </div>
     <div class="stat-card">
-      <h4>مبارياتك على كل مستوى</h4>
+      <h4>${t('مبارياتك على كل مستوى','Your games by opponent')}</h4>
       ${LEVELS.map((l) => {
         const gs = S.games.filter((g) => g.level === l.id);
         const w = gs.filter((g) => g.result === 'win').length;
         const d = gs.filter((g) => g.result === 'draw').length;
         const lo = gs.filter((g) => g.result === 'loss').length;
         return `<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)">
-          <span>${l.name} · ${LEVEL_ELO[l.id]}</span><span style="color:#b3b0ab">${w} كسب · ${d} تعادل · ${lo} خسر</span></div>`;
+          <span>${l.name} · ${LEVEL_ELO[l.id]}</span><span style="color:#b3b0ab">${w} ${t('كسب','won')} · ${d} ${t('تعادل','Draw')} · ${lo} ${t('خسر','lost')}</span></div>`;
       }).join('')}
     </div>
   </div>`;
@@ -869,6 +891,16 @@ if ('serviceWorker' in navigator) {
 }
 
 function boot() {
+  try { boot2(); } catch (e) { document.title = 'ERR ' + (e && e.message); }
+}
+function boot2() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('lang')) setLang(q.get('lang'));
+  document.title = t('شطرنج', 'Chess');
+  const h1 = document.querySelector('.brand h1');
+  if (h1) h1.textContent = t('شطرنج', 'Chess');
+  const sub = el('brandSub');
+  if (sub) sub.textContent = t('اتعلم والعب على مستواك', 'Learn and play at your level');
   el('brandMark').innerHTML = pieceSVG('n', 'w');
   ratingPill();
   const route = (location.hash || '#/home').replace('#/', '');

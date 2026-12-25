@@ -1,5 +1,5 @@
-const CACHE = 'chess-v2';
-const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './ai.js', './coach.js', './pieces.js', './lessons.js', './lessons2.js', './bots.js', './board.js', './worker.js', './manifest.webmanifest'];
+const CACHE = 'chess-v3';
+const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './ai.js', './coach.js', './pieces.js', './lessons.js', './lessons2.js', './bots.js', './board.js', './i18n.js', './worker.js', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
