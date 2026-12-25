@@ -421,7 +421,14 @@ function setStatus(text) {
   if (bar) bar.classList.toggle('turn', !G.over);
 }
 
+function coachHTML(f) {
+  const L = LABELS[f.label] || LABELS.good;
+  return `<div class="badge" style="background:${L.color}">${L.icon}</div>
+    <div class="ctext">${esc(f.text)}<small>${L.ar}${f.bestSan && !f.isBest ? ` · الأحسن كان ${esc(f.bestSan)}` : ''}</small></div>`;
+}
+
 function showCoach(f) {
+  if (G) G.coach = f;
   const card = el('coach');
   if (!card) return;
   const L = LABELS[f.label] || LABELS.good;
@@ -429,8 +436,7 @@ function showCoach(f) {
   else if (f.label === 'mistake') G.mistakes++;
   G.moves++;
   card.className = 'coach';
-  card.innerHTML = `<div class="badge" style="background:${L.color}">${L.icon}</div>
-    <div class="ctext">${esc(f.text)}<small>${L.ar}${f.bestSan && !f.isBest ? ` · الأحسن كان ${esc(f.bestSan)}` : ''}</small></div>`;
+  card.innerHTML = coachHTML(f);
 }
 
 function renderMoveList() {
@@ -493,7 +499,7 @@ function renderGame() {
       <div style="flex:1"><b style="font-size:13px">${level.name} · ${opp}</b><div style="font-size:11.5px;color:#8b8884">${level.note}</div></div>
       <button class="btn ghost small" id="changeLevel" style="width:auto;padding:7px 10px">غيّر</button>
     </div>
-    <div class="coach idle" id="coach"><div class="badge" style="background:#5b8baf">?</div><div class="ctext">العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.</div></div>
+    <div class="coach ${G.coach ? '' : 'idle'}" id="coach">${G.coach ? coachHTML(G.coach) : '<div class="badge" style="background:#5b8baf">?</div><div class="ctext">العب نقلة وأنا هقولك رأيي فيها، ولو فيه أحسن هقوله لك.</div>'}</div>
     <div class="moves" id="moves"></div>
     <div class="actions">
       <button class="btn alt small" id="undo"><svg viewBox="0 0 24 24"><path d="M9 7H5v-4M5 7a8 8 0 1 1-1.6 8"/></svg>تراجع</button>
@@ -574,7 +580,7 @@ function renderHome() {
         <button class="btn" data-go="play">العب دلوقتي</button>
         <button class="btn alt" data-go="learn">اتعلم</button>
       </div>
-      <div class="tiles">
+      <div class="tiles" dir="rtl">
         <div class="tile"><b>${S.rating}</b><span>تقييمك</span></div>
         <div class="tile"><b>${lessonsDone()}/${LESSONS.length}</b><span>حصص</span></div>
         <div class="tile"><b>${wins()}</b><span>انتصارات</span></div>
@@ -937,7 +943,7 @@ function devAuto() {
     }, 200);
   }
   if (q.get('coach')) {
-    setTimeout(() => devCoach(q.get('coach')), 120);
+    setTimeout(() => devCoach(q.get('coach')), 600);
   }
   return true;
 }
