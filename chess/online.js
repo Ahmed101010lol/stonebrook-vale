@@ -35,7 +35,7 @@ export function roomLink(code) {
 
 function wire(c) {
   conn = c;
-  c.on('open', () => handlers.status('connected'));
+  c.on('open', () => { handlers.status('connected'); send('hello', {}); });
   c.on('data', (msg) => {
     if (!msg || !msg.t) return;
     if (msg.t === 'move') handlers.move(msg.san);

@@ -900,7 +900,6 @@ function renderBots() {
   }
   el('screen').innerHTML = `<div class="screen">
     <div class="section-title"><h3>${t('اختار اللي تلعب ضده','Choose your opponent')}</h3><span class="pill">${t('تقييمك','Your rating')} <b>${S.rating}</b></span></div>
-    <button class="btn alt" id="goOnline" style="width:100%;margin:0 0 12px">${t('لعب أونلاين ضد حد تاني','Play online against someone')}</button>
     <div class="side-row">${[['w', t('أبيض','White')], ['b', t('أسود','Black')], ['random', t('عشوائي','Random')]].map(([k, n]) => `<button class="tc${(S.side || 'w') === k ? ' on' : ''}" data-side="${k}">${n}</button>`).join('')}</div>
     <div class="tc-row">${[3, 5, 10, 30, 0].map((m) => `<button class="tc${(typeof S.tc === 'number' ? S.tc : 10) === m ? ' on' : ''}" data-tc="${m}">${m ? m + ' ' + t('دقيقة','min') : t('بدون وقت','Untimed')}</button>`).join('')}</div>
     <p class="lead">${t('فوق خالص أنا — أعلى تقييم في اللعبة وأصعب خصم. بعد كده الأسهل فوق والأقوى تحت.','I sit at the top: the highest rating here and the hardest opponent. Below me, easiest first, strongest last.')}</p>
@@ -1750,7 +1749,7 @@ window.addEventListener('unhandledrejection', (e) => window.__errs.push('promise
 initWorker();
 
 // ---------------- build stamp + self-update ----------------
-const BUILD = 'v13';
+const BUILD = 'v14';
 const BUILD_KEY = 'chess.build.seen';
 
 function stampBuild() {

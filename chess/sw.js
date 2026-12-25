@@ -1,5 +1,5 @@
 // service worker: the site must never get stuck on an old build.
-const CACHE = 'chess-v13';
+const CACHE = 'chess-v14';
 const FILES = ['./', './index.html', './app.css', './app.js', './engine.js', './ai.js', './coach.js', './pieces.js', './lessons.js', './lessons2.js', './bots.js', './board.js', './i18n.js', './tactics.js', './sound.js', './accounts.js', './online.js', './worker.js', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
