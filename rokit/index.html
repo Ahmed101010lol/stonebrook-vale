@@ -39,10 +39,10 @@
     }
   })();
 </script>
-<title>RoKit 3.4.1 — download the extension</title>
+<title>RoKit 3.5.0 — download the extension</title>
 <meta name="description" content="RoKit is a Chrome extension that reshapes the Roblox site and adds servers, trades and stats. Download the latest build and the install steps.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 3.4.1">
+<meta property="og:title" content="RoKit 3.5.0">
 <meta property="og:description" content="A Chrome extension for the Roblox site: themes, your own background, servers with player skins, trades and stats.">
 <script src="lang.js" defer></script>
 <link rel="icon" href="icon128.png" type="image/png">
@@ -829,17 +829,17 @@
       <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
     </div>
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.4.1</span></span>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.5.0</span></span>
     <p class="tag" data-i18n="tag">Everything the extension does, and every file it ships, on one page you open on your computer.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.4.1.zip</span>
-        <span class="dl-meta"><span id="dl-size">444 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.5.0.zip</span>
+        <span class="dl-meta"><span id="dl-size">448 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
         <span class="dl-meta"><span data-i18n="updated">Last updated:</span> <span id="dl-date">December 26, 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.4.1.zip">
-        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.4.1</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.5.0.zip">
+        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.5.0</span>
       </a>
     </div>
     <p class="hint dl-note" data-i18n="note1">Player rows inside servers load without signing in, because they are public data. What needs a Roblox sign-in is your wallet balance and your friends list.</p>
@@ -975,6 +975,35 @@
          The entries themselves are always English, whatever language the page is in. -->
     <div dir="ltr" lang="en">
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">3.5.0</span><span class="log-date">December 26, 2026</span></div>
+        <div class="log-groups">
+          <div>
+            <p class="log-sub log-sub--add">Added</p>
+            <ul class="log-notes">
+              <li>Your look, on Overview: which page theme is on, which panel design and whether sounds are on, each with the button that changes it, instead of hunting through three sections to find out what is actually applied.</li>
+              <li>A random page theme button in the theme studio, and Alt P to walk the page themes from anywhere. Alt T still walks the panel packs. Both skip a limited theme you can no longer take, and if the pick is the Christmas theme it unlocks it properly instead of applying it silently.</li>
+              <li>A Play a sample button next to the sound switch, so you can hear the sounds without waiting for an unlock.</li>
+              <li>The hub sections are grouped into Play, Tools and About. Twenty-nine sections in one flat column was a list nobody could scan.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--fix">Fixed</p>
+            <ul class="log-notes">
+              <li>The Background section did nothing while a page theme was on, because a page theme owns the page. It now says so in a line at the top and links to the theme studio, instead of leaving you clicking controls that cannot show anything.</li>
+              <li>The tour still said 13 theme packs and 5 panel designs and never mentioned the page themes. It now says 18 page themes, 18 panel packs and 6 designs.</li>
+              <li>The Classic theme's Play button was being overridden to grey by a bare button rule. It is green again.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--change">Changed</p>
+            <ul class="log-notes">
+              <li>The Classic theme is rebuilt as the old site rather than a beige approximation: white panels with a hairline border and an inner highlight on the old grey page, Arial at the old size, the blue links and the visited purple, two-stop gloss buttons that press down a pixel, the green Play button with white type, and hairline tables with a light header band.</li>
+              <li>Classic has motion from its own era: the page settles in when the theme lands, cards fade in 40ms apart, buttons snap and press instead of lifting, and the blue load bar runs once across the top of the window.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">3.4.1</span><span class="log-date">December 26, 2026</span></div>
         <div class="log-groups">
@@ -1414,7 +1443,7 @@
   </section>
 
   <footer class="closing">
-    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.4.1</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
+    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.5.0</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
   </footer>
 </main>
 <canvas class="xmas-snow" id="snow-cover" aria-hidden="true"></canvas>
