@@ -39,10 +39,10 @@
     }
   })();
 </script>
-<title>RoKit 3.4.0 — download the extension</title>
+<title>RoKit 3.4.1 — download the extension</title>
 <meta name="description" content="RoKit is a Chrome extension that reshapes the Roblox site and adds servers, trades and stats. Download the latest build and the install steps.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 3.4.0">
+<meta property="og:title" content="RoKit 3.4.1">
 <meta property="og:description" content="A Chrome extension for the Roblox site: themes, your own background, servers with player skins, trades and stats.">
 <script src="lang.js" defer></script>
 <link rel="icon" href="icon128.png" type="image/png">
@@ -374,6 +374,10 @@
 
   /* ---------- steps ---------- */
 
+  .shot { margin: 12px 0 2px; }
+  .shot a { display: block; }
+  .shot img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,.14); background: #0a0d10; }
+  .shot-note { margin: 8px 0 0; font-size: 13px; line-height: 20px; color: #8f99a3; }
   .steps {
     list-style: none;
     margin: 0;
@@ -825,17 +829,17 @@
       <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
     </div>
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.4.0</span></span>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.4.1</span></span>
     <p class="tag" data-i18n="tag">Everything the extension does, and every file it ships, on one page you open on your computer.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.4.0.zip</span>
-        <span class="dl-meta"><span id="dl-size">441 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.4.1.zip</span>
+        <span class="dl-meta"><span id="dl-size">444 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
         <span class="dl-meta"><span data-i18n="updated">Last updated:</span> <span id="dl-date">December 26, 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.4.0.zip">
-        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.4.0</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.4.1.zip">
+        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.4.1</span>
       </a>
     </div>
     <p class="hint dl-note" data-i18n="note1">Player rows inside servers load without signing in, because they are public data. What needs a Roblox sign-in is your wallet balance and your friends list.</p>
@@ -867,6 +871,7 @@
         <div class="step-body">
           <span class="step-title" data-i18n="s3t">Turn on Developer mode</span>
           <span class="step-desc" data-i18n="s3d">The switch at the top right of the page.</span>
+          <figure class="shot"><a href="step3-devmode.webp" target="_blank" rel="noopener"><img src="step3-devmode.webp" alt="Chrome extensions page with Developer mode switched on" loading="lazy" decoding="async"></a></figure>
         </div>
       </li>
       <li class="step">
@@ -874,6 +879,8 @@
         <div class="step-body">
           <span class="step-title" data-i18n="s4t">Press Load unpacked</span>
           <span class="step-desc"><span data-i18n="s4dA">and pick the folder you unpacked, the one with</span> <code>manifest.json</code> <span data-i18n="s4dB">inside.</span></span>
+          <figure class="shot"><a href="step4-loaded.webp" target="_blank" rel="noopener"><img src="step4-loaded.webp" alt="The RoKit card in the extensions list, loaded unpacked" loading="lazy" decoding="async"></a></figure>
+          <p class="shot-note" data-i18n="pickNote">The folder picker is your computer's own window, so there is no picture of it here: choose the folder you unpacked, the one with manifest.json inside.</p>
         </div>
       </li>
       <li class="step">
@@ -881,9 +888,11 @@
         <div class="step-body">
           <span class="step-title" data-i18n="s5t">Open roblox.com</span>
           <span class="step-desc" data-i18n="s5d">The panel appears from the toolbar, and from the page itself too.</span>
+          <figure class="shot"><a href="step5-roblox.webp" target="_blank" rel="noopener"><img src="step5-roblox.webp" alt="roblox.com with the RoKit tour and dock running" loading="lazy" decoding="async"></a></figure>
         </div>
       </li>
     </ol>
+    <p class="hint" data-i18n="shotNote">These are real screenshots of this install, taken in Chrome on a clean profile.</p>
     <p class="hint" data-i18n="stepsHint">When you download a new version later: replace the folder, then press Reload on the RoKit card in the extensions page.</p>
   </section>
 
@@ -923,11 +932,15 @@
       </div>
       <div class="feat">
         <span class="feat-name" dir="ltr">Christmas theme</span>
-        <span class="feat-desc" data-i18n="f12d">Free until 7 January 2027, 23:59 Cairo time. Unlock it before then and it stays yours for good; after that the card shows the window is closed and it cannot be applied.</span>
+        <span class="feat-desc" data-i18n="f12d">Free until 31 December 2026, 23:59 Cairo time. Unlock it before then and it stays yours for good; after that the card shows the window is closed and it cannot be applied.</span>
       </div>
       <div class="feat">
         <span class="feat-name" dir="ltr">16 languages</span>
         <span class="feat-desc" data-i18n="f7d">16 languages in the interface, Arabic among them.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name" dir="ltr">UI sounds</span>
+        <span class="feat-desc" data-i18n="f13d">Six short sounds on real events only: a theme unlocked or applied, a badge earned or equipped, a purchase going through, and an error. They are made in the browser with the Web Audio API rather than played from Roblox, and one switch turns them off.</span>
       </div>
       <div class="feat">
         <span class="feat-name" dir="ltr">8-page tour</span>
@@ -962,6 +975,31 @@
          The entries themselves are always English, whatever language the page is in. -->
     <div dir="ltr" lang="en">
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">3.4.1</span><span class="log-date">December 26, 2026</span></div>
+        <div class="log-groups">
+          <div>
+            <p class="log-sub log-sub--add">Added</p>
+            <ul class="log-notes">
+              <li>UI sounds: a short tone when a theme is unlocked or applied, when a badge is earned or equipped, when a purchase goes through and when something fails. They are synthesised in the browser with the Web Audio API, so there is no audio file to load and nothing that can go silent, and they never play on hover or on a timer.</li>
+              <li>A UI sounds switch, in Features and in the popup.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--fix">Fixed</p>
+            <ul class="log-notes">
+              <li>The page theme cards were painted white whatever theme was on, because they read a colour token this build no longer defines and fell back to hardcoded white. They use the panel's own surface, text and border colours now.</li>
+              <li>A hardcoded white on the old gradient chip went with them.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--change">Changed</p>
+            <ul class="log-notes">
+              <li>The Christmas window now ends on 31 December 2026 at 23:59 Cairo time, instead of 7 January 2027. The card, the banner, the popup countdown, the closed-window message and this log all carry the same date.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">3.4.0</span><span class="log-date">December 26, 2026</span></div>
         <div class="log-groups">
@@ -1376,7 +1414,7 @@
   </section>
 
   <footer class="closing">
-    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.4.0</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
+    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.4.1</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
   </footer>
 </main>
 <canvas class="xmas-snow" id="snow-cover" aria-hidden="true"></canvas>
