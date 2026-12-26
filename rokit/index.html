@@ -39,10 +39,10 @@
     }
   })();
 </script>
-<title>RoKit 3.3.0 — download the extension</title>
+<title>RoKit 3.4.0 — download the extension</title>
 <meta name="description" content="RoKit is a Chrome extension that reshapes the Roblox site and adds servers, trades and stats. Download the latest build and the install steps.">
 <meta name="theme-color" content="#0d0f12">
-<meta property="og:title" content="RoKit 3.3.0">
+<meta property="og:title" content="RoKit 3.4.0">
 <meta property="og:description" content="A Chrome extension for the Roblox site: themes, your own background, servers with player skins, trades and stats.">
 <script src="lang.js" defer></script>
 <link rel="icon" href="icon128.png" type="image/png">
@@ -825,17 +825,17 @@
       <img class="logo" src="icon128.png" alt="RoKit" width="64" height="64">
     </div>
     <h1 class="title">RoKit</h1>
-    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.3.0</span></span>
+    <span class="pill"><i aria-hidden="true"></i> <span id="ver-pill">v3.4.0</span></span>
     <p class="tag" data-i18n="tag">Everything the extension does, and every file it ships, on one page you open on your computer.</p>
 
     <div class="dl">
       <div class="dl-info">
-        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.3.0.zip</span>
-        <span class="dl-meta"><span id="dl-size">425 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
+        <span class="dl-name" dir="ltr" id="dl-name">RoKit-3.4.0.zip</span>
+        <span class="dl-meta"><span id="dl-size">441 KB</span> · <span data-i18n="chrome">Chrome 111 or newer</span></span>
         <span class="dl-meta"><span data-i18n="updated">Last updated:</span> <span id="dl-date">December 26, 2026</span></span>
       </div>
-      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.3.0.zip">
-        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.3.0</span>
+      <a class="btn btn--primary" id="dl-btn" href="RoKit-latest.zip" download="RoKit-3.4.0.zip">
+        <span data-i18n="dlBtn">Download version</span> <span id="btn-ver">3.4.0</span>
       </a>
     </div>
     <p class="hint dl-note" data-i18n="note1">Player rows inside servers load without signing in, because they are public data. What needs a Roblox sign-in is your wallet balance and your friends list.</p>
@@ -914,12 +914,20 @@
         <span class="feat-desc" data-i18n="f5d">Work out what an outfit costs in Robux and in dollars before you buy it.</span>
       </div>
       <div class="feat">
-        <span class="feat-name">13 theme packs</span>
-        <span class="feat-desc" data-i18n="f6d">13 theme packs, each one restyling the site and the panel together.</span>
+        <span class="feat-name">Most played</span>
+        <span class="feat-desc" data-i18n="f11d">Ranks the games you play most, number one first, with the time RoKit counted, your share of the total and when you last played. Roblox publishes no playtime, so the number is RoKit's own count and the panel says so.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">18 theme packs</span>
+        <span class="feat-desc" data-i18n="f6d">18 theme packs, each one restyling the site and the panel together.</span>
+      </div>
+      <div class="feat">
+        <span class="feat-name">Christmas theme</span>
+        <span class="feat-desc" data-i18n="f12d">Free until 7 January 2027, 23:59 Cairo time. Unlock it before then and it stays yours for good; after that the card shows the window is closed and it cannot be applied.</span>
       </div>
       <div class="feat">
         <span class="feat-name">16 languages</span>
-        <span class="feat-desc" data-i18n="f7d">Six languages in the interface, Arabic among them.</span>
+        <span class="feat-desc" data-i18n="f7d">16 languages in the interface, Arabic among them.</span>
       </div>
       <div class="feat">
         <span class="feat-name">8-page tour</span>
@@ -954,6 +962,40 @@
          The entries themselves are always English, whatever language the page is in. -->
     <div dir="ltr" lang="en">
     <ol class="log">
+      <li class="log-item">
+        <div class="log-head"><span class="log-ver">3.4.0</span><span class="log-date">December 26, 2026</span></div>
+        <div class="log-groups">
+          <div>
+            <p class="log-sub log-sub--add">Added</p>
+            <ul class="log-notes">
+              <li>Christmas is a limited page theme: free until 7 January 2027 at 23:59 Cairo time, and yours for good once you unlock it. The date is on the card and in the banner, and the window is checked against the clock every time the theme is applied, so setting the system clock back does not reopen it.</li>
+              <li>Six more page themes, each with its own character rather than a colour swap: Blueprint, Vaporwave, Newspaper, Sakura, Arctic and Regal. Eighteen in total.</li>
+              <li>Most played: a hub section that ranks the games you play, number one first, with the time RoKit counted, your share of the total and when you last played. Roblox publishes no playtime, so the number is RoKit's own count, and the section says so.</li>
+              <li>Event animations, on real events only: unlocking a limited theme, a badge, a friend coming online and a game taking your number one spot. Nothing fires on hover, on a click or on a timer.</li>
+              <li>Theme cards draw a real preview of the theme instead of a gradient chip, and a limited theme is tagged Owned, Limited or Ended.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--change">Changed</p>
+            <ul class="log-notes">
+              <li>The Christmas theme is rebuilt as a room rather than a tint: deeper spruce page, warm ivory type, brass hairlines on the cards and a season rule across the top of the window.</li>
+              <li>The update log groups its entries as Added / Removed / Fixed / Changed from this version on.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--fix">Fixed</p>
+            <ul class="log-notes">
+              <li>A limited theme can no longer be applied after its window closes, including from an imported settings file or a restored backup.</li>
+            </ul>
+          </div>
+          <div>
+            <p class="log-sub log-sub--remove">Removed</p>
+            <ul class="log-notes">
+              <li>The gradient colour chips on the theme cards, replaced by real previews.</li>
+            </ul>
+          </div>
+        </div>
+      </li>
       <li class="log-item">
         <div class="log-head"><span class="log-ver">3.3.0</span><span class="log-date">December 26, 2026</span></div>
         <div class="log-groups">
@@ -1334,7 +1376,7 @@
   </section>
 
   <footer class="closing">
-    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.3.0</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
+    <span data-i18n="footA">RoKit</span> <span id="foot-ver">3.4.0</span><span data-i18n="footB">. This page only downloads the files; nothing installs itself and nothing is sent from you.</span>
   </footer>
 </main>
 <canvas class="xmas-snow" id="snow-cover" aria-hidden="true"></canvas>
